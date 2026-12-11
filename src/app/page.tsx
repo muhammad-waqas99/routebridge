@@ -1,3 +1,5 @@
+import Link from 'next/link'
+
 export default function Home() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-6">
@@ -12,6 +14,12 @@ export default function Home() {
           The project foundation is ready for the approval-based missed-bus
           rescue workflow.
         </p>
+        <Link
+          className="mt-6 inline-block rounded-md bg-slate-900 px-4 py-2.5 text-sm font-medium text-white"
+          href="/login"
+        >
+          Sign in
+        </Link>
       </section>
     </main>
   );
