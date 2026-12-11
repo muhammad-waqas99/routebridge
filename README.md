@@ -1,4 +1,21 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# RouteBridge
+
+Approval-based transport fallback for students who miss their regular shuttle.
+
+## Development
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) in a browser.
+
+## Checks
+
+```bash
+npm run lint
+npm run build
+```
 
 ## Getting Started
 
