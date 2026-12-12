@@ -14,6 +14,7 @@ function relationRows(database: LocalDatabase, table: string, row: LocalRow, rel
   if (table === 'students' && relation === 'colleges') return related.filter((item) => item.id === row.college_id)
   if (table === 'routes' && relation === 'colleges') return related.filter((item) => item.id === row.college_id)
   if (table === 'routes' && relation === 'operators') return related.filter((item) => item.id === row.operator_id)
+  if (table === 'routes' && relation === 'stops') return related.filter((item) => item.route_id === row.id)
   if (table === 'drivers' && relation === 'users') return related.filter((item) => item.id === row.user_id)
   if (table === 'trips' && relation === 'routes') return related.filter((item) => item.id === row.route_id)
   if (table === 'trips' && relation === 'vehicles') return related.filter((item) => item.id === row.vehicle_id)
