@@ -4,6 +4,7 @@ import { useActionState } from 'react'
 import { useState } from 'react'
 
 import { createBookingRequest, type BookingActionState } from '@/app/actions/bookings'
+import { CustomSelect } from '@/components/ui/custom-select'
 import type { Recommendation } from '@/lib/supabase/recommendations'
 
 type RecommendationBookingFormProps = {
@@ -24,32 +25,29 @@ export function RecommendationBookingForm({ recommendation }: RecommendationBook
   const showStateMessage = state.message && !(state.message === 'Select a pickup stop before requesting this seat.' && pickupStopId)
 
   return (
-    <form action={formAction} className="mt-4 border-t border-slate-200 pt-4">
+    <form action={formAction} className="divider-form">
       <input name="recommendationId" type="hidden" value={recommendation.id} />
 
       {!isEmergency ? (
         <div>
-          <label className="block text-xs font-medium uppercase tracking-wide text-slate-500" htmlFor={`pickup-${recommendation.id}`}>
+          <label className="field" htmlFor={`pickup-${recommendation.id}`}>
             Pickup stop
           </label>
-          <select
-            className="mt-2 w-full border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-slate-900"
+          <CustomSelect
             id={`pickup-${recommendation.id}`}
+            name="pickupStopId"
             value={pickupStopId}
-            onChange={(event) => setPickupStopId(event.target.value)}
+            onValueChange={setPickupStopId}
             disabled={!stops.length}
+            options={stops.map((stop) => ({
+              value: stop.id,
+              label: `${stop.sequenceNumber}. ${stop.name}`,
+            }))}
+            placeholder="Select a pickup stop"
             required
-          >
-            <option value="">Select a pickup stop</option>
-            {stops.map((stop) => (
-              <option key={stop.id} value={stop.id}>
-                {stop.sequenceNumber}. {stop.name}
-              </option>
-            ))}
-          </select>
-          <input name="pickupStopId" type="hidden" value={pickupStopId} />
+          />
           {!stops.length ? (
-            <p className="mt-3 border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+            <p className="notice warning">
               Pickup stops are not available for this route yet. Ask the operator to complete the route stop data.
             </p>
           ) : null}
@@ -59,12 +57,12 @@ export function RecommendationBookingForm({ recommendation }: RecommendationBook
       )}
 
       {showStateMessage ? (
-        <p className={state.success ? 'mt-3 border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800' : 'mt-3 border border-red-200 bg-red-50 p-3 text-sm text-red-800'}>
+        <p className={state.success ? 'notice success mt-2' : 'notice warning mt-2'}>
           {state.message}
         </p>
       ) : null}
 
-      <button className="mt-3 bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60" disabled={isPending || !canRequest} type="submit">
+      <button className="btn btn-primary" disabled={isPending || !canRequest} type="submit">
         {isPending ? 'Submitting...' : isEmergency ? 'Request admin approval' : 'Request this seat'}
       </button>
     </form>
