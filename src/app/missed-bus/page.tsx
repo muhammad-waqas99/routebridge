@@ -1,7 +1,10 @@
 import Link from 'next/link'
+import { connection } from 'next/server'
 
-import { logout } from '@/app/actions/auth'
+import { AppShell } from '@/components/layout/app-shell'
+import { CancelBookingForm } from '@/components/bookings/cancel-booking-form'
 import { MissedBusForm } from '@/components/missed-bus/missed-bus-form'
+import { RecommendationBookingForm } from '@/components/missed-bus/recommendation-booking-form'
 import { getMissedBusOptions } from '@/lib/supabase/missedBus'
 import { requireRole } from '@/lib/supabase/roleAccess'
 
@@ -23,29 +26,12 @@ function formatTime(time: string) {
 }
 
 export default async function MissedBusPage() {
-  await requireRole(['student'])
+  await connection()
+  const { profile } = await requireRole(['student'])
   const { trips, request, recommendations, error } = await getMissedBusOptions()
 
   return (
-    <main className="min-h-screen bg-slate-50 px-6 py-10">
-      <div className="mx-auto max-w-3xl">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-6">
-          <div>
-            <Link className="text-sm font-medium uppercase tracking-wide text-slate-500" href="/dashboard">
-              RouteBridge
-            </Link>
-            <h1 className="mt-2 text-2xl font-semibold text-slate-900">Missed My Bus</h1>
-            <p className="mt-2 text-sm leading-6 text-slate-600">
-              Tell us about the trip you missed so approved alternatives can be checked.
-            </p>
-          </div>
-          <form action={logout}>
-            <button className="border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700" type="submit">
-              Log out
-            </button>
-          </form>
-        </header>
-
+    <AppShell profile={profile} activePath="/missed-bus" title="Missed my bus" description="Tell us about the trip you missed so approved alternatives can be checked.">
         {error ? (
           <p className="mt-8 border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">{error}</p>
         ) : request ? (
@@ -69,7 +55,7 @@ export default async function MissedBusPage() {
                             Option {recommendation.rank} · {formatRecommendationType(recommendation.type)}
                           </p>
                           <h3 className="mt-2 font-medium capitalize text-slate-900">
-                            {recommendation.trip?.routeName ?? recommendation.publicTransport?.name ?? 'College admin help'}
+                            {recommendation.trip?.routeName ?? recommendation.publicTransport?.name ?? (recommendation.type === 'emergency_transport' ? 'College emergency transport' : 'College admin help')}
                           </h3>
                         </div>
                         <span className="border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium capitalize text-emerald-800">
@@ -82,10 +68,13 @@ export default async function MissedBusPage() {
                           {recommendation.trip.originName} to {recommendation.trip.destinationName} · Departure {formatTime(recommendation.trip.departureTime)} · {recommendation.trip.availableSeats ?? 'Unknown'} seats available
                         </p>
                       ) : recommendation.publicTransport ? (
-                        <p className="mt-3 text-sm text-slate-600">
+                        <div className="mt-3 text-sm text-slate-600">
                           {recommendation.publicTransport.providerName} · {recommendation.publicTransport.mode}
                           {recommendation.publicTransport.fareMin !== null ? ` · Fare ${recommendation.publicTransport.fareMin}${recommendation.publicTransport.fareMax !== null ? `-${recommendation.publicTransport.fareMax}` : ''}` : ''}
-                        </p>
+                          <span className="mt-1 block">Crowd: {recommendation.publicTransport.crowdLevel ?? 'unknown'} · Transfers: {recommendation.publicTransport.transferCount ?? 0} · Average wait: {recommendation.publicTransport.averageWaitMinutes ?? 0} min</span>
+                          {recommendation.publicTransport.serviceNotes ? <span className="mt-1 block">{recommendation.publicTransport.serviceNotes}</span> : null}
+                          {recommendation.publicTransport.safetyNotes ? <span className="mt-1 block">Safety: {recommendation.publicTransport.safetyNotes}</span> : null}
+                        </div>
                       ) : null}
 
                       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
@@ -94,6 +83,22 @@ export default async function MissedBusPage() {
                           Match {recommendation.score === null ? 'N/A' : `${Math.round(recommendation.score * 100)}%`}
                         </p>
                       </div>
+
+                      {recommendation.booking ? (
+                        <div className="mt-4 border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
+                          Booking {recommendation.booking.bookingCode}: {formatStatus(recommendation.booking.status)}
+                          {recommendation.booking.rejectionReason ? <span className="mt-1 block">Reason: {recommendation.booking.rejectionReason}</span> : null}
+                          {['requested', 'approved', 'waitlisted'].includes(recommendation.booking.status) ? (
+                            <CancelBookingForm bookingId={recommendation.booking.id} />
+                          ) : null}
+                        </div>
+                      ) : recommendation.type === 'public_transport' ? (
+                        <p className="mt-4 border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600">
+                          Information only. RouteBridge does not book public transport.
+                        </p>
+                      ) : recommendation.type === 'admin_help' ? null : recommendation.trip || recommendation.type === 'emergency_transport' ? (
+                        <RecommendationBookingForm recommendation={recommendation} />
+                      ) : null}
                     </article>
                   ))
                 ) : (
@@ -102,7 +107,7 @@ export default async function MissedBusPage() {
                   </p>
                 )}
               </div>
-              <p className="mt-4 text-xs text-amber-900">Selecting and booking an option will be available in the next workflow.</p>
+              <p className="mt-4 text-xs text-amber-900">Booking requests are reviewed by an approved college admin or operator. Final boarding status is updated by the assigned driver.</p>
             </div>
           </section>
         ) : (
@@ -121,7 +126,6 @@ export default async function MissedBusPage() {
         <Link className="mt-6 inline-block text-sm font-medium text-slate-900 underline" href="/dashboard">
           Back to dashboard
         </Link>
-      </div>
-    </main>
+    </AppShell>
   )
 }

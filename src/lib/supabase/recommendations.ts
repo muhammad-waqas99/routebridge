@@ -1,30 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
-type CandidateTrip = {
-  id: string
-  departure_time: string
-  status: string
-  routes: {
-    id: string
-    name: string
-    origin_name: string
-    destination_name: string
-    college_id: string
-  } | {
-    id: string
-    name: string
-    origin_name: string
-    destination_name: string
-    college_id: string
-  }[] | null
-  seat_capacity: {
-    total_seats: number
-    available_seats: number
-  } | {
-    total_seats: number
-    available_seats: number
-  }[] | null
-}
+import type { BookingSummary } from './bookings'
 
 type PublicTransportRoute = {
   id: string
@@ -33,6 +9,11 @@ type PublicTransportRoute = {
   mode: string
   fare_min: number | null
   fare_max: number | null
+  service_notes: string | null
+  crowd_level: string | null
+  safety_notes: string | null
+  transfer_count: number | null
+  average_wait_minutes: number | null
 }
 
 export type Recommendation = {
@@ -42,6 +23,7 @@ export type Recommendation = {
   rank: number
   reason: string
   status: string
+  booking: BookingSummary | null
   trip: {
     id: string
     routeName: string
@@ -50,6 +32,11 @@ export type Recommendation = {
     departureTime: string
     status: string
     availableSeats: number | null
+    stops: Array<{
+      id: string
+      name: string
+      sequenceNumber: number
+    }>
   } | null
   publicTransport: {
     id: string
@@ -58,15 +45,28 @@ export type Recommendation = {
     mode: string
     fareMin: number | null
     fareMax: number | null
+    serviceNotes: string | null
+    crowdLevel: string | null
+    safetyNotes: string | null
+    transferCount: number | null
+    averageWaitMinutes: number | null
   } | null
+}
+
+type VerifiedCandidateTrip = {
+  trip_id: string
+  recommendation_type: 'same_college' | 'partner_college'
+  route_name: string
+  origin_name: string
+  destination_name: string
+  departure_time: string
+  trip_status: string
+  available_seats: number
+  total_seats: number
 }
 
 function getRelation<T>(relation: T | T[] | null) {
   return Array.isArray(relation) ? relation[0] ?? null : relation
-}
-
-function getToday() {
-  return new Date().toISOString().slice(0, 10)
 }
 
 function calculateScore(
@@ -89,26 +89,6 @@ function calculateScore(
   ).toFixed(4))
 }
 
-function getCandidateTripValues(trip: CandidateTrip) {
-  const route = getRelation(trip.routes)
-  const seats = getRelation(trip.seat_capacity)
-
-  if (!route) {
-    return null
-  }
-
-  return {
-    tripId: trip.id,
-    routeName: route.name,
-    originName: route.origin_name,
-    destinationName: route.destination_name,
-    departureTime: trip.departure_time,
-    status: trip.status,
-    availableSeats: seats?.available_seats ?? null,
-    seatRatio: seats && seats.total_seats > 0 ? seats.available_seats / seats.total_seats : 0,
-  }
-}
-
 export async function createRecommendationsForRequest(
   supabase: SupabaseClient,
   input: {
@@ -117,84 +97,47 @@ export async function createRecommendationsForRequest(
     collegeId: string
   },
 ) {
-  const activeStatuses = ['scheduled', 'boarding', 'in_progress']
-  const [sameCollegeResult, partnershipsResult, publicRoutesResult] = await Promise.all([
-    supabase
-      .from('trips')
-      .select('id, departure_time, status, routes!inner(id, name, origin_name, destination_name, college_id), seat_capacity(total_seats, available_seats)')
-      .neq('id', input.originalTripId)
-      .eq('service_date', getToday())
-      .in('status', activeStatuses)
-      .eq('routes.college_id', input.collegeId)
-      .eq('routes.status', 'active')
-      .order('departure_time')
-      .limit(3),
-    supabase
-      .from('college_partnerships')
-      .select('partner_college_id')
-      .eq('source_college_id', input.collegeId)
-      .eq('status', 'active'),
+  const [candidateTripsResult, publicRoutesResult] = await Promise.all([
+    supabase.rpc('get_verified_candidate_trips', { excluded_trip_id: input.originalTripId }),
     supabase
       .from('public_transport_routes')
-      .select('id, name, provider_name, mode, fare_min, fare_max')
+      .select('id, name, provider_name, mode, fare_min, fare_max, service_notes, crowd_level, safety_notes, transfer_count, average_wait_minutes')
       .eq('status', 'active')
       .order('name')
       .limit(2),
   ])
 
-  const queryError = sameCollegeResult.error ?? partnershipsResult.error ?? publicRoutesResult.error
+  const queryError = candidateTripsResult.error ?? publicRoutesResult.error
 
   if (queryError) {
     return { error: queryError }
   }
 
   const recommendations: Array<Record<string, unknown>> = []
-  const sameCollegeCandidates = ((sameCollegeResult.data ?? []) as CandidateTrip[])
-    .map(getCandidateTripValues)
-    .filter((candidate): candidate is NonNullable<typeof candidate> => candidate !== null && candidate.availableSeats !== null && candidate.availableSeats > 0)
+  const candidateTrips = (candidateTripsResult.data ?? []) as VerifiedCandidateTrip[]
 
-  for (const candidate of sameCollegeCandidates) {
+  for (const candidate of candidateTrips.filter((trip) => trip.recommendation_type === 'same_college')) {
     recommendations.push({
       missed_bus_request_id: input.requestId,
       recommendation_type: 'same_college',
-      trip_id: candidate.tripId,
-      score: calculateScore(1, 1, 1, 1, candidate.seatRatio, 1, 1),
+      trip_id: candidate.trip_id,
+      score: calculateScore(1, 1, 1, 1, candidate.total_seats > 0 ? candidate.available_seats / candidate.total_seats : 0, 1, 1),
       rank: recommendations.length + 1,
-      reason: `Same-college route with ${candidate.availableSeats ?? 'unknown'} available seats.`,
+      reason: `Verified same-college route with ${candidate.available_seats} available seats.`,
       status: 'available',
     })
   }
 
-  const partnerCollegeIds = (partnershipsResult.data ?? []).map((partnership) => partnership.partner_college_id)
-
-  if (partnerCollegeIds.length) {
-    const { data: partnerTrips, error: partnerTripsError } = await supabase
-      .from('trips')
-      .select('id, departure_time, status, routes!inner(id, name, origin_name, destination_name, college_id), seat_capacity(total_seats, available_seats)')
-      .eq('service_date', getToday())
-      .in('status', activeStatuses)
-      .in('routes.college_id', partnerCollegeIds)
-      .eq('routes.status', 'active')
-      .order('departure_time')
-      .limit(3)
-
-    if (partnerTripsError) {
-      return { error: partnerTripsError }
-    }
-
-    for (const candidate of ((partnerTrips ?? []) as CandidateTrip[])
-      .map(getCandidateTripValues)
-      .filter((candidate): candidate is NonNullable<typeof candidate> => candidate !== null && candidate.availableSeats !== null && candidate.availableSeats > 0)) {
-      recommendations.push({
-        missed_bus_request_id: input.requestId,
-        recommendation_type: 'partner_college',
-        trip_id: candidate.tripId,
-        score: calculateScore(0.75, 0.8, 0.8, 0.8, candidate.seatRatio, 0.8, 0.8),
-        rank: recommendations.length + 1,
-        reason: `Approved partner-college route with ${candidate.availableSeats ?? 'unknown'} available seats.`,
-        status: 'available',
-      })
-    }
+  for (const candidate of candidateTrips.filter((trip) => trip.recommendation_type === 'partner_college')) {
+    recommendations.push({
+      missed_bus_request_id: input.requestId,
+      recommendation_type: 'partner_college',
+      trip_id: candidate.trip_id,
+      score: calculateScore(0.75, 0.8, 0.8, 0.8, candidate.total_seats > 0 ? candidate.available_seats / candidate.total_seats : 0, 0.8, 0.8),
+      rank: recommendations.length + 1,
+      reason: `Verified route inside an active partnership with ${candidate.available_seats} available seats.`,
+      status: 'available',
+    })
   }
 
   for (const route of (publicRoutesResult.data ?? []) as PublicTransportRoute[]) {
@@ -208,6 +151,15 @@ export async function createRecommendationsForRequest(
       status: 'available',
     })
   }
+
+  recommendations.push({
+    missed_bus_request_id: input.requestId,
+    recommendation_type: 'emergency_transport',
+    score: calculateScore(0.55, 0.5, 0.7, 0.7, 0.5, 0.7, 0.4),
+    rank: recommendations.length + 1,
+    reason: 'College-approved emergency transport requires admin review before confirmation.',
+    status: 'available',
+  })
 
   recommendations.push({
     missed_bus_request_id: input.requestId,
@@ -238,7 +190,7 @@ export async function getRecommendationsForRequest(
 ) {
   const { data, error } = await supabase
     .from('alternative_recommendations')
-    .select('id, recommendation_type, score, rank, reason, status, trip_id, public_transport_route_id, trips(id, departure_time, status, routes(name, origin_name, destination_name), seat_capacity(available_seats)), public_transport_routes(id, name, provider_name, mode, fare_min, fare_max)')
+    .select('id, recommendation_type, score, rank, reason, status, trip_id, public_transport_route_id, trips(id, departure_time, status, routes(id, name, origin_name, destination_name), seat_capacity(available_seats)), public_transport_routes(id, name, provider_name, mode, fare_min, fare_max, service_notes, crowd_level, safety_notes, transfer_count, average_wait_minutes)')
     .eq('missed_bus_request_id', requestId)
     .order('rank')
 
@@ -246,11 +198,40 @@ export async function getRecommendationsForRequest(
     return { recommendations: [], error }
   }
 
+  const routeIds = (data ?? [])
+    .map((recommendation) => {
+      const trip = getRelation(recommendation.trips)
+      const route = trip ? getRelation(trip.routes) : null
+      return route?.id ?? null
+    })
+    .filter((routeId): routeId is string => Boolean(routeId))
+
+  const { data: stopRows, error: stopsError } = routeIds.length
+    ? await supabase
+        .from('stops')
+        .select('id, route_id, name, sequence_number')
+        .in('route_id', [...new Set(routeIds)])
+        .order('sequence_number')
+    : { data: [], error: null }
+
+  if (stopsError) {
+    return { recommendations: [], error: stopsError }
+  }
+
+  const stopsByRouteId = new Map<string, Array<{ id: string; name: string; sequence_number: number }>>()
+
+  for (const stop of stopRows ?? []) {
+    const routeStops = stopsByRouteId.get(stop.route_id) ?? []
+    routeStops.push(stop)
+    stopsByRouteId.set(stop.route_id, routeStops)
+  }
+
   return {
     recommendations: (data ?? []).map((recommendation) => {
       const trip = getRelation(recommendation.trips)
       const route = trip ? getRelation(trip.routes) : null
       const seats = trip ? getRelation(trip.seat_capacity) : null
+      const stops = route ? stopsByRouteId.get(route.id) ?? [] : []
       const publicTransport = getRelation(recommendation.public_transport_routes)
 
       return {
@@ -260,6 +241,7 @@ export async function getRecommendationsForRequest(
         rank: recommendation.rank,
         reason: recommendation.reason,
         status: recommendation.status,
+        booking: null,
         trip: trip && route ? {
           id: trip.id,
           routeName: route.name,
@@ -268,6 +250,11 @@ export async function getRecommendationsForRequest(
           departureTime: trip.departure_time,
           status: trip.status,
           availableSeats: seats?.available_seats ?? null,
+          stops: stops.map((stop) => ({
+            id: stop.id,
+            name: stop.name,
+            sequenceNumber: stop.sequence_number,
+          })),
         } : null,
         publicTransport: publicTransport ? {
           id: publicTransport.id,
@@ -276,6 +263,11 @@ export async function getRecommendationsForRequest(
           mode: publicTransport.mode,
           fareMin: publicTransport.fare_min,
           fareMax: publicTransport.fare_max,
+          serviceNotes: publicTransport.service_notes,
+          crowdLevel: publicTransport.crowd_level,
+          safetyNotes: publicTransport.safety_notes,
+          transferCount: publicTransport.transfer_count,
+          averageWaitMinutes: publicTransport.average_wait_minutes,
         } : null,
       } satisfies Recommendation
     }),

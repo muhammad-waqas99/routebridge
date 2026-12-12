@@ -1,4 +1,5 @@
 import { createClient } from './server'
+import { getStudentBookings } from './bookings'
 import { createRecommendationsForRequest, getRecommendationsForRequest, type Recommendation } from './recommendations'
 
 type RouteRow = {
@@ -172,6 +173,20 @@ export async function getMissedBusOptions() {
     }
   }
 
+  const bookingsResult = requestSummary
+    ? await getStudentBookings(supabase, userData.user.id)
+    : { bookings: [], error: null }
+
+  if (bookingsResult.error) {
+    return { trips: [], request: null, recommendations: [], error: 'Booking information could not be loaded.' }
+  }
+
+  const bookingsByTripId = new Map(bookingsResult.bookings.map((booking) => [booking.tripId, booking]))
+  const recommendationsWithBookings = recommendationResult.recommendations.map((recommendation) => ({
+    ...recommendation,
+    booking: recommendation.trip ? bookingsByTripId.get(recommendation.trip.id) ?? null : null,
+  }))
+
   return {
     trips: tripRows.flatMap((trip) => {
       const route = routeById.get(trip.route_id)
@@ -196,9 +211,9 @@ export async function getMissedBusOptions() {
       }]
     }),
     request: requestSummary
-      ? { ...requestSummary, recommendations: recommendationResult.recommendations }
+      ? { ...requestSummary, recommendations: recommendationsWithBookings }
       : null,
-    recommendations: recommendationResult.recommendations,
+    recommendations: recommendationsWithBookings,
     error: null,
   }
 }
