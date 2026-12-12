@@ -5,8 +5,10 @@ import { BookingRequestPanel } from '@/components/bookings/booking-request-panel
 import { IncidentReportForm } from '@/components/incidents/incident-report-form'
 import { IncidentDetails } from '@/components/incidents/incident-details'
 import { AppShell } from '@/components/layout/app-shell'
+import { AppIcon } from '@/components/layout/app-icon'
 import { NotificationList } from '@/components/notifications/notification-list'
 import { decidePartnershipAction, requestPartnershipAction, reviewEmergencyTransportAction, updateIncidentAction } from '@/app/actions/operations'
+import { CustomSelect } from '@/components/ui/custom-select'
 import { getBookingRequests } from '@/lib/supabase/bookings'
 import { getAnalytics, getIncidents, getNotifications } from '@/lib/supabase/operations'
 import { createClient } from '@/lib/supabase/server'
@@ -14,6 +16,16 @@ import { requireRole } from '@/lib/supabase/roleAccess'
 import { formatDate, formatTime } from '@/lib/formatters'
 
 export const instant = false
+
+function getMetricIcon(label: string) {
+  const normalized = label.toLowerCase()
+  if (normalized.includes('route')) return 'route'
+  if (normalized.includes('approval')) return 'check'
+  if (normalized.includes('booking')) return 'ticket'
+  if (normalized.includes('incident')) return 'alert'
+  if (normalized.includes('seat')) return 'bus'
+  return 'activity'
+}
 
 export default async function CollegeAdminPage() {
   await connection()
@@ -84,43 +96,40 @@ export default async function CollegeAdminPage() {
 
   return (
     <AppShell profile={profile} activePath="/admin/college" title="College admin dashboard" description="Review student verification, booking requests, routes, partnerships and incidents.">
-        <section className="mt-6 border border-slate-200 bg-white p-6">
-          <h2 className="text-xl font-semibold text-slate-900">Student verification</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-600">
-            Approve verified students or reject records that need correction.
-          </p>
-          <div className="mt-6 space-y-4">
+        {analyticsResult.analytics ? <section className="grid stats-grid">{Object.entries(analyticsResult.analytics).slice(0, 4).map(([label, value]) => <div className="panel stat" key={label}><div className="stat-top"><span className="stat-label">{label.replaceAll('_', ' ')}</span><span className="stat-icon"><AppIcon name={getMetricIcon(label)} size={16} /></span></div><div className="stat-value">{value}</div><div className="stat-foot">College transport view</div></div>)}</section> : null}
+
+        <section className="panel panel-pad">
+          <div className="panel-head"><div><h2 className="panel-title">Student verification</h2><p className="panel-sub">Approve verified students or reject records that need correction.</p></div><span className="badge warning">{collegeStudents.length} to review</span></div>
+          <div className="grid">
             {collegeStudents.length ? (
               collegeStudents.map((student) => {
                 const studentUser = Array.isArray(student.users) ? student.users[0] : student.users
                 const college = Array.isArray(student.colleges) ? student.colleges[0] : student.colleges
 
                 return (
-                  <article className="border border-slate-200 p-4" key={student.user_id}>
-                    <div className="flex flex-wrap items-start justify-between gap-4">
+                  <article className="route-card" key={student.user_id}>
+                    <div className="route-top">
                       <div>
-                        <h3 className="font-medium text-slate-900">{studentUser?.full_name ?? 'Student'}</h3>
-                        <p className="mt-1 text-sm text-slate-600">{studentUser?.email ?? 'No email available'}</p>
-                        <p className="mt-1 text-sm text-slate-600">
+                        <h3 className="route-title">{studentUser?.full_name ?? 'Student'}</h3>
+                        <p className="route-org">{studentUser?.email ?? 'No email available'}</p>
+                        <p className="route-org">
                           {college?.name ?? 'College'} · {student.student_number}
                         </p>
-                        <p className="mt-2 text-xs uppercase tracking-wide text-slate-500">
-                          Status: {student.verification_status}
-                        </p>
+                        <span className="badge warning capitalize">{student.verification_status}</span>
                       </div>
-                      <div className="flex gap-2">
+                      <div className="actions">
                         <form action={reviewStudentVerification}>
                           <input name="studentUserId" type="hidden" value={student.user_id} />
                           <input name="status" type="hidden" value="verified" />
-                          <button className="bg-slate-900 px-3 py-2 text-sm font-medium text-white" type="submit">
-                            Approve
+                          <button className="btn btn-primary btn-small" type="submit">
+                            <AppIcon name="check" size={15} /> Approve
                           </button>
                         </form>
                         <form action={reviewStudentVerification}>
                           <input name="studentUserId" type="hidden" value={student.user_id} />
                           <input name="status" type="hidden" value="rejected" />
-                          <button className="border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700" type="submit">
-                            Reject
+                          <button className="btn btn-secondary btn-small" type="submit">
+                            <AppIcon name="alert" size={15} /> Reject
                           </button>
                         </form>
                       </div>
@@ -129,34 +138,30 @@ export default async function CollegeAdminPage() {
                 )
               })
             ) : (
-              <p className="border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
+              <div className="empty">
                 No pending student verification requests.
-              </p>
+              </div>
             )}
           </div>
         </section>
 
-        {analyticsResult.analytics ? <section className="mt-6 grid gap-3 sm:grid-cols-4">{Object.entries(analyticsResult.analytics).slice(0, 4).map(([label, value]) => <div className="border border-slate-200 bg-white p-4" key={label}><p className="text-xs uppercase tracking-wide text-slate-500">{label}</p><p className="mt-2 text-2xl font-semibold">{value}</p></div>)}</section> : null}
-
-        <section className="mt-6 grid gap-6 lg:grid-cols-2">
-          <form action={requestPartnershipAction} className="border border-slate-200 bg-white p-6">
-            <h2 className="text-xl font-semibold text-slate-900">Request college partnership</h2>
+        <section className="grid two">
+          <form action={requestPartnershipAction} className="panel panel-pad stacked-form">
+            <div className="panel-head"><div><h2 className="panel-title">Request college partnership</h2><p className="panel-sub">Connect an approved partner college.</p></div></div>
             <input name="sourceCollegeId" type="hidden" value={account?.college_id ?? ''} />
-            <select className="mt-4 w-full border border-slate-300 px-3 py-2 text-sm" name="partnerCollegeId" required><option value="">Select partner college</option>{(colleges ?? []).filter((college) => college.id !== account?.college_id).map((college) => <option key={college.id} value={college.id}>{college.name}</option>)}</select>
-            <button className="mt-4 bg-slate-900 px-3 py-2 text-sm font-medium text-white" type="submit">Request partnership</button>
+            <CustomSelect name="partnerCollegeId" options={(colleges ?? []).filter((college) => college.id !== account?.college_id).map((college) => ({ value: college.id, label: college.name }))} placeholder="Select partner college" required />
+            <button className="btn btn-primary action-button" type="submit"><AppIcon name="link" size={16} /> Request</button>
           </form>
-          <div className="border border-slate-200 bg-white p-6"><h2 className="text-xl font-semibold text-slate-900">Partnerships</h2>{collegePartnerships.map((partnership) => <article className="mt-3 border border-slate-200 p-3 text-sm" key={partnership.id}><p>{collegeNames.get(partnership.source_college_id) ?? 'Source college'} → {collegeNames.get(partnership.partner_college_id) ?? 'Partner college'} · {partnership.status}</p>{['requested', 'active', 'suspended'].includes(partnership.status) ? <form action={decidePartnershipAction} className="mt-2 flex gap-2"><input name="partnershipId" type="hidden" value={partnership.id} /><select className="border border-slate-300 px-2 py-1" defaultValue="active" name="decision"><option value="approve">Approve</option><option value="reject">Reject</option><option value="suspend">Suspend</option></select><button className="underline" type="submit">Update</button></form> : null}</article>)}</div>
+          <section className="panel panel-pad"><div className="panel-head"><div><h2 className="panel-title">Partnerships</h2><p className="panel-sub">Approved relationships determine shared routes.</p></div></div>{collegePartnerships.map((partnership) => <article className="route-card" key={partnership.id}><div className="route-top"><strong>{collegeNames.get(partnership.source_college_id) ?? 'Source college'} → {collegeNames.get(partnership.partner_college_id) ?? 'Partner college'}</strong><span className="badge">{partnership.status}</span></div>{['requested', 'active', 'suspended'].includes(partnership.status) ? <form action={decidePartnershipAction} className="actions"><input name="partnershipId" type="hidden" value={partnership.id} /><CustomSelect name="decision" defaultValue="active" className="compact-select" options={[{ value: 'approve', label: 'Approve' }, { value: 'reject', label: 'Reject' }, { value: 'suspend', label: 'Suspend' }]} /><button className="btn btn-secondary btn-small" type="submit">Update</button></form> : null}</article>)}</section>
         </section>
 
-        <section className="mt-6 border border-slate-200 bg-white p-6">
-          <h2 className="text-xl font-semibold text-slate-900">Emergency transport approvals</h2>
-          {collegeApprovals.length ? collegeApprovals.map((approval) => { const details = emergencyDetailsByApprovalId.get(approval.id); return <article className="mt-3 border border-slate-200 p-3" key={approval.id}><p className="font-medium text-slate-900">Emergency transport request · {approval.status}</p><p className="mt-2 text-sm text-slate-600">Student: {details?.student?.full_name ?? 'Student unavailable'} · {details?.student?.email ?? 'Email unavailable'}</p><p className="mt-1 text-sm text-slate-600">{details?.route?.name ?? 'Route unavailable'} · {details?.route?.origin_name ?? 'Origin unavailable'} to {details?.route?.destination_name ?? 'Destination unavailable'}</p><p className="mt-1 text-sm text-slate-600">Pickup: {details?.pickupStopName ?? 'Stop unavailable'} · Scheduled {formatDate(details?.trip?.service_date)} at {formatTime(details?.trip?.departure_time)}</p><p className="mt-1 text-sm text-slate-600">Shuttle: {details?.vehicle?.name ?? 'Vehicle unavailable'} · {details?.totalSeats ?? 0} total seats · {details?.reservedSeats ?? 0} reserved · {details?.availableSeats ?? 0} available</p><p className="mt-1 text-sm text-slate-600">Reason: {details?.request?.reason ?? 'No reason provided'}</p><form action={reviewEmergencyTransportAction} className="mt-3 flex gap-2"><input name="approvalId" type="hidden" value={approval.id} /><input className="border border-slate-300 px-2 py-1 text-sm" name="notes" placeholder="Decision notes" /><button className="bg-slate-900 px-3 py-1 text-sm text-white" name="decision" type="submit" value="approve">Approve</button><button className="border border-red-200 px-3 py-1 text-sm text-red-700" name="decision" type="submit" value="reject">Reject</button></form></article> }) : <p className="mt-3 text-sm text-slate-600">No emergency transport approvals are pending.</p>}
+        <section className="panel panel-pad"><div className="panel-head"><div><h2 className="panel-title">Emergency transport approvals</h2><p className="panel-sub">Review student, route, pickup, reason and seat capacity before deciding.</p></div><span className="badge warning">{collegeApprovals.length} pending</span></div><div className="grid">{collegeApprovals.length ? collegeApprovals.map((approval) => { const details = emergencyDetailsByApprovalId.get(approval.id); return <article className="route-card emergency-card" key={approval.id}><div className="route-top"><div><h3 className="route-title">Emergency transport request</h3><p className="route-org">{details?.student?.full_name ?? 'Student unavailable'} · {details?.student?.email ?? 'Email unavailable'}</p></div><span className="badge warning">{approval.status}</span></div><div className="route-meta emergency-meta"><span className="meta-pill">{details?.route?.name ?? 'Route unavailable'}</span><span className="meta-pill">{details?.route?.origin_name ?? 'Origin unavailable'} → {details?.route?.destination_name ?? 'Destination unavailable'}</span><span className="meta-pill">Pickup {details?.pickupStopName ?? 'Stop unavailable'}</span><span className="meta-pill">Scheduled {formatDate(details?.trip?.service_date)} at {formatTime(details?.trip?.departure_time)}</span><span className="meta-pill">{details?.vehicle?.name ?? 'Vehicle unavailable'}</span><span className="meta-pill">{details?.reservedSeats ?? 0} reserved · {details?.availableSeats ?? 0} available of {details?.totalSeats ?? 0}</span></div><p className="timeline-desc emergency-reason">Reason: {details?.request?.reason ?? 'No reason provided'}</p><form action={reviewEmergencyTransportAction} className="actions emergency-actions"><input name="approvalId" type="hidden" value={approval.id} /><input className="input compact-input" name="notes" placeholder="Decision notes" /><button className="btn btn-primary btn-small action-button" name="decision" type="submit" value="approve"><AppIcon name="check" size={15} /> Approve</button><button className="btn btn-danger btn-small action-button" name="decision" type="submit" value="reject"><AppIcon name="alert" size={15} /> Reject</button></form></article> }) : <div className="empty"><h3>No emergency transport approvals</h3><p>No emergency transport approvals are pending.</p></div>}</div>
         </section>
 
-        <section className="mt-6 border border-slate-200 bg-white p-6"><h2 className="text-xl font-semibold text-slate-900">Incidents</h2>{incidentsResult.incidents.map((incident) => <article className="mt-3 border border-slate-200 p-3" key={incident.id}><IncidentDetails incident={incident} /><form action={updateIncidentAction} className="mt-2 flex gap-2"><input name="incidentId" type="hidden" value={incident.id} /><input name="notes" placeholder="Action note" /><select className="border border-slate-300 px-2 py-1" defaultValue={incident.status} name="status"><option value="investigating">Investigating</option><option value="resolved">Resolved</option><option value="closed">Closed</option></select><button className="underline" type="submit">Update</button></form></article>)}<IncidentReportForm /></section>
+        <section className="panel panel-pad"><div className="panel-head"><div><h2 className="panel-title">Incidents</h2><p className="panel-sub">Operational safety and service notes.</p></div></div><div className="grid">{incidentsResult.incidents.map((incident) => <article className="route-card" key={incident.id}><IncidentDetails incident={incident} /><form action={updateIncidentAction} className="actions"><input name="incidentId" type="hidden" value={incident.id} /><input className="input compact-input" name="notes" placeholder="Action note" /><CustomSelect name="status" defaultValue={incident.status} className="compact-select" options={[{ value: 'investigating', label: 'Investigating' }, { value: 'resolved', label: 'Resolved' }, { value: 'closed', label: 'Closed' }]} /><button className="btn btn-secondary btn-small" type="submit">Update</button></form></article>)}</div><IncidentReportForm /></section>
 
         {bookingError ? (
-          <p className="mt-6 border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">Booking requests could not be loaded.</p>
+          <p className="notice warning">Booking requests could not be loaded.</p>
         ) : (
           <BookingRequestPanel requests={requests} />
         )}
