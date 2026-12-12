@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { z } from 'zod'
 
 import { createClient } from '@/lib/supabase/server'
+import { getAuthenticatedDestination } from '@/lib/supabase/roleAccess'
 import { createStudentProfile, getStudentMetadata } from '@/lib/supabase/studentProfile'
 
 const loginSchema = z.object({
@@ -77,10 +78,12 @@ export async function login(
       return { message: profileError }
     }
 
-    redirect('/verification-pending')
+    const destination = await getAuthenticatedDestination()
+    redirect(destination ?? '/unauthorized')
   }
 
-  redirect('/dashboard')
+  const destination = await getAuthenticatedDestination()
+  redirect(destination ?? '/unauthorized')
 }
 
 export async function signup(

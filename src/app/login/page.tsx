@@ -2,15 +2,15 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
 import { LoginForm } from '@/components/auth/login-form'
-import { getCurrentUser } from '@/lib/supabase/auth'
+import { getAuthenticatedDestination } from '@/lib/supabase/roleAccess'
 
 export const instant = false
 
 export default async function LoginPage() {
-  const user = await getCurrentUser()
+  const destination = await getAuthenticatedDestination()
 
-  if (user) {
-    redirect('/dashboard')
+  if (destination) {
+    redirect(destination)
   }
 
   return (

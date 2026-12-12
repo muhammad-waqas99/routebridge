@@ -19,7 +19,9 @@ values
   ('10000000-0000-0000-0000-000000000004', 'authenticated', 'authenticated', 'admin.northbridge@routebridge.demo', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llCqNym4EJ5cKq1fC1Z3e', now(), now(), now(), '{"provider":"email","providers":["email"]}', '{}'),
   ('10000000-0000-0000-0000-000000000005', 'authenticated', 'authenticated', 'admin.eastfield@routebridge.demo', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llCqNym4EJ5cKq1fC1Z3e', now(), now(), now(), '{"provider":"email","providers":["email"]}', '{}'),
   ('10000000-0000-0000-0000-000000000006', 'authenticated', 'authenticated', 'driver.one@routebridge.demo', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llCqNym4EJ5cKq1fC1Z3e', now(), now(), now(), '{"provider":"email","providers":["email"]}', '{}'),
-  ('10000000-0000-0000-0000-000000000007', 'authenticated', 'authenticated', 'super.admin@routebridge.demo', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llCqNym4Kq1fC1Z3e', now(), now(), now(), '{"provider":"email","providers":["email"]}', '{}')
+  ('10000000-0000-0000-0000-000000000007', 'authenticated', 'authenticated', 'super.admin@routebridge.demo', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llCqNym4Kq1fC1Z3e', now(), now(), now(), '{"provider":"email","providers":["email"]}', '{}'),
+  ('10000000-0000-0000-0000-000000000008', 'authenticated', 'authenticated', 'operator.one@routebridge.demo', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llCqNym4EJ5cKq1fC1Z3e', now(), now(), now(), '{"provider":"email","providers":["email"]}', '{}'),
+  ('10000000-0000-0000-0000-000000000009', 'authenticated', 'authenticated', 'public.transport@routebridge.demo', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llCqNym4EJ5cKq1fC1Z3e', now(), now(), now(), '{"provider":"email","providers":["email"]}', '{}')
 on conflict (id) do nothing;
 
 insert into public.users (id, role, full_name, email)
@@ -30,7 +32,9 @@ values
   ('10000000-0000-0000-0000-000000000004', 'college_admin', 'Northbridge Admin', 'admin.northbridge@routebridge.demo'),
   ('10000000-0000-0000-0000-000000000005', 'partner_admin', 'Eastfield Admin', 'admin.eastfield@routebridge.demo'),
   ('10000000-0000-0000-0000-000000000006', 'driver', 'Imran Shah', 'driver.one@routebridge.demo'),
-  ('10000000-0000-0000-0000-000000000007', 'super_admin', 'RouteBridge Admin', 'super.admin@routebridge.demo')
+  ('10000000-0000-0000-0000-000000000007', 'super_admin', 'RouteBridge Admin', 'super.admin@routebridge.demo'),
+  ('10000000-0000-0000-0000-000000000008', 'operator', 'CampusLink Operator', 'operator.one@routebridge.demo'),
+  ('10000000-0000-0000-0000-000000000009', 'public_transport_admin', 'Public Transport Admin', 'public.transport@routebridge.demo')
 on conflict (id) do nothing;
 
 insert into public.colleges (id, name, code, address, city, latitude, longitude, verification_status)

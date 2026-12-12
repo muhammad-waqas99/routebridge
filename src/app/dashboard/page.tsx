@@ -1,32 +1,12 @@
 import Link from 'next/link'
-import { redirect } from 'next/navigation'
 
 import { logout } from '@/app/actions/auth'
-import { requireCurrentUser } from '@/lib/supabase/auth'
-import { createClient } from '@/lib/supabase/server'
+import { requireRole } from '@/lib/supabase/roleAccess'
 
 export const instant = false
 
 export default async function DashboardPage() {
-  const user = await requireCurrentUser()
-  const supabase = await createClient()
-  const { data: profile } = await supabase
-    .from('users')
-    .select('full_name, email, role, is_active')
-    .eq('id', user.id)
-    .maybeSingle()
-
-  if (profile?.role === 'student') {
-    const { data: student } = await supabase
-      .from('students')
-      .select('verification_status')
-      .eq('user_id', user.id)
-      .maybeSingle()
-
-    if (student?.verification_status !== 'verified') {
-      redirect('/verification-pending')
-    }
-  }
+  const { profile } = await requireRole(['student'])
 
   return (
     <main className="min-h-screen bg-slate-50 px-6 py-10">
@@ -48,21 +28,21 @@ export default async function DashboardPage() {
           <dl className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
               <dt className="text-xs uppercase tracking-wide text-slate-500">Name</dt>
-              <dd className="mt-1 text-base text-slate-900">{profile?.full_name ?? user.email}</dd>
+              <dd className="mt-1 text-base text-slate-900">{profile.full_name}</dd>
             </div>
             <div>
               <dt className="text-xs uppercase tracking-wide text-slate-500">Email</dt>
-              <dd className="mt-1 text-base text-slate-900">{profile?.email ?? user.email}</dd>
+              <dd className="mt-1 text-base text-slate-900">{profile.email}</dd>
             </div>
             <div>
               <dt className="text-xs uppercase tracking-wide text-slate-500">Role</dt>
               <dd className="mt-1 text-base capitalize text-slate-900">
-                {profile?.role?.replaceAll('_', ' ') ?? 'Authenticated user'}
+                {profile.role.replaceAll('_', ' ')}
               </dd>
             </div>
             <div>
               <dt className="text-xs uppercase tracking-wide text-slate-500">Account status</dt>
-              <dd className="mt-1 text-base text-slate-900">{profile?.is_active === false ? 'Inactive' : 'Active'}</dd>
+              <dd className="mt-1 text-base text-slate-900">{profile.is_active ? 'Active' : 'Inactive'}</dd>
             </div>
           </dl>
         </section>
