@@ -57,6 +57,9 @@ export default async function DashboardPage() {
             <Link className="inline-block bg-slate-900 px-4 py-3 text-sm font-medium text-white" href="/routes">
               Search available routes
             </Link>
+            <Link className="inline-block border border-slate-300 bg-white px-4 py-3 text-sm font-medium text-slate-700" href="/missed-bus">
+              Missed my bus
+            </Link>
             <Link className="inline-block border border-slate-300 bg-white px-4 py-3 text-sm font-medium text-slate-700" href="/">
               Return to home
             </Link>
