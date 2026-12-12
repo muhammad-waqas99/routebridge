@@ -1,16 +1,28 @@
-import { RoleDashboard } from '@/components/auth/role-dashboard'
+import { connection } from 'next/server'
+
+import { createPublicTransportRoute, createPublicTransportStop, updatePublicTransportRouteStatus } from '@/app/actions/operations'
+import { NotificationList } from '@/components/notifications/notification-list'
+import { AppShell } from '@/components/layout/app-shell'
+import { getNotifications } from '@/lib/supabase/operations'
+import { createClient } from '@/lib/supabase/server'
 import { requireRole } from '@/lib/supabase/roleAccess'
 
 export const instant = false
 
 export default async function PublicTransportAdminPage() {
-  await requireRole(['public_transport_admin'])
-
+  await connection()
+  const { profile } = await requireRole(['public_transport_admin'])
+  const supabase = await createClient()
+  const [{ data: routes }, { data: stops }, notificationsResult] = await Promise.all([
+    supabase.from('public_transport_routes').select('id, name, provider_name, mode, fare_min, fare_max, status, service_notes, crowd_level, safety_notes, transfer_count, average_wait_minutes').order('name'),
+    supabase.from('public_transport_stops').select('id, route_id, name, sequence_number, estimated_arrival_time, walking_distance_minutes').order('sequence_number'),
+    getNotifications(supabase),
+  ])
   return (
-    <RoleDashboard
-      description="Maintain verified public transport route and stop information used as a fallback option."
-      roleLabel="Public Transport Admin"
-      title="Public transport admin dashboard"
-    />
+    <AppShell profile={profile} activePath="/admin/public-transport" title="Public transport admin" description="Maintain verified information-only public transport routes and stops.">
+      <section className="mt-6 border border-slate-200 bg-white p-6"><form action={createPublicTransportRoute}><h2 className="text-xl font-semibold">Add public route</h2><div className="mt-4 grid gap-3 sm:grid-cols-2"><input className="border border-slate-300 px-3 py-2 text-sm" name="name" placeholder="Route name" required /><input className="border border-slate-300 px-3 py-2 text-sm" name="providerName" placeholder="Provider" required /><input className="border border-slate-300 px-3 py-2 text-sm" name="mode" placeholder="Mode" required /><input className="border border-slate-300 px-3 py-2 text-sm" name="fareMin" placeholder="Minimum fare" required type="number" /><input className="border border-slate-300 px-3 py-2 text-sm" name="fareMax" placeholder="Maximum fare" required type="number" /><select className="border border-slate-300 px-3 py-2 text-sm" defaultValue="unknown" name="crowdLevel"><option value="unknown">Crowd unknown</option><option value="low">Low crowd</option><option value="medium">Medium crowd</option><option value="high">High crowd</option></select><input className="border border-slate-300 px-3 py-2 text-sm" name="transferCount" placeholder="Transfers" type="number" min="0" /><input className="border border-slate-300 px-3 py-2 text-sm" name="averageWaitMinutes" placeholder="Average wait minutes" type="number" min="0" /><input className="border border-slate-300 px-3 py-2 text-sm" name="serviceNotes" placeholder="Service notes" /><input className="border border-slate-300 px-3 py-2 text-sm" name="safetyNotes" placeholder="Safety notes" /></div><button className="mt-4 bg-slate-900 px-3 py-2 text-sm text-white" type="submit">Save public route</button></form></section>
+      <section className="mt-6 border border-slate-200 bg-white p-6"><h2 className="text-xl font-semibold">Public transport routes and stops</h2>{(routes ?? []).map((route) => <article className="mt-4 border border-slate-200 p-4" key={route.id}><div className="flex flex-wrap justify-between gap-3"><div><h3 className="font-medium">{route.name}</h3><p className="mt-1 text-sm text-slate-600">{route.provider_name} · {route.mode} · Fare {route.fare_min}-{route.fare_max} · Crowd {route.crowd_level} · {route.transfer_count} transfer(s) · {route.average_wait_minutes} min average wait</p><p className="mt-1 text-sm text-slate-600">{route.service_notes} {route.safety_notes ? `Safety: ${route.safety_notes}` : ''}</p></div><form action={updatePublicTransportRouteStatus}><input name="routeId" type="hidden" value={route.id} /><select className="border border-slate-300 px-2 py-1 text-sm" defaultValue={route.status} name="status"><option value="active">Active</option><option value="inactive">Inactive</option></select><button className="ml-2 text-sm underline" type="submit">Update</button></form></div><div className="mt-3 space-y-1 text-sm text-slate-600">{(stops ?? []).filter((stop) => stop.route_id === route.id).map((stop) => <p key={stop.id}>{stop.sequence_number}. {stop.name}{stop.estimated_arrival_time ? ` · ETA ${stop.estimated_arrival_time}` : ''}{stop.walking_distance_minutes !== null ? ` · walk ${stop.walking_distance_minutes} min` : ''}</p>)}</div><form action={createPublicTransportStop} className="mt-4 grid gap-2 sm:grid-cols-3"><input name="routeId" type="hidden" value={route.id} /><input className="border border-slate-300 px-2 py-1 text-sm" name="name" placeholder="Stop name" required /><input className="border border-slate-300 px-2 py-1 text-sm" name="sequenceNumber" placeholder="Sequence" required type="number" /><input className="border border-slate-300 px-2 py-1 text-sm" name="estimatedArrivalTime" placeholder="ETA HH:MM" /><input className="border border-slate-300 px-2 py-1 text-sm" name="walkingDistanceMinutes" placeholder="Walk minutes" type="number" min="0" /><input className="border border-slate-300 px-2 py-1 text-sm" name="latitude" placeholder="Latitude" type="number" step="any" /><input className="border border-slate-300 px-2 py-1 text-sm" name="longitude" placeholder="Longitude" type="number" step="any" /><button className="border border-slate-300 px-2 py-1 text-sm" type="submit">Add stop</button></form></article>)}</section>
+      <NotificationList notifications={notificationsResult.notifications} />
+    </AppShell>
   )
 }
