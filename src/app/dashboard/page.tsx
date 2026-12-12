@@ -49,13 +49,18 @@ export default async function DashboardPage() {
 
         <section className="mt-6 border border-slate-200 bg-white p-6">
           <p className="text-sm font-medium text-slate-500">Next workflow</p>
-          <h2 className="mt-2 text-xl font-semibold text-slate-900">Route search will be added next</h2>
+          <h2 className="mt-2 text-xl font-semibold text-slate-900">Find an approved transport route</h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-            This protected page confirms that authentication and the current account session are working. Route and trip data will be connected in the next approved task.
+            Browse active routes for your verified college, review scheduled stops and check today&apos;s seat availability.
           </p>
-          <Link className="mt-5 inline-block text-sm font-medium text-slate-900 underline" href="/">
-            Return to home
-          </Link>
+          <div className="mt-5 flex flex-wrap gap-4">
+            <Link className="inline-block bg-slate-900 px-4 py-3 text-sm font-medium text-white" href="/routes">
+              Search available routes
+            </Link>
+            <Link className="inline-block border border-slate-300 bg-white px-4 py-3 text-sm font-medium text-slate-700" href="/">
+              Return to home
+            </Link>
+          </div>
         </section>
       </div>
     </main>

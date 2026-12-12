@@ -1,0 +1,249 @@
+import { createClient } from './server'
+
+type RouteRow = {
+  id: string
+  name: string
+  origin_name: string
+  destination_name: string
+  estimated_duration_minutes: number
+  fare: number | null
+  colleges: { name: string; code: string } | { name: string; code: string }[] | null
+  operators: { name: string } | { name: string }[] | null
+}
+
+type StopRow = {
+  id: string
+  route_id: string
+  name: string
+  sequence_number: number
+  scheduled_arrival_time: string | null
+}
+
+type TripRow = {
+  id: string
+  route_id: string
+  service_date: string
+  departure_time: string
+  status: string
+  vehicles: { name: string; registration_number: string } | { name: string; registration_number: string }[] | null
+  seat_capacity: {
+    total_seats: number
+    available_seats: number
+    reserved_seats: number
+    boarded_seats: number
+  } | {
+    total_seats: number
+    available_seats: number
+    reserved_seats: number
+    boarded_seats: number
+  }[] | null
+}
+
+export type RouteListItem = {
+  id: string
+  name: string
+  originName: string
+  destinationName: string
+  estimatedDurationMinutes: number
+  fare: number | null
+  collegeName: string
+  operatorName: string
+  stopCount: number
+  nextDeparture: string | null
+  availableSeats: number | null
+}
+
+export type RouteDetails = RouteListItem & {
+  collegeCode: string
+  stops: Array<{
+    id: string
+    name: string
+    sequenceNumber: number
+    scheduledArrivalTime: string | null
+  }>
+  trips: Array<{
+    id: string
+    serviceDate: string
+    departureTime: string
+    status: string
+    vehicleName: string
+    registrationNumber: string
+    totalSeats: number | null
+    availableSeats: number | null
+    reservedSeats: number | null
+    boardedSeats: number | null
+  }>
+}
+
+function getRelation<T>(relation: T | T[] | null) {
+  return Array.isArray(relation) ? relation[0] ?? null : relation
+}
+
+function getToday() {
+  return new Date().toISOString().slice(0, 10)
+}
+
+function formatRouteListItem(
+  route: RouteRow,
+  stops: StopRow[],
+  trips: TripRow[],
+): RouteListItem {
+  const college = getRelation(route.colleges)
+  const operator = getRelation(route.operators)
+  const nextTrip = trips
+    .filter((trip) => trip.route_id === route.id)
+    .sort((first, second) => first.departure_time.localeCompare(second.departure_time))[0]
+  const seats = getRelation(nextTrip?.seat_capacity ?? null)
+
+  return {
+    id: route.id,
+    name: route.name,
+    originName: route.origin_name,
+    destinationName: route.destination_name,
+    estimatedDurationMinutes: route.estimated_duration_minutes,
+    fare: route.fare,
+    collegeName: college?.name ?? 'Verified college',
+    operatorName: operator?.name ?? 'Verified operator',
+    stopCount: stops.filter((stop) => stop.route_id === route.id).length,
+    nextDeparture: nextTrip?.departure_time ?? null,
+    availableSeats: seats?.available_seats ?? null,
+  }
+}
+
+export async function getStudentRoutes() {
+  const supabase = await createClient()
+  const { data: userData, error: userError } = await supabase.auth.getUser()
+
+  if (userError || !userData.user) {
+    return { routes: [], error: 'Your session has expired. Please sign in again.' }
+  }
+
+  const { data: student, error: studentError } = await supabase
+    .from('students')
+    .select('college_id, verification_status')
+    .eq('user_id', userData.user.id)
+    .maybeSingle()
+
+  if (studentError || !student || student.verification_status !== 'verified') {
+    return { routes: [], error: 'Only verified students can view available routes.' }
+  }
+
+  const { data: routes, error: routesError } = await supabase
+    .from('routes')
+    .select('id, name, origin_name, destination_name, estimated_duration_minutes, fare, colleges(name, code), operators(name)')
+    .eq('college_id', student.college_id)
+    .eq('status', 'active')
+    .order('name')
+
+  if (routesError) {
+    return { routes: [], error: 'Routes could not be loaded right now.' }
+  }
+
+  const routeIds = (routes as RouteRow[]).map((route) => route.id)
+
+  if (!routeIds.length) {
+    return { routes: [], error: null }
+  }
+
+  const [{ data: stops }, { data: trips }] = await Promise.all([
+    supabase
+      .from('stops')
+      .select('id, route_id, name, sequence_number, scheduled_arrival_time')
+      .in('route_id', routeIds)
+      .order('sequence_number'),
+    supabase
+      .from('trips')
+      .select('id, route_id, service_date, departure_time, status, seat_capacity(total_seats, available_seats, reserved_seats, boarded_seats)')
+      .in('route_id', routeIds)
+      .eq('service_date', getToday())
+      .in('status', ['scheduled', 'boarding', 'in_progress'])
+      .order('departure_time'),
+  ])
+
+  return {
+    routes: (routes as RouteRow[]).map((route) =>
+      formatRouteListItem(route, (stops ?? []) as StopRow[], (trips ?? []) as TripRow[]),
+    ),
+    error: null,
+  }
+}
+
+export async function getStudentRoute(routeId: string) {
+  const supabase = await createClient()
+  const { data: userData, error: userError } = await supabase.auth.getUser()
+
+  if (userError || !userData.user) {
+    return { route: null, error: 'Your session has expired. Please sign in again.' }
+  }
+
+  const { data: student } = await supabase
+    .from('students')
+    .select('college_id, verification_status')
+    .eq('user_id', userData.user.id)
+    .maybeSingle()
+
+  if (!student || student.verification_status !== 'verified') {
+    return { route: null, error: 'Only verified students can view route details.' }
+  }
+
+  const [{ data: route, error: routeError }, { data: stops }, { data: trips }] = await Promise.all([
+    supabase
+      .from('routes')
+      .select('id, name, origin_name, destination_name, estimated_duration_minutes, fare, colleges(name, code), operators(name)')
+      .eq('id', routeId)
+      .eq('college_id', student.college_id)
+      .eq('status', 'active')
+      .maybeSingle(),
+    supabase
+      .from('stops')
+      .select('id, route_id, name, sequence_number, scheduled_arrival_time')
+      .eq('route_id', routeId)
+      .order('sequence_number'),
+    supabase
+      .from('trips')
+      .select('id, route_id, service_date, departure_time, status, vehicles(name, registration_number), seat_capacity(total_seats, available_seats, reserved_seats, boarded_seats)')
+      .eq('route_id', routeId)
+      .eq('service_date', getToday())
+      .in('status', ['scheduled', 'boarding', 'in_progress'])
+      .order('departure_time'),
+  ])
+
+  if (routeError || !route) {
+    return { route: null, error: 'This route is not available for your college.' }
+  }
+
+  const typedRoute = route as RouteRow
+  const typedStops = (stops ?? []) as StopRow[]
+  const typedTrips = (trips ?? []) as TripRow[]
+
+  return {
+    route: {
+      ...formatRouteListItem(typedRoute, typedStops, typedTrips),
+      collegeCode: getRelation(typedRoute.colleges)?.code ?? '',
+      stops: typedStops.map((stop) => ({
+        id: stop.id,
+        name: stop.name,
+        sequenceNumber: stop.sequence_number,
+        scheduledArrivalTime: stop.scheduled_arrival_time,
+      })),
+      trips: typedTrips.map((trip) => {
+        const vehicle = getRelation(trip.vehicles)
+        const seats = getRelation(trip.seat_capacity)
+
+        return {
+          id: trip.id,
+          serviceDate: trip.service_date,
+          departureTime: trip.departure_time,
+          status: trip.status,
+          vehicleName: vehicle?.name ?? 'Assigned vehicle',
+          registrationNumber: vehicle?.registration_number ?? 'Not available',
+          totalSeats: seats?.total_seats ?? null,
+          availableSeats: seats?.available_seats ?? null,
+          reservedSeats: seats?.reserved_seats ?? null,
+          boardedSeats: seats?.boarded_seats ?? null,
+        }
+      }),
+    } satisfies RouteDetails,
+    error: null,
+  }
+}
