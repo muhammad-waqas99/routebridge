@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { connection } from 'next/server'
 
-import { logout } from '@/app/actions/auth'
+import { AppShell } from '@/components/layout/app-shell'
 import { RouteMapLoader } from '@/components/maps/route-map-loader'
 import { getStudentRoute } from '@/lib/supabase/routes'
 import { requireRole } from '@/lib/supabase/roleAccess'
@@ -24,7 +25,8 @@ function formatStatus(status: string) {
 }
 
 export default async function RouteDetailsPage({ params }: PageProps<'/routes/[routeId]'>) {
-  await requireRole(['student'])
+  await connection()
+  const { profile } = await requireRole(['student'])
   const { route, error } = await getStudentRoute((await params).routeId)
 
   if (!route) {
@@ -32,24 +34,9 @@ export default async function RouteDetailsPage({ params }: PageProps<'/routes/[r
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 px-6 py-10">
-      <div className="mx-auto max-w-5xl">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-6">
-          <div>
-            <Link className="text-sm font-medium uppercase tracking-wide text-slate-500" href="/routes">
-              Back to routes
-            </Link>
-            <h1 className="mt-2 text-2xl font-semibold text-slate-900">{route.name}</h1>
-            <p className="mt-2 text-sm text-slate-600">{route.originName} to {route.destinationName}</p>
-          </div>
-          <form action={logout}>
-            <button className="border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700" type="submit">
-              Log out
-            </button>
-          </form>
-        </header>
-
-        {error ? <p className="mt-8 border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">{error}</p> : null}
+    <AppShell profile={profile} activePath="/routes" title={route.name} description={`${route.originName} to ${route.destinationName}`}>
+        <Link className="panel-link" href="/routes">Back to routes</Link>
+        {error ? <p className="mt-5 border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">{error}</p> : null}
 
         <div className="mt-8 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
           <section className="border border-slate-200 bg-white p-6">
@@ -108,7 +95,7 @@ export default async function RouteDetailsPage({ params }: PageProps<'/routes/[r
             Select a stop marker to view its name and scheduled arrival time.
           </p>
           <div className="mt-5">
-            <RouteMapLoader stops={route.stops} />
+            <RouteMapLoader stops={route.stops} geometry={route.geometry} />
           </div>
         </section>
 
@@ -138,7 +125,6 @@ export default async function RouteDetailsPage({ params }: PageProps<'/routes/[r
             )}
           </div>
         </section>
-      </div>
-    </main>
+    </AppShell>
   )
 }

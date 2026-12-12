@@ -3,13 +3,17 @@ import { createClient } from './server'
 type RouteRow = {
   id: string
   name: string
+  college_id: string
+  operator_id: string
   origin_name: string
   destination_name: string
   estimated_duration_minutes: number
   fare: number | null
-  colleges: { name: string; code: string } | { name: string; code: string }[] | null
-  operators: { name: string } | { name: string }[] | null
+  geometry: Array<[number, number]>
 }
+
+type CollegeRow = { name: string; code: string }
+type OperatorRow = { name: string }
 
 type StopRow = {
   id: string
@@ -53,10 +57,12 @@ export type RouteListItem = {
   stopCount: number
   nextDeparture: string | null
   availableSeats: number | null
+  geometry: Array<[number, number]>
 }
 
 export type RouteDetails = RouteListItem & {
   collegeCode: string
+  geometry: Array<[number, number]>
   stops: Array<{
     id: string
     name: string
@@ -91,9 +97,9 @@ function formatRouteListItem(
   route: RouteRow,
   stops: StopRow[],
   trips: TripRow[],
+  college: CollegeRow | null,
+  operator: OperatorRow | null,
 ): RouteListItem {
-  const college = getRelation(route.colleges)
-  const operator = getRelation(route.operators)
   const nextTrip = trips
     .filter((trip) => trip.route_id === route.id)
     .sort((first, second) => first.departure_time.localeCompare(second.departure_time))[0]
@@ -106,6 +112,7 @@ function formatRouteListItem(
     destinationName: route.destination_name,
     estimatedDurationMinutes: route.estimated_duration_minutes,
     fare: route.fare,
+    geometry: route.geometry ?? [],
     collegeName: college?.name ?? 'Verified college',
     operatorName: operator?.name ?? 'Verified operator',
     stopCount: stops.filter((stop) => stop.route_id === route.id).length,
@@ -134,22 +141,35 @@ export async function getStudentRoutes() {
 
   const { data: routes, error: routesError } = await supabase
     .from('routes')
-    .select('id, name, origin_name, destination_name, estimated_duration_minutes, fare, colleges(name, code), operators(name)')
+    .select('id, name, college_id, operator_id, origin_name, destination_name, estimated_duration_minutes, fare')
     .eq('college_id', student.college_id)
     .eq('status', 'active')
     .order('name')
 
   if (routesError) {
+    console.error('Student routes query failed', routesError.message, routesError.code, routesError.details, routesError.hint)
     return { routes: [], error: 'Routes could not be loaded right now.' }
   }
 
   const routeIds = (routes as RouteRow[]).map((route) => route.id)
+  const operatorIds = [...new Set((routes as RouteRow[]).map((route) => route.operator_id))]
+  const [{ data: college, error: collegeError }, { data: operators, error: operatorsError }] = await Promise.all([
+    supabase.from('colleges').select('name, code').eq('id', student.college_id).maybeSingle(),
+    operatorIds.length ? supabase.from('operators').select('id, name').in('id', operatorIds) : Promise.resolve({ data: [], error: null }),
+  ])
+
+  if (collegeError || operatorsError) {
+    console.error('Student route relations query failed', collegeError?.message, operatorsError?.message)
+    return { routes: [], error: 'Routes could not be loaded right now.' }
+  }
+
+  const operatorById = new Map((operators ?? []).map((operator) => [operator.id, operator]))
 
   if (!routeIds.length) {
     return { routes: [], error: null }
   }
 
-  const [{ data: stops }, { data: trips }] = await Promise.all([
+  const [{ data: stops, error: stopsError }, { data: trips, error: tripsError }] = await Promise.all([
     supabase
       .from('stops')
       .select('id, route_id, name, sequence_number, latitude, longitude, scheduled_arrival_time')
@@ -164,9 +184,14 @@ export async function getStudentRoutes() {
       .order('departure_time'),
   ])
 
+  if (stopsError || tripsError) {
+    console.error('Student route details query failed', stopsError?.message, tripsError?.message)
+    return { routes: [], error: 'Routes could not be loaded right now.' }
+  }
+
   return {
     routes: (routes as RouteRow[]).map((route) =>
-      formatRouteListItem(route, (stops ?? []) as StopRow[], (trips ?? []) as TripRow[]),
+      formatRouteListItem(route, (stops ?? []) as StopRow[], (trips ?? []) as TripRow[], college, operatorById.get(route.operator_id) ?? null),
     ),
     error: null,
   }
@@ -190,14 +215,19 @@ export async function getStudentRoute(routeId: string) {
     return { route: null, error: 'Only verified students can view route details.' }
   }
 
-  const [{ data: route, error: routeError }, { data: stops }, { data: trips }] = await Promise.all([
-    supabase
-      .from('routes')
-      .select('id, name, origin_name, destination_name, estimated_duration_minutes, fare, colleges(name, code), operators(name)')
-      .eq('id', routeId)
-      .eq('college_id', student.college_id)
-      .eq('status', 'active')
-      .maybeSingle(),
+  const { data: route, error: routeError } = await supabase
+    .from('routes')
+    .select('id, name, college_id, operator_id, origin_name, destination_name, estimated_duration_minutes, fare')
+    .eq('id', routeId)
+    .eq('college_id', student.college_id)
+    .eq('status', 'active')
+    .maybeSingle()
+
+  if (routeError || !route) {
+    return { route: null, error: 'This route is not available for your college.' }
+  }
+
+  const [{ data: stops, error: stopsError }, { data: trips, error: tripsError }, { data: college, error: collegeError }, { data: operator, error: operatorError }] = await Promise.all([
     supabase
       .from('stops')
       .select('id, route_id, name, sequence_number, latitude, longitude, scheduled_arrival_time')
@@ -210,10 +240,13 @@ export async function getStudentRoute(routeId: string) {
       .eq('service_date', getToday())
       .in('status', ['scheduled', 'boarding', 'in_progress'])
       .order('departure_time'),
+    supabase.from('colleges').select('name, code').eq('id', student.college_id).maybeSingle(),
+    supabase.from('operators').select('name').eq('id', route.operator_id).maybeSingle(),
   ])
 
-  if (routeError || !route) {
-    return { route: null, error: 'This route is not available for your college.' }
+  if (stopsError || tripsError || collegeError || operatorError) {
+    console.error('Student route detail relations query failed', stopsError?.message, tripsError?.message, collegeError?.message, operatorError?.message)
+    return { route: null, error: 'This route could not be loaded right now.' }
   }
 
   const typedRoute = route as RouteRow
@@ -222,8 +255,8 @@ export async function getStudentRoute(routeId: string) {
 
   return {
     route: {
-      ...formatRouteListItem(typedRoute, typedStops, typedTrips),
-      collegeCode: getRelation(typedRoute.colleges)?.code ?? '',
+      ...formatRouteListItem(typedRoute, typedStops, typedTrips, college, operator),
+      collegeCode: college?.code ?? '',
       stops: typedStops.map((stop) => ({
         id: stop.id,
         name: stop.name,

@@ -9,6 +9,6 @@ const RouteMap = dynamic(() => import('./route-map').then((module) => module.Rou
   ssr: false,
 })
 
-export function RouteMapLoader({ stops }: Pick<RouteDetails, 'stops'>) {
-  return <RouteMap stops={stops} />
+export function RouteMapLoader({ stops, geometry }: Pick<RouteDetails, 'stops' | 'geometry'>) {
+  return <RouteMap stops={stops} geometry={geometry} />
 }

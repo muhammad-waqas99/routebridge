@@ -14,6 +14,7 @@ type RouteMapStop = {
 
 type RouteMapProps = {
   stops: RouteMapStop[]
+  geometry: Array<[number, number]>
 }
 
 function formatTime(time: string | null) {
@@ -27,7 +28,7 @@ function formatTime(time: string | null) {
   }).format(new Date(`1970-01-01T${time}`))
 }
 
-export function RouteMap({ stops }: RouteMapProps) {
+export function RouteMap({ stops, geometry }: RouteMapProps) {
   const mappedStops = stops.filter(
     (stop): stop is RouteMapStop & { latitude: number; longitude: number } =>
       stop.latitude !== null && stop.longitude !== null,
@@ -41,11 +42,11 @@ export function RouteMap({ stops }: RouteMapProps) {
     )
   }
 
+  const routePath = geometry.length ? geometry : mappedStops.map((stop) => [stop.latitude, stop.longitude] as [number, number])
   const center: [number, number] = [
-    mappedStops.reduce((total, stop) => total + stop.latitude, 0) / mappedStops.length,
-    mappedStops.reduce((total, stop) => total + stop.longitude, 0) / mappedStops.length,
+    routePath.reduce((total, point) => total + point[0], 0) / routePath.length,
+    routePath.reduce((total, point) => total + point[1], 0) / routePath.length,
   ]
-  const routePath = mappedStops.map((stop) => [stop.latitude, stop.longitude] as [number, number])
 
   return (
     <div className="overflow-hidden border border-slate-200">
