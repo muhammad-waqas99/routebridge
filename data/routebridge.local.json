@@ -1,0 +1,1364 @@
+{
+  "meta": {
+    "mode": "local-demo",
+    "demoPassword": "RouteBridge123!",
+    "timezone": "Asia/Karachi",
+    "mapArea": "RouteBridge Demo Zone"
+  },
+  "users": [
+    {
+      "id": "10000000-0000-0000-0000-000000000001",
+      "role": "student",
+      "full_name": "Aarav Khan",
+      "email": "student.one@routebridge.demo",
+      "password": "RouteBridge123!",
+      "is_active": true,
+      "college_id": "20000000-0000-0000-0000-000000000001"
+    },
+    {
+      "id": "10000000-0000-0000-0000-000000000002",
+      "role": "student",
+      "full_name": "Maya Singh",
+      "email": "student.two@routebridge.demo",
+      "password": "RouteBridge123!",
+      "is_active": true,
+      "college_id": "20000000-0000-0000-0000-000000000002"
+    },
+    {
+      "id": "10000000-0000-0000-0000-000000000010",
+      "role": "student",
+      "full_name": "Zoya Ahmed",
+      "email": "student.demo.one@routebridge.demo",
+      "password": "RouteBridge123!",
+      "is_active": true,
+      "college_id": "20000000-0000-0000-0000-000000000001"
+    },
+    {
+      "id": "10000000-0000-0000-0000-000000000011",
+      "role": "student",
+      "full_name": "Hamza Raza",
+      "email": "student.demo.two@routebridge.demo",
+      "password": "RouteBridge123!",
+      "is_active": true,
+      "college_id": "20000000-0000-0000-0000-000000000002"
+    },
+    {
+      "id": "10000000-0000-0000-0000-000000000012",
+      "role": "student",
+      "full_name": "Sara Malik",
+      "email": "student.demo3@routebridge.demo",
+      "password": "RouteBridge123!",
+      "is_active": true,
+      "college_id": "20000000-0000-0000-0000-000000000001"
+    },
+    {
+      "id": "10000000-0000-0000-0000-000000000003",
+      "role": "parent_guardian",
+      "full_name": "Nadia Khan",
+      "email": "parent.one@routebridge.demo",
+      "password": "RouteBridge123!",
+      "is_active": true
+    },
+    {
+      "id": "10000000-0000-0000-0000-000000000013",
+      "role": "parent_guardian",
+      "full_name": "Farah Raza",
+      "email": "parent.demo2@routebridge.demo",
+      "password": "RouteBridge123!",
+      "is_active": true
+    },
+    {
+      "id": "10000000-0000-0000-0000-000000000004",
+      "role": "college_admin",
+      "full_name": "Northbridge Admin",
+      "email": "admin.northbridge@routebridge.demo",
+      "password": "RouteBridge123!",
+      "is_active": true,
+      "college_id": "20000000-0000-0000-0000-000000000001"
+    },
+    {
+      "id": "10000000-0000-0000-0000-000000000014",
+      "role": "college_admin",
+      "full_name": "Northbridge College Admin",
+      "email": "college.admin.demo2@routebridge.demo",
+      "password": "RouteBridge123!",
+      "is_active": true,
+      "college_id": "20000000-0000-0000-0000-000000000001"
+    },
+    {
+      "id": "10000000-0000-0000-0000-000000000005",
+      "role": "partner_admin",
+      "full_name": "Eastfield Admin",
+      "email": "admin.eastfield@routebridge.demo",
+      "password": "RouteBridge123!",
+      "is_active": true,
+      "college_id": "20000000-0000-0000-0000-000000000002"
+    },
+    {
+      "id": "10000000-0000-0000-0000-000000000015",
+      "role": "partner_admin",
+      "full_name": "Eastfield Partner Admin",
+      "email": "partner.admin.demo2@routebridge.demo",
+      "password": "RouteBridge123!",
+      "is_active": true,
+      "college_id": "20000000-0000-0000-0000-000000000002"
+    },
+    {
+      "id": "10000000-0000-0000-0000-000000000006",
+      "role": "driver",
+      "full_name": "Imran Shah",
+      "email": "driver.one@routebridge.demo",
+      "password": "RouteBridge123!",
+      "is_active": true
+    },
+    {
+      "id": "10000000-0000-0000-0000-000000000016",
+      "role": "driver",
+      "full_name": "Bilal Qureshi",
+      "email": "driver.demo2@routebridge.demo",
+      "password": "RouteBridge123!",
+      "is_active": true
+    },
+    {
+      "id": "10000000-0000-0000-0000-000000000007",
+      "role": "super_admin",
+      "full_name": "RouteBridge Admin",
+      "email": "super.admin@routebridge.demo",
+      "password": "RouteBridge123!",
+      "is_active": true
+    },
+    {
+      "id": "10000000-0000-0000-0000-000000000008",
+      "role": "operator",
+      "full_name": "CampusLink Operator",
+      "email": "operator.one@routebridge.demo",
+      "password": "RouteBridge123!",
+      "is_active": true
+    },
+    {
+      "id": "10000000-0000-0000-0000-000000000017",
+      "role": "operator",
+      "full_name": "CampusLink Operations Demo",
+      "email": "operator.demo2@routebridge.demo",
+      "password": "RouteBridge123!",
+      "is_active": true
+    },
+    {
+      "id": "10000000-0000-0000-0000-000000000009",
+      "role": "public_transport_admin",
+      "full_name": "Public Transport Admin",
+      "email": "public.transport@routebridge.demo",
+      "password": "RouteBridge123!",
+      "is_active": true
+    },
+    {
+      "id": "10000000-0000-0000-0000-000000000018",
+      "role": "public_transport_admin",
+      "full_name": "Public Transport Demo Admin",
+      "email": "public.transport.demo2@routebridge.demo",
+      "password": "RouteBridge123!",
+      "is_active": true
+    },
+    {
+      "id": "15ab66ee-3892-49bb-bc0d-f432a33954d4",
+      "role": "student",
+      "full_name": "Muhammad Waqas",
+      "email": "muhammadwaqas.dev99@gmail.com",
+      "password": "12345678",
+      "is_active": true
+    }
+  ],
+  "colleges": [
+    {
+      "id": "20000000-0000-0000-0000-000000000001",
+      "name": "Northbridge College",
+      "code": "NBC",
+      "address": "Northbridge Campus Road",
+      "city": "RouteBridge Demo Zone",
+      "latitude": 24.86,
+      "longitude": 67,
+      "verification_status": "verified"
+    },
+    {
+      "id": "20000000-0000-0000-0000-000000000002",
+      "name": "Eastfield Institute",
+      "code": "EFI",
+      "address": "Eastfield Academic Avenue",
+      "city": "RouteBridge Demo Zone",
+      "latitude": 24.87,
+      "longitude": 67.015,
+      "verification_status": "verified"
+    }
+  ],
+  "students": [
+    {
+      "user_id": "10000000-0000-0000-0000-000000000001",
+      "college_id": "20000000-0000-0000-0000-000000000001",
+      "student_number": "NBC-2026-001",
+      "verification_status": "verified"
+    },
+    {
+      "user_id": "10000000-0000-0000-0000-000000000002",
+      "college_id": "20000000-0000-0000-0000-000000000002",
+      "student_number": "EFI-2026-001",
+      "verification_status": "verified"
+    },
+    {
+      "user_id": "10000000-0000-0000-0000-000000000010",
+      "college_id": "20000000-0000-0000-0000-000000000001",
+      "student_number": "NBC-2026-002",
+      "verification_status": "verified"
+    },
+    {
+      "user_id": "10000000-0000-0000-0000-000000000011",
+      "college_id": "20000000-0000-0000-0000-000000000002",
+      "student_number": "EFI-2026-002",
+      "verification_status": "verified"
+    },
+    {
+      "user_id": "10000000-0000-0000-0000-000000000012",
+      "college_id": "20000000-0000-0000-0000-000000000001",
+      "student_number": "NBC-2026-003",
+      "verification_status": "verified"
+    },
+    {
+      "user_id": "15ab66ee-3892-49bb-bc0d-f432a33954d4",
+      "college_id": "20000000-0000-0000-0000-000000000001",
+      "student_number": "NBC-2026-011",
+      "verification_status": "verified"
+    }
+  ],
+  "parents": [
+    {
+      "id": "21000000-0000-0000-0000-000000000001",
+      "user_id": "10000000-0000-0000-0000-000000000003",
+      "student_user_id": "10000000-0000-0000-0000-000000000001",
+      "relationship": "Parent"
+    },
+    {
+      "id": "21000000-0000-0000-0000-000000000002",
+      "user_id": "10000000-0000-0000-0000-000000000013",
+      "student_user_id": "10000000-0000-0000-0000-000000000011",
+      "relationship": "Guardian"
+    }
+  ],
+  "operators": [
+    {
+      "id": "30000000-0000-0000-0000-000000000001",
+      "name": "CampusLink Transit",
+      "contact_email": "operations@campuslink.demo",
+      "contact_phone": "+92-300-0000001",
+      "verification_status": "verified",
+      "owner_user_id": "10000000-0000-0000-0000-000000000008"
+    },
+    {
+      "id": "30000000-0000-0000-0000-000000000002",
+      "name": "CampusLink Demo Operations",
+      "contact_email": "demo.operations@campuslink.demo",
+      "contact_phone": "+92-300-0000002",
+      "verification_status": "verified",
+      "owner_user_id": "10000000-0000-0000-0000-000000000017"
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "31000000-0000-0000-0000-000000000001",
+      "operator_id": "30000000-0000-0000-0000-000000000001",
+      "registration_number": "RB-NBC-001",
+      "name": "CampusLink Shuttle One",
+      "seat_capacity": 20,
+      "status": "active"
+    },
+    {
+      "id": "31000000-0000-0000-0000-000000000002",
+      "operator_id": "30000000-0000-0000-0000-000000000001",
+      "registration_number": "RB-NBC-002",
+      "name": "CampusLink Shuttle Two",
+      "seat_capacity": 18,
+      "status": "active"
+    },
+    {
+      "id": "31000000-0000-0000-0000-000000000003",
+      "operator_id": "30000000-0000-0000-0000-000000000002",
+      "registration_number": "RB-EFI-001",
+      "name": "CampusLink Shuttle Three",
+      "seat_capacity": 24,
+      "status": "active"
+    }
+  ],
+  "drivers": [
+    {
+      "user_id": "10000000-0000-0000-0000-000000000006",
+      "operator_id": "30000000-0000-0000-0000-000000000001",
+      "license_number": "RB-LIC-0001",
+      "verification_status": "verified"
+    },
+    {
+      "user_id": "10000000-0000-0000-0000-000000000016",
+      "operator_id": "30000000-0000-0000-0000-000000000002",
+      "license_number": "RB-LIC-0002",
+      "verification_status": "verified"
+    }
+  ],
+  "college_partnerships": [
+    {
+      "id": "40000000-0000-0000-0000-000000000001",
+      "source_college_id": "20000000-0000-0000-0000-000000000001",
+      "partner_college_id": "20000000-0000-0000-0000-000000000002",
+      "status": "active",
+      "requested_by": "10000000-0000-0000-0000-000000000004",
+      "approved_by": "10000000-0000-0000-0000-000000000004",
+      "requested_at": "2026-12-12T05:00:00.000Z",
+      "approved_at": "2026-12-12T15:28:18.216Z"
+    }
+  ],
+  "routes": [
+    {
+      "id": "50000000-0000-0000-0000-000000000001",
+      "college_id": "20000000-0000-0000-0000-000000000001",
+      "operator_id": "30000000-0000-0000-0000-000000000001",
+      "name": "Northbridge Main Corridor",
+      "origin_name": "Northbridge Residential Gate",
+      "destination_name": "Northbridge College",
+      "estimated_duration_minutes": 28,
+      "fare": 80,
+      "status": "active",
+      "geometry": [
+        [
+          24.85,
+          66.99
+        ],
+        [
+          24.8525,
+          66.9925
+        ],
+        [
+          24.855,
+          66.996
+        ],
+        [
+          24.8575,
+          66.998
+        ],
+        [
+          24.86,
+          67
+        ]
+      ]
+    },
+    {
+      "id": "50000000-0000-0000-0000-000000000002",
+      "college_id": "20000000-0000-0000-0000-000000000001",
+      "operator_id": "30000000-0000-0000-0000-000000000001",
+      "name": "Northbridge Express Corridor",
+      "origin_name": "Northbridge Market Stop",
+      "destination_name": "Northbridge College",
+      "estimated_duration_minutes": 20,
+      "fare": 100,
+      "status": "active",
+      "geometry": [
+        [
+          24.852,
+          66.998
+        ],
+        [
+          24.854,
+          66.999
+        ],
+        [
+          24.856,
+          67.001
+        ],
+        [
+          24.858,
+          67.0015
+        ],
+        [
+          24.86,
+          67
+        ]
+      ]
+    },
+    {
+      "id": "50000000-0000-0000-0000-000000000003",
+      "college_id": "20000000-0000-0000-0000-000000000001",
+      "operator_id": "30000000-0000-0000-0000-000000000002",
+      "name": "Eastfield Partner Connector",
+      "origin_name": "Eastfield Main Gate",
+      "destination_name": "Northbridge College",
+      "estimated_duration_minutes": 32,
+      "fare": 120,
+      "status": "active",
+      "geometry": [
+        [
+          24.87,
+          67.015
+        ],
+        [
+          24.868,
+          67.009
+        ],
+        [
+          24.865,
+          67.006
+        ],
+        [
+          24.862,
+          67.003
+        ],
+        [
+          24.86,
+          67
+        ]
+      ]
+    },
+    {
+      "id": "50000000-0000-0000-0000-000000000004",
+      "college_id": "20000000-0000-0000-0000-000000000002",
+      "operator_id": "30000000-0000-0000-0000-000000000002",
+      "name": "Eastfield Main Corridor",
+      "origin_name": "Eastfield Residential Gate",
+      "destination_name": "Eastfield Institute",
+      "estimated_duration_minutes": 25,
+      "fare": 80,
+      "status": "active",
+      "geometry": [
+        [
+          24.88,
+          67.02
+        ],
+        [
+          24.8775,
+          67.0185
+        ],
+        [
+          24.875,
+          67.017
+        ],
+        [
+          24.8725,
+          67.016
+        ],
+        [
+          24.87,
+          67.015
+        ]
+      ]
+    },
+    {
+      "id": "50000000-0000-0000-0000-000000000005",
+      "college_id": "20000000-0000-0000-0000-000000000001",
+      "operator_id": "30000000-0000-0000-0000-000000000001",
+      "name": "Northbridge West Feeder",
+      "origin_name": "Northbridge West Gate",
+      "destination_name": "Northbridge College",
+      "estimated_duration_minutes": 30,
+      "fare": 90,
+      "status": "active",
+      "geometry": [
+        [
+          24.865,
+          66.985
+        ],
+        [
+          24.864,
+          66.989
+        ],
+        [
+          24.862,
+          66.993
+        ],
+        [
+          24.86,
+          67
+        ]
+      ]
+    },
+    {
+      "id": "50000000-0000-0000-0000-000000000006",
+      "college_id": "20000000-0000-0000-0000-000000000001",
+      "operator_id": "30000000-0000-0000-0000-000000000001",
+      "name": "Northbridge Emergency Shuttle",
+      "origin_name": "Civic Center Stop",
+      "destination_name": "Northbridge College",
+      "estimated_duration_minutes": 16,
+      "fare": 150,
+      "status": "active",
+      "geometry": [
+        [
+          24.857,
+          67.002
+        ],
+        [
+          24.858,
+          67.0015
+        ],
+        [
+          24.859,
+          67.0008
+        ],
+        [
+          24.86,
+          67
+        ]
+      ]
+    }
+  ],
+  "stops": [
+    {
+      "id": "51000000-0000-0000-0000-000000000001",
+      "route_id": "50000000-0000-0000-0000-000000000001",
+      "name": "Northbridge Residential Gate",
+      "sequence_number": 1,
+      "latitude": 24.85,
+      "longitude": 66.99,
+      "scheduled_arrival_time": "07:25"
+    },
+    {
+      "id": "51000000-0000-0000-0000-000000000002",
+      "route_id": "50000000-0000-0000-0000-000000000001",
+      "name": "Central Library Stop",
+      "sequence_number": 2,
+      "latitude": 24.855,
+      "longitude": 66.996,
+      "scheduled_arrival_time": "07:35"
+    },
+    {
+      "id": "51000000-0000-0000-0000-000000000003",
+      "route_id": "50000000-0000-0000-0000-000000000001",
+      "name": "Northbridge College Gate",
+      "sequence_number": 3,
+      "latitude": 24.86,
+      "longitude": 67,
+      "scheduled_arrival_time": "07:53"
+    },
+    {
+      "id": "52000000-0000-0000-0000-000000000001",
+      "route_id": "50000000-0000-0000-0000-000000000002",
+      "name": "Northbridge Market Stop",
+      "sequence_number": 1,
+      "latitude": 24.852,
+      "longitude": 66.998,
+      "scheduled_arrival_time": "08:00"
+    },
+    {
+      "id": "52000000-0000-0000-0000-000000000002",
+      "route_id": "50000000-0000-0000-0000-000000000002",
+      "name": "Civic Center Stop",
+      "sequence_number": 2,
+      "latitude": 24.857,
+      "longitude": 67.002,
+      "scheduled_arrival_time": "08:08"
+    },
+    {
+      "id": "52000000-0000-0000-0000-000000000003",
+      "route_id": "50000000-0000-0000-0000-000000000002",
+      "name": "Northbridge College Gate",
+      "sequence_number": 3,
+      "latitude": 24.86,
+      "longitude": 67,
+      "scheduled_arrival_time": "08:20"
+    },
+    {
+      "id": "53000000-0000-0000-0000-000000000001",
+      "route_id": "50000000-0000-0000-0000-000000000003",
+      "name": "Eastfield Main Gate",
+      "sequence_number": 1,
+      "latitude": 24.87,
+      "longitude": 67.015,
+      "scheduled_arrival_time": "07:10"
+    },
+    {
+      "id": "53000000-0000-0000-0000-000000000002",
+      "route_id": "50000000-0000-0000-0000-000000000003",
+      "name": "Eastfield Junction",
+      "sequence_number": 2,
+      "latitude": 24.868,
+      "longitude": 67.009,
+      "scheduled_arrival_time": "07:20"
+    },
+    {
+      "id": "53000000-0000-0000-0000-000000000003",
+      "route_id": "50000000-0000-0000-0000-000000000003",
+      "name": "Northbridge College Gate",
+      "sequence_number": 3,
+      "latitude": 24.86,
+      "longitude": 67,
+      "scheduled_arrival_time": "07:42"
+    },
+    {
+      "id": "54000000-0000-0000-0000-000000000001",
+      "route_id": "50000000-0000-0000-0000-000000000004",
+      "name": "Eastfield Residential Gate",
+      "sequence_number": 1,
+      "latitude": 24.88,
+      "longitude": 67.02,
+      "scheduled_arrival_time": "07:30"
+    },
+    {
+      "id": "54000000-0000-0000-0000-000000000002",
+      "route_id": "50000000-0000-0000-0000-000000000004",
+      "name": "Eastfield Junction",
+      "sequence_number": 2,
+      "latitude": 24.875,
+      "longitude": 67.017,
+      "scheduled_arrival_time": "07:40"
+    },
+    {
+      "id": "54000000-0000-0000-0000-000000000003",
+      "route_id": "50000000-0000-0000-0000-000000000004",
+      "name": "Eastfield Institute Gate",
+      "sequence_number": 3,
+      "latitude": 24.87,
+      "longitude": 67.015,
+      "scheduled_arrival_time": "07:55"
+    },
+    {
+      "id": "55000000-0000-0000-0000-000000000001",
+      "route_id": "50000000-0000-0000-0000-000000000005",
+      "name": "Northbridge West Gate",
+      "sequence_number": 1,
+      "latitude": 24.865,
+      "longitude": 66.985,
+      "scheduled_arrival_time": "07:35"
+    },
+    {
+      "id": "55000000-0000-0000-0000-000000000002",
+      "route_id": "50000000-0000-0000-0000-000000000005",
+      "name": "Old Town Stop",
+      "sequence_number": 2,
+      "latitude": 24.862,
+      "longitude": 66.993,
+      "scheduled_arrival_time": "07:45"
+    },
+    {
+      "id": "55000000-0000-0000-0000-000000000003",
+      "route_id": "50000000-0000-0000-0000-000000000005",
+      "name": "Northbridge College Gate",
+      "sequence_number": 3,
+      "latitude": 24.86,
+      "longitude": 67,
+      "scheduled_arrival_time": "08:05"
+    },
+    {
+      "id": "56000000-0000-0000-0000-000000000001",
+      "route_id": "50000000-0000-0000-0000-000000000006",
+      "name": "Civic Center Stop",
+      "sequence_number": 1,
+      "latitude": 24.857,
+      "longitude": 67.002,
+      "scheduled_arrival_time": "08:25"
+    },
+    {
+      "id": "56000000-0000-0000-0000-000000000002",
+      "route_id": "50000000-0000-0000-0000-000000000006",
+      "name": "Northbridge College Gate",
+      "sequence_number": 2,
+      "latitude": 24.86,
+      "longitude": 67,
+      "scheduled_arrival_time": "08:41"
+    }
+  ],
+  "trips": [
+    {
+      "id": "60000000-0000-0000-0000-000000000001",
+      "route_id": "50000000-0000-0000-0000-000000000001",
+      "vehicle_id": "31000000-0000-0000-0000-000000000001",
+      "driver_user_id": "10000000-0000-0000-0000-000000000006",
+      "service_date": "2026-12-12",
+      "departure_time": "07:25",
+      "status": "in_progress",
+      "started_at": "2026-12-12T07:28:00.000Z",
+      "completed_at": null
+    },
+    {
+      "id": "60000000-0000-0000-0000-000000000002",
+      "route_id": "50000000-0000-0000-0000-000000000002",
+      "vehicle_id": "31000000-0000-0000-0000-000000000002",
+      "driver_user_id": "10000000-0000-0000-0000-000000000006",
+      "service_date": "2026-12-12",
+      "departure_time": "08:00",
+      "status": "scheduled",
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "id": "60000000-0000-0000-0000-000000000003",
+      "route_id": "50000000-0000-0000-0000-000000000003",
+      "vehicle_id": "31000000-0000-0000-0000-000000000003",
+      "driver_user_id": "10000000-0000-0000-0000-000000000016",
+      "service_date": "2026-12-12",
+      "departure_time": "07:10",
+      "status": "scheduled",
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "id": "60000000-0000-0000-0000-000000000004",
+      "route_id": "50000000-0000-0000-0000-000000000004",
+      "vehicle_id": "31000000-0000-0000-0000-000000000003",
+      "driver_user_id": "10000000-0000-0000-0000-000000000016",
+      "service_date": "2026-12-12",
+      "departure_time": "07:30",
+      "status": "scheduled",
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "id": "60000000-0000-0000-0000-000000000006",
+      "route_id": "50000000-0000-0000-0000-000000000006",
+      "vehicle_id": "31000000-0000-0000-0000-000000000002",
+      "driver_user_id": "10000000-0000-0000-0000-000000000006",
+      "service_date": "2026-12-12",
+      "departure_time": "08:25",
+      "status": "completed",
+      "started_at": "2026-12-12T15:34:32.150Z",
+      "completed_at": "2026-12-12T15:34:34.336Z"
+    }
+  ],
+  "bookings": [
+    {
+      "id": "70000000-0000-0000-0000-000000000001",
+      "booking_code": "RB-1001",
+      "student_user_id": "10000000-0000-0000-0000-000000000001",
+      "trip_id": "60000000-0000-0000-0000-000000000001",
+      "pickup_stop_id": "51000000-0000-0000-0000-000000000001",
+      "dropoff_stop_id": "51000000-0000-0000-0000-000000000003",
+      "status": "completed",
+      "rejection_reason": null,
+      "requested_at": "2026-12-12T06:00:00.000Z",
+      "approved_at": "2026-12-12T06:05:00.000Z",
+      "boarded_at": "2026-12-12T07:28:00.000Z"
+    },
+    {
+      "id": "70000000-0000-0000-0000-000000000002",
+      "booking_code": "RB-1002",
+      "student_user_id": "10000000-0000-0000-0000-000000000002",
+      "trip_id": "60000000-0000-0000-0000-000000000003",
+      "pickup_stop_id": "53000000-0000-0000-0000-000000000001",
+      "dropoff_stop_id": "53000000-0000-0000-0000-000000000003",
+      "status": "approved",
+      "rejection_reason": null,
+      "requested_at": "2026-12-12T06:10:00.000Z",
+      "approved_at": "2026-12-12T06:15:00.000Z",
+      "boarded_at": null
+    },
+    {
+      "id": "70000000-0000-0000-0000-000000000003",
+      "booking_code": "RB-1003",
+      "student_user_id": "10000000-0000-0000-0000-000000000001",
+      "trip_id": "60000000-0000-0000-0000-000000000002",
+      "pickup_stop_id": "52000000-0000-0000-0000-000000000001",
+      "dropoff_stop_id": "52000000-0000-0000-0000-000000000003",
+      "status": "approved",
+      "rejection_reason": null,
+      "requested_at": "2026-12-12T06:20:00.000Z",
+      "approved_at": "2026-12-12T14:44:27.459Z",
+      "boarded_at": null
+    },
+    {
+      "id": "8e32613a-afe5-4025-b873-d2d9d704ce1d",
+      "booking_code": "RB-1004",
+      "student_user_id": "10000000-0000-0000-0000-000000000001",
+      "trip_id": "60000000-0000-0000-0000-000000000003",
+      "pickup_stop_id": "53000000-0000-0000-0000-000000000003",
+      "dropoff_stop_id": null,
+      "status": "approved",
+      "rejection_reason": null,
+      "requested_at": "2026-12-12T14:31:46.120Z",
+      "approved_at": "2026-12-12T14:44:29.123Z",
+      "boarded_at": null
+    },
+    {
+      "id": "c80c4e3c-3a56-4437-9010-79c18ac98668",
+      "booking_code": "RB-1005",
+      "student_user_id": "10000000-0000-0000-0000-000000000002",
+      "trip_id": "60000000-0000-0000-0000-000000000001",
+      "pickup_stop_id": "51000000-0000-0000-0000-000000000001",
+      "dropoff_stop_id": null,
+      "status": "cancelled",
+      "rejection_reason": null,
+      "requested_at": "2026-12-12T15:26:21.942Z",
+      "approved_at": null,
+      "boarded_at": null
+    },
+    {
+      "id": "892229b7-e8ff-4db1-9c01-7a4acdc891b3",
+      "booking_code": "RB-1006",
+      "student_user_id": "10000000-0000-0000-0000-000000000002",
+      "trip_id": "60000000-0000-0000-0000-000000000002",
+      "pickup_stop_id": "52000000-0000-0000-0000-000000000003",
+      "dropoff_stop_id": null,
+      "status": "approved",
+      "rejection_reason": null,
+      "requested_at": "2026-12-12T15:27:08.888Z",
+      "approved_at": "2026-12-12T15:33:35.105Z",
+      "boarded_at": null
+    }
+  ],
+  "public_transport_routes": [
+    {
+      "id": "80000000-0000-0000-0000-000000000001",
+      "name": "Demo City Connector",
+      "provider_name": "RouteBridge Public Transit",
+      "mode": "bus",
+      "fare_min": 40,
+      "fare_max": 80,
+      "status": "active",
+      "service_notes": "Frequent service through the central transfer corridor.",
+      "crowd_level": "moderate",
+      "safety_notes": "Use marked stops and keep the booking reference available.",
+      "transfer_count": 1,
+      "average_wait_minutes": 12,
+      "geometry": [
+        [
+          24.855,
+          66.996
+        ],
+        [
+          24.86,
+          67
+        ],
+        [
+          24.868,
+          67.009
+        ]
+      ]
+    },
+    {
+      "id": "80000000-0000-0000-0000-000000000002",
+      "name": "Eastfield Loop Bus",
+      "provider_name": "RouteBridge Public Transit",
+      "mode": "bus",
+      "fare_min": 30,
+      "fare_max": 60,
+      "status": "active",
+      "service_notes": "Connects Eastfield Junction with Eastfield Institute.",
+      "crowd_level": "low",
+      "safety_notes": "Daytime service shown for the prototype.",
+      "transfer_count": 0,
+      "average_wait_minutes": 9,
+      "geometry": [
+        [
+          24.868,
+          67.009
+        ],
+        [
+          24.875,
+          67.017
+        ],
+        [
+          24.88,
+          67.02
+        ]
+      ]
+    }
+  ],
+  "public_transport_stops": [
+    {
+      "id": "81000000-0000-0000-0000-000000000001",
+      "route_id": "80000000-0000-0000-0000-000000000001",
+      "name": "Central Library Stop",
+      "sequence_number": 1,
+      "estimated_arrival_time": "07:50",
+      "walking_distance_minutes": 4,
+      "latitude": 24.855,
+      "longitude": 66.996
+    },
+    {
+      "id": "81000000-0000-0000-0000-000000000002",
+      "route_id": "80000000-0000-0000-0000-000000000001",
+      "name": "Northbridge College Gate",
+      "sequence_number": 2,
+      "estimated_arrival_time": "08:05",
+      "walking_distance_minutes": 2,
+      "latitude": 24.86,
+      "longitude": 67
+    },
+    {
+      "id": "81000000-0000-0000-0000-000000000003",
+      "route_id": "80000000-0000-0000-0000-000000000001",
+      "name": "Eastfield Junction",
+      "sequence_number": 3,
+      "estimated_arrival_time": "08:22",
+      "walking_distance_minutes": 5,
+      "latitude": 24.868,
+      "longitude": 67.009
+    }
+  ],
+  "missed_bus_requests": [
+    {
+      "id": "90000000-0000-0000-0000-000000000001",
+      "student_user_id": "10000000-0000-0000-0000-000000000001",
+      "original_trip_id": "60000000-0000-0000-0000-000000000001",
+      "pickup_stop_id": "51000000-0000-0000-0000-000000000001",
+      "status": "matching",
+      "reason": "Student missed the scheduled shuttle.",
+      "requested_at": "2026-12-12T06:54:48.000Z",
+      "resolved_booking_id": null
+    },
+    {
+      "id": "557b11b0-50db-48f7-9017-83d091e03f5c",
+      "created_at": "2026-12-12T15:24:32.069Z",
+      "student_user_id": "10000000-0000-0000-0000-000000000002",
+      "original_trip_id": "60000000-0000-0000-0000-000000000004",
+      "pickup_stop_id": "54000000-0000-0000-0000-000000000003",
+      "status": "matching",
+      "reason": "due to whether i am late"
+    }
+  ],
+  "alternative_recommendations": [
+    {
+      "id": "91000000-0000-0000-0000-000000000001",
+      "missed_bus_request_id": "90000000-0000-0000-0000-000000000001",
+      "recommendation_type": "same_college",
+      "trip_id": "60000000-0000-0000-0000-000000000002",
+      "public_transport_route_id": null,
+      "score": 0.92,
+      "rank": 1,
+      "reason": "Verified same-college route with available seats.",
+      "status": "available"
+    },
+    {
+      "id": "91000000-0000-0000-0000-000000000002",
+      "missed_bus_request_id": "90000000-0000-0000-0000-000000000001",
+      "recommendation_type": "partner_college",
+      "trip_id": "60000000-0000-0000-0000-000000000003",
+      "public_transport_route_id": null,
+      "score": 0.78,
+      "rank": 2,
+      "reason": "Verified route inside the active college partnership.",
+      "status": "available"
+    },
+    {
+      "id": "91000000-0000-0000-0000-000000000003",
+      "missed_bus_request_id": "90000000-0000-0000-0000-000000000001",
+      "recommendation_type": "public_transport",
+      "trip_id": null,
+      "public_transport_route_id": "80000000-0000-0000-0000-000000000001",
+      "score": 0.54,
+      "rank": 3,
+      "reason": "Public transport fallback serving the shared transfer corridor.",
+      "status": "available"
+    },
+    {
+      "id": "91000000-0000-0000-0000-000000000004",
+      "missed_bus_request_id": "90000000-0000-0000-0000-000000000001",
+      "recommendation_type": "emergency_transport",
+      "trip_id": "60000000-0000-0000-0000-000000000006",
+      "public_transport_route_id": null,
+      "score": 0.45,
+      "rank": 4,
+      "reason": "College-approved emergency shuttle requires admin review.",
+      "status": "available"
+    },
+    {
+      "id": "91000000-0000-0000-0000-000000000005",
+      "missed_bus_request_id": "90000000-0000-0000-0000-000000000001",
+      "recommendation_type": "admin_help",
+      "trip_id": null,
+      "public_transport_route_id": null,
+      "score": 0.2,
+      "rank": 5,
+      "reason": "Contact the college admin if no transport option meets your needs.",
+      "status": "available"
+    },
+    {
+      "id": "ff02ac6b-dc66-4dd5-a49b-2add99b1e1b2",
+      "created_at": "2026-12-12T15:24:32.082Z",
+      "missed_bus_request_id": "557b11b0-50db-48f7-9017-83d091e03f5c",
+      "recommendation_type": "partner_college",
+      "trip_id": "60000000-0000-0000-0000-000000000001",
+      "score": 0.8025,
+      "rank": 1,
+      "reason": "Verified route inside an active partnership with 19 available seats.",
+      "status": "available"
+    },
+    {
+      "id": "c574b50a-b547-4d03-814d-304714f92e4a",
+      "created_at": "2026-12-12T15:24:32.083Z",
+      "missed_bus_request_id": "557b11b0-50db-48f7-9017-83d091e03f5c",
+      "recommendation_type": "partner_college",
+      "trip_id": "60000000-0000-0000-0000-000000000002",
+      "score": 0.8019,
+      "rank": 2,
+      "reason": "Verified route inside an active partnership with 17 available seats.",
+      "status": "available"
+    },
+    {
+      "id": "c621fe23-7b2b-4a99-9215-ccc7fa985702",
+      "created_at": "2026-12-12T15:24:32.083Z",
+      "missed_bus_request_id": "557b11b0-50db-48f7-9017-83d091e03f5c",
+      "recommendation_type": "partner_college",
+      "trip_id": "60000000-0000-0000-0000-000000000003",
+      "score": 0.7992,
+      "rank": 3,
+      "reason": "Verified route inside an active partnership with 22 available seats.",
+      "status": "available"
+    },
+    {
+      "id": "d00cf84c-e2ff-4fac-b5b1-26a1d9eab370",
+      "created_at": "2026-12-12T15:24:32.083Z",
+      "missed_bus_request_id": "557b11b0-50db-48f7-9017-83d091e03f5c",
+      "recommendation_type": "partner_college",
+      "trip_id": "60000000-0000-0000-0000-000000000006",
+      "score": 0.8075,
+      "rank": 4,
+      "reason": "Verified route inside an active partnership with 18 available seats.",
+      "status": "available"
+    },
+    {
+      "id": "f276b808-5e8e-4539-aebe-ef6b31dd464a",
+      "created_at": "2026-12-12T15:24:32.083Z",
+      "missed_bus_request_id": "557b11b0-50db-48f7-9017-83d091e03f5c",
+      "recommendation_type": "public_transport",
+      "public_transport_route_id": "80000000-0000-0000-0000-000000000001",
+      "score": 0.5575,
+      "rank": 5,
+      "reason": "RouteBridge Public Transit bus fallback information is available.",
+      "status": "available"
+    },
+    {
+      "id": "f1e18c15-98f9-4c98-8038-9a20d617cbd9",
+      "created_at": "2026-12-12T15:24:32.083Z",
+      "missed_bus_request_id": "557b11b0-50db-48f7-9017-83d091e03f5c",
+      "recommendation_type": "public_transport",
+      "public_transport_route_id": "80000000-0000-0000-0000-000000000002",
+      "score": 0.5575,
+      "rank": 6,
+      "reason": "RouteBridge Public Transit bus fallback information is available.",
+      "status": "available"
+    },
+    {
+      "id": "8abaece9-707b-4665-a5fb-186e24cd9e8e",
+      "created_at": "2026-12-12T15:24:32.083Z",
+      "missed_bus_request_id": "557b11b0-50db-48f7-9017-83d091e03f5c",
+      "recommendation_type": "emergency_transport",
+      "score": 0.5875,
+      "rank": 7,
+      "reason": "College-approved emergency transport requires admin review before confirmation.",
+      "status": "available"
+    },
+    {
+      "id": "8c1daf20-0ec2-4ff8-a9cb-05c733d21963",
+      "created_at": "2026-12-12T15:24:32.083Z",
+      "missed_bus_request_id": "557b11b0-50db-48f7-9017-83d091e03f5c",
+      "recommendation_type": "admin_help",
+      "score": 0.315,
+      "rank": 8,
+      "reason": "Contact your college admin if no approved transport option meets your needs.",
+      "status": "available"
+    }
+  ],
+  "approvals": [
+    {
+      "id": "a0000000-0000-0000-0000-000000000001",
+      "requested_by": "10000000-0000-0000-0000-000000000001",
+      "reviewer_id": null,
+      "entity_type": "missed_bus_request",
+      "entity_id": "90000000-0000-0000-0000-000000000001",
+      "status": "pending",
+      "notes": "Awaiting student selection.",
+      "requested_at": "2026-12-12T06:54:48.000Z",
+      "decided_at": null
+    },
+    {
+      "id": "618f2c55-c982-4a60-8710-817b3d6123f5",
+      "requested_by": "10000000-0000-0000-0000-000000000001",
+      "reviewer_id": null,
+      "entity_type": "emergency_transport",
+      "entity_id": "91000000-0000-0000-0000-000000000004",
+      "status": "pending",
+      "notes": "Awaiting college admin review.",
+      "requested_at": "2026-12-12T14:32:10.080Z",
+      "decided_at": null
+    },
+    {
+      "id": "75e7856e-6fb4-4bc9-a58a-17e6b5d0e745",
+      "requested_by": "10000000-0000-0000-0000-000000000001",
+      "reviewer_id": null,
+      "entity_type": "emergency_transport",
+      "entity_id": "91000000-0000-0000-0000-000000000004",
+      "status": "pending",
+      "notes": "Awaiting college admin review.",
+      "requested_at": "2026-12-12T14:41:20.659Z",
+      "decided_at": null
+    },
+    {
+      "id": "ef6d5158-d8d5-4f98-954c-08087548cdcf",
+      "requested_by": "10000000-0000-0000-0000-000000000002",
+      "reviewer_id": null,
+      "entity_type": "emergency_transport",
+      "entity_id": "8abaece9-707b-4665-a5fb-186e24cd9e8e",
+      "status": "pending",
+      "notes": "Awaiting college admin review.",
+      "requested_at": "2026-12-12T15:27:22.251Z",
+      "decided_at": null
+    }
+  ],
+  "notifications": [
+    {
+      "id": "b0000000-0000-0000-0000-000000000001",
+      "recipient_user_id": "10000000-0000-0000-0000-000000000001",
+      "notification_type": "booking_approved",
+      "title": "Booking approved",
+      "message": "Your RouteBridge shuttle booking has been approved.",
+      "data": {
+        "bookingId": "70000000-0000-0000-0000-000000000001"
+      },
+      "read_at": null,
+      "created_at": "2026-12-12T06:05:00.000Z"
+    },
+    {
+      "id": "5d177913-58c7-4eab-9d1a-27b0719a0093",
+      "recipient_user_id": "10000000-0000-0000-0000-000000000012",
+      "notification_type": "student_verification_verified",
+      "title": "Student verification verified",
+      "message": "Your RouteBridge student account has been verified.",
+      "data": {
+        "studentUserId": "10000000-0000-0000-0000-000000000012"
+      },
+      "read_at": null,
+      "created_at": "2026-12-12T14:44:41.985Z"
+    },
+    {
+      "id": "aff93900-4098-4c1c-bf06-a585d57c577f",
+      "recipient_user_id": "10000000-0000-0000-0000-000000000002",
+      "notification_type": "trip_progress_updated",
+      "title": "Trip progress updated",
+      "message": "Your shuttle is 0% through its route.",
+      "data": {
+        "tripId": "60000000-0000-0000-0000-000000000003"
+      },
+      "read_at": null,
+      "created_at": "2026-12-12T15:19:25.445Z"
+    },
+    {
+      "id": "0a6fd61e-499a-4c45-8058-2956bc85212b",
+      "recipient_user_id": "10000000-0000-0000-0000-000000000001",
+      "notification_type": "trip_progress_updated",
+      "title": "Trip progress updated",
+      "message": "Your shuttle is 0% through its route.",
+      "data": {
+        "tripId": "60000000-0000-0000-0000-000000000003"
+      },
+      "read_at": null,
+      "created_at": "2026-12-12T15:19:25.446Z"
+    },
+    {
+      "id": "eb4ce323-3497-428c-a622-00e1da82b59b",
+      "recipient_user_id": "10000000-0000-0000-0000-000000000003",
+      "notification_type": "trip_progress_updated",
+      "title": "Trip progress updated",
+      "message": "Your shuttle is 0% through its route.",
+      "data": {
+        "tripId": "60000000-0000-0000-0000-000000000003"
+      },
+      "read_at": null,
+      "created_at": "2026-12-12T15:19:25.446Z"
+    },
+    {
+      "id": "2995aa93-29e9-4be0-8bac-247905038bd5",
+      "recipient_user_id": "15ab66ee-3892-49bb-bc0d-f432a33954d4",
+      "notification_type": "student_verification_verified",
+      "title": "Student verification verified",
+      "message": "Your RouteBridge student account has been verified.",
+      "data": {
+        "studentUserId": "15ab66ee-3892-49bb-bc0d-f432a33954d4"
+      },
+      "read_at": null,
+      "created_at": "2026-12-12T15:22:18.824Z"
+    },
+    {
+      "id": "13aa0475-bfa2-4d81-8870-bf486d23c687",
+      "recipient_user_id": "10000000-0000-0000-0000-000000000004",
+      "notification_type": "booking_requested",
+      "title": "New booking request",
+      "message": "A student submitted a shuttle booking request for review.",
+      "data": {
+        "bookingId": "c80c4e3c-3a56-4437-9010-79c18ac98668"
+      },
+      "read_at": null,
+      "created_at": "2026-12-12T15:26:21.942Z"
+    },
+    {
+      "id": "beb2812e-775b-4569-bfa1-458ec6c32f29",
+      "recipient_user_id": "10000000-0000-0000-0000-000000000014",
+      "notification_type": "booking_requested",
+      "title": "New booking request",
+      "message": "A student submitted a shuttle booking request for review.",
+      "data": {
+        "bookingId": "c80c4e3c-3a56-4437-9010-79c18ac98668"
+      },
+      "read_at": null,
+      "created_at": "2026-12-12T15:26:21.942Z"
+    },
+    {
+      "id": "999210aa-a0ec-4d43-8107-19d096243fe8",
+      "recipient_user_id": "10000000-0000-0000-0000-000000000008",
+      "notification_type": "booking_requested",
+      "title": "New booking request",
+      "message": "A student submitted a shuttle booking request for review.",
+      "data": {
+        "bookingId": "c80c4e3c-3a56-4437-9010-79c18ac98668"
+      },
+      "read_at": null,
+      "created_at": "2026-12-12T15:26:21.942Z"
+    },
+    {
+      "id": "a677413e-b502-44fd-ac52-9a48ef59b5e6",
+      "recipient_user_id": "10000000-0000-0000-0000-000000000004",
+      "notification_type": "booking_requested",
+      "title": "New booking request",
+      "message": "A student submitted a shuttle booking request for review.",
+      "data": {
+        "bookingId": "892229b7-e8ff-4db1-9c01-7a4acdc891b3"
+      },
+      "read_at": null,
+      "created_at": "2026-12-12T15:27:08.889Z"
+    },
+    {
+      "id": "b1efc7c0-1b6b-417d-89b5-0c2192298040",
+      "recipient_user_id": "10000000-0000-0000-0000-000000000014",
+      "notification_type": "booking_requested",
+      "title": "New booking request",
+      "message": "A student submitted a shuttle booking request for review.",
+      "data": {
+        "bookingId": "892229b7-e8ff-4db1-9c01-7a4acdc891b3"
+      },
+      "read_at": null,
+      "created_at": "2026-12-12T15:27:08.889Z"
+    },
+    {
+      "id": "345a742f-1066-4c4e-b9db-8aa82d50f6db",
+      "recipient_user_id": "10000000-0000-0000-0000-000000000008",
+      "notification_type": "booking_requested",
+      "title": "New booking request",
+      "message": "A student submitted a shuttle booking request for review.",
+      "data": {
+        "bookingId": "892229b7-e8ff-4db1-9c01-7a4acdc891b3"
+      },
+      "read_at": null,
+      "created_at": "2026-12-12T15:27:08.889Z"
+    },
+    {
+      "id": "622b7a9c-fa28-44d4-808c-88a233f86b55",
+      "recipient_user_id": "10000000-0000-0000-0000-000000000004",
+      "notification_type": "partnership_updated",
+      "title": "Partnership updated",
+      "message": "The college partnership is now active.",
+      "data": {},
+      "read_at": null,
+      "created_at": "2026-12-12T15:28:18.216Z"
+    },
+    {
+      "id": "99a4935b-a071-481d-a1a8-b6abe214f8fe",
+      "recipient_user_id": "10000000-0000-0000-0000-000000000014",
+      "notification_type": "partnership_updated",
+      "title": "Partnership updated",
+      "message": "The college partnership is now active.",
+      "data": {},
+      "read_at": null,
+      "created_at": "2026-12-12T15:28:18.216Z"
+    },
+    {
+      "id": "62cbc80b-f3d9-4f58-809c-270dc9d00eb1",
+      "recipient_user_id": "10000000-0000-0000-0000-000000000002",
+      "notification_type": "booking_approved",
+      "title": "Booking approved",
+      "message": "Your RouteBridge shuttle booking has been approved.",
+      "data": {
+        "bookingId": "892229b7-e8ff-4db1-9c01-7a4acdc891b3"
+      },
+      "read_at": null,
+      "created_at": "2026-12-12T15:33:35.105Z"
+    },
+    {
+      "id": "637e9ce7-97ef-4cf1-b0e2-8577569f0945",
+      "recipient_user_id": "10000000-0000-0000-0000-000000000001",
+      "notification_type": "booking_completed",
+      "title": "Trip completed",
+      "message": "Your booking status is now completed.",
+      "data": {
+        "bookingId": "70000000-0000-0000-0000-000000000001"
+      },
+      "read_at": null,
+      "created_at": "2026-12-12T15:34:25.763Z"
+    },
+    {
+      "id": "5d42dcbf-1cf5-445e-b878-77b739df64ee",
+      "recipient_user_id": "10000000-0000-0000-0000-000000000003",
+      "notification_type": "booking_completed",
+      "title": "Trip completed",
+      "message": "Your booking status is now completed.",
+      "data": {
+        "bookingId": "70000000-0000-0000-0000-000000000001"
+      },
+      "read_at": null,
+      "created_at": "2026-12-12T15:34:25.763Z"
+    }
+  ],
+  "incidents": [
+    {
+      "id": "c0000000-0000-0000-0000-000000000001",
+      "reported_by_user_id": "10000000-0000-0000-0000-000000000006",
+      "trip_id": "60000000-0000-0000-0000-000000000001",
+      "booking_id": null,
+      "incident_type": "delay",
+      "severity": "low",
+      "description": "Demo trip delayed by five minutes at Central Library Stop.",
+      "status": "open",
+      "created_at": "2026-12-12T07:40:00.000Z"
+    }
+  ],
+  "trip_progress": [
+    {
+      "trip_id": "60000000-0000-0000-0000-000000000001",
+      "current_stop_id": "51000000-0000-0000-0000-000000000002",
+      "progress_percent": 50,
+      "simulated_latitude": 24.855,
+      "simulated_longitude": 66.996,
+      "delay_minutes": 5
+    },
+    {
+      "trip_id": "60000000-0000-0000-0000-000000000003",
+      "current_stop_id": "53000000-0000-0000-0000-000000000001",
+      "progress_percent": 0,
+      "simulated_latitude": null,
+      "simulated_longitude": null,
+      "delay_minutes": 0
+    }
+  ],
+  "audit_logs": [
+    {
+      "id": "d0000000-0000-0000-0000-000000000001",
+      "actor_id": "10000000-0000-0000-0000-000000000007",
+      "action": "seed_demo_data",
+      "entity_type": "system",
+      "entity_id": null,
+      "metadata": {
+        "scope": "local-demo",
+        "routeCount": 6
+      },
+      "created_at": "2026-12-12T05:00:00.000Z"
+    },
+    {
+      "id": "20fed8c8-12ee-4c2d-87fb-c13d03e1b73c",
+      "actor_id": "10000000-0000-0000-0000-000000000004",
+      "action": "student_verified",
+      "entity_type": "student",
+      "entity_id": "10000000-0000-0000-0000-000000000012",
+      "metadata": {},
+      "created_at": "2026-12-12T14:44:41.987Z"
+    },
+    {
+      "id": "f65961ad-dc37-4ae0-a0f6-8b1acc5bc574",
+      "actor_id": "10000000-0000-0000-0000-000000000004",
+      "action": "student_verified",
+      "entity_type": "student",
+      "entity_id": "15ab66ee-3892-49bb-bc0d-f432a33954d4",
+      "metadata": {},
+      "created_at": "2026-12-12T15:22:18.827Z"
+    }
+  ]
+}

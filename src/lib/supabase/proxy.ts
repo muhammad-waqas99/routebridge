@@ -1,7 +1,13 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
+import { isLocalDataMode } from '@/lib/dataMode'
+
 export async function updateSession(request: NextRequest) {
+  if (isLocalDataMode()) {
+    return NextResponse.next({ request })
+  }
+
   let supabaseResponse = NextResponse.next({ request })
 
   const supabase = createServerClient(
@@ -29,7 +35,15 @@ export async function updateSession(request: NextRequest) {
     }
   )
 
-  await supabase.auth.getClaims()
+  try {
+    await supabase.auth.getClaims()
+  } catch {
+    request.cookies.getAll().forEach(({ name }) => {
+      if (name.startsWith('sb-')) {
+        supabaseResponse.cookies.set(name, '', { maxAge: 0, path: '/' })
+      }
+    })
+  }
 
   return supabaseResponse
 }
