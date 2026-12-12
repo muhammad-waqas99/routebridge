@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { logout } from '@/app/actions/auth'
+import { RouteMapLoader } from '@/components/maps/route-map-loader'
 import { getStudentRoute } from '@/lib/supabase/routes'
 import { requireRole } from '@/lib/supabase/roleAccess'
 
@@ -99,6 +100,17 @@ export default async function RouteDetailsPage({ params }: PageProps<'/routes/[r
             </dl>
           </section>
         </div>
+
+        <section className="mt-6 border border-slate-200 bg-white p-6">
+          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Route map</p>
+          <h2 className="mt-2 text-xl font-semibold text-slate-900">Stops and route path</h2>
+          <p className="mt-2 text-sm text-slate-600">
+            Select a stop marker to view its name and scheduled arrival time.
+          </p>
+          <div className="mt-5">
+            <RouteMapLoader stops={route.stops} />
+          </div>
+        </section>
 
         <section className="mt-6 border border-slate-200 bg-white p-6">
           <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Today&apos;s trips</p>

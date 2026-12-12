@@ -16,6 +16,8 @@ type StopRow = {
   route_id: string
   name: string
   sequence_number: number
+  latitude: number | null
+  longitude: number | null
   scheduled_arrival_time: string | null
 }
 
@@ -59,6 +61,8 @@ export type RouteDetails = RouteListItem & {
     id: string
     name: string
     sequenceNumber: number
+    latitude: number | null
+    longitude: number | null
     scheduledArrivalTime: string | null
   }>
   trips: Array<{
@@ -148,7 +152,7 @@ export async function getStudentRoutes() {
   const [{ data: stops }, { data: trips }] = await Promise.all([
     supabase
       .from('stops')
-      .select('id, route_id, name, sequence_number, scheduled_arrival_time')
+      .select('id, route_id, name, sequence_number, latitude, longitude, scheduled_arrival_time')
       .in('route_id', routeIds)
       .order('sequence_number'),
     supabase
@@ -196,7 +200,7 @@ export async function getStudentRoute(routeId: string) {
       .maybeSingle(),
     supabase
       .from('stops')
-      .select('id, route_id, name, sequence_number, scheduled_arrival_time')
+      .select('id, route_id, name, sequence_number, latitude, longitude, scheduled_arrival_time')
       .eq('route_id', routeId)
       .order('sequence_number'),
     supabase
@@ -224,6 +228,8 @@ export async function getStudentRoute(routeId: string) {
         id: stop.id,
         name: stop.name,
         sequenceNumber: stop.sequence_number,
+        latitude: stop.latitude,
+        longitude: stop.longitude,
         scheduledArrivalTime: stop.scheduled_arrival_time,
       })),
       trips: typedTrips.map((trip) => {
