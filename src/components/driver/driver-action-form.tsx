@@ -16,22 +16,18 @@ type DriverActionFormProps = {
 
 export function DriverActionForm({ action, tripId, bookingId, label, variant = 'dark' }: DriverActionFormProps) {
   const [state, formAction, isPending] = useActionState(performDriverAction, initialState)
-  const buttonClass = variant === 'danger'
-    ? 'border border-red-200 bg-white text-red-700'
-    : variant === 'light'
-      ? 'border border-slate-300 bg-white text-slate-700'
-      : 'bg-slate-900 text-white'
+  const buttonClass = variant === 'danger' ? 'btn btn-danger' : variant === 'light' ? 'btn btn-secondary' : 'btn btn-primary'
 
   return (
     <form action={formAction}>
       <input name="action" type="hidden" value={action} />
       {tripId ? <input name="tripId" type="hidden" value={tripId} /> : null}
       {bookingId ? <input name="bookingId" type="hidden" value={bookingId} /> : null}
-      <button className={`${buttonClass} px-3 py-2 text-sm font-medium disabled:opacity-60`} disabled={isPending} type="submit">
+      <button className={`${buttonClass} btn-small`} disabled={isPending} type="submit">
         {isPending ? 'Saving...' : label}
       </button>
       {state.message ? (
-        <p className={state.success ? 'mt-2 text-xs text-emerald-700' : 'mt-2 text-xs text-red-700'}>{state.message}</p>
+        <p className={state.success ? 'notice success' : 'notice warning'}>{state.message}</p>
       ) : null}
     </form>
   )

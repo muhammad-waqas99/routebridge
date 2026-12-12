@@ -3,6 +3,7 @@ import { connection } from 'next/server'
 import { DriverActionForm } from '@/components/driver/driver-action-form'
 import { IncidentReportForm } from '@/components/incidents/incident-report-form'
 import { AppShell } from '@/components/layout/app-shell'
+import { CustomSelect } from '@/components/ui/custom-select'
 import { updateTripProgressAction } from '@/app/actions/operations'
 import { getDriverManifest, getDriverTrips } from '@/lib/supabase/bookings'
 import { createClient } from '@/lib/supabase/server'
@@ -35,76 +36,76 @@ export default async function DriverPage() {
   return (
     <AppShell profile={profile} activePath="/driver" title="Driver dashboard" description="Manage assigned trips, passenger boarding and drop-off status.">
         {error ? (
-          <p className="mt-8 border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">Assigned trips could not be loaded.</p>
+          <p className="notice warning">Assigned trips could not be loaded.</p>
         ) : (
-          <div className="mt-8 space-y-6">
+          <div className="grid">
             {trips.length ? trips.map((trip) => {
               const manifestResult = manifestByTripId.get(trip.tripId)
               const manifest = manifestResult?.manifest ?? []
               const progress = (progressRows ?? []).find((row) => row.trip_id === trip.tripId)
 
               return (
-                <section className="border border-slate-200 bg-white p-6" key={trip.tripId}>
-                  <div className="flex flex-wrap items-start justify-between gap-4">
+                <section className="panel panel-pad" key={trip.tripId}>
+                  <div className="route-top">
                     <div>
-                      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Assigned trip</p>
-                      <h2 className="mt-2 text-xl font-semibold text-slate-900">{trip.routeName}</h2>
-                      <p className="mt-2 text-sm text-slate-600">{trip.originName} to {trip.destinationName} · {formatDate(trip.serviceDate)} · Departure {formatTime(trip.departureTime)}</p>
-                      <p className="mt-1 text-sm text-slate-600">{trip.vehicleName} · {trip.registrationNumber}</p>
+                      <p className="eyebrow">Assigned trip</p>
+                      <h2 className="route-title">{trip.routeName}</h2>
+                      <p className="route-org">{trip.originName} to {trip.destinationName} · {formatDate(trip.serviceDate)} · Departure {formatTime(trip.departureTime)}</p>
+                      <p className="route-org">{trip.vehicleName} · {trip.registrationNumber}</p>
                     </div>
-                    <span className="border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium capitalize text-emerald-800">{formatStatus(trip.status)}</span>
+                    <span className="badge success capitalize">{formatStatus(trip.status)}</span>
                   </div>
 
-                  <div className="mt-5 flex flex-wrap gap-2">
+                  <div className="actions">
                     {trip.status === 'scheduled' ? <DriverActionForm action="start" label="Start trip and boarding" tripId={trip.tripId} /> : null}
                     {trip.status === 'boarding' || trip.status === 'in_progress' ? <DriverActionForm action="complete" label="Complete trip" tripId={trip.tripId} variant="light" /> : null}
                   </div>
 
-                  <form action={updateTripProgressAction} className="mt-4 border-t border-slate-200 pt-4">
+                  <form action={updateTripProgressAction} className="divider-form">
                     <input name="tripId" type="hidden" value={trip.tripId} />
-                    <p className="text-sm font-medium text-slate-900">Simulated trip progress</p>
-                    <div className="mt-3 grid gap-2 sm:grid-cols-4">
-                      <select className="border border-slate-300 px-2 py-1 text-sm" name="stopId" defaultValue={progress?.current_stop_id ?? ''}><option value="">Current stop</option>{(stopRows ?? []).filter((stop) => stop.route_id === driverTripRows?.find((row) => row.id === trip.tripId)?.route_id).map((stop) => <option key={stop.id} value={stop.id}>{stop.sequence_number}. {stop.name}</option>)}</select>
-                      <input className="border border-slate-300 px-2 py-1 text-sm" name="progressPercent" defaultValue={progress?.progress_percent ?? 0} min="0" max="100" type="number" />
-                      <input className="border border-slate-300 px-2 py-1 text-sm" name="delayMinutes" defaultValue={progress?.delay_minutes ?? 0} min="0" type="number" />
-                      <button className="border border-slate-300 px-3 py-1 text-sm" type="submit">Update progress</button>
+                    <p className="panel-title">Simulated trip progress</p>
+                    <div className="form-grid three-fields">
+                      <CustomSelect name="stopId" defaultValue={progress?.current_stop_id ?? ''} options={(stopRows ?? []).filter((stop) => stop.route_id === driverTripRows?.find((row) => row.id === trip.tripId)?.route_id).map((stop) => ({ value: stop.id, label: stop.sequence_number + '. ' + stop.name }))} placeholder="Current stop" />
+                      <input className="input" name="progressPercent" defaultValue={progress?.progress_percent ?? 0} min="0" max="100" type="number" />
+                      <input className="input" name="delayMinutes" defaultValue={progress?.delay_minutes ?? 0} min="0" type="number" />
+                      <button className="btn btn-secondary" type="submit">Update progress</button>
                     </div>
-                    <p className="mt-2 text-xs text-slate-500">Progress {progress?.progress_percent ?? 0}% · Delay {progress?.delay_minutes ?? 0} minutes · Location is simulated only.</p>
+                    <p className="field-hint">Progress {progress?.progress_percent ?? 0}% · Delay {progress?.delay_minutes ?? 0} minutes · Location is simulated only.</p>
                   </form>
 
-                  <div className="mt-6 border-t border-slate-200 pt-6">
-                    <div className="flex flex-wrap items-baseline justify-between gap-3">
+                  <div className="divider-form">
+                    <div className="panel-head">
                       <div>
-                        <h3 className="font-medium text-slate-900">Passenger manifest</h3>
-                        <p className="mt-1 text-sm text-slate-600">Approved passengers appear here for boarding and drop-off updates.</p>
+                        <h3 className="panel-title">Passenger manifest</h3>
+                        <p className="panel-sub">Approved passengers appear here for boarding and drop-off updates.</p>
                       </div>
-                      <p className="text-sm font-medium text-slate-900">{manifest.length} passenger(s)</p>
+                      <span className="badge info">{manifest.length} passenger(s)</span>
                     </div>
-                    <div className="mt-4 space-y-3">
+                    <div className="grid">
                       {manifest.length ? manifest.map((entry) => (
-                        <article className="border border-slate-200 p-4" key={entry.bookingId}>
-                          <div className="flex flex-wrap items-start justify-between gap-4">
+                        <article className="route-card" key={entry.bookingId}>
+                          <div className="route-top">
                             <div>
-                              <p className="font-medium text-slate-900">{entry.studentName}</p>
-                              <p className="mt-1 text-sm text-slate-600">{entry.studentNumber} · {entry.bookingCode}</p>
-                              <p className="mt-1 text-sm text-slate-600">Pickup: {entry.pickupStopName}{entry.dropoffStopName ? ` · Drop-off: ${entry.dropoffStopName}` : ''}</p>
+                              <p className="route-title">{entry.studentName}</p>
+                              <p className="route-org">{entry.studentNumber} · {entry.bookingCode}</p>
+                              <p className="route-org">Pickup: {entry.pickupStopName}{entry.dropoffStopName ? ` · Drop-off: ${entry.dropoffStopName}` : ''}</p>
                             </div>
-                            <span className="border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium capitalize text-slate-700">{formatStatus(entry.status)}</span>
+                            <span className="badge capitalize">{formatStatus(entry.status)}</span>
                           </div>
                           {entry.status === 'approved' && (trip.status === 'boarding' || trip.status === 'in_progress') ? (
-                            <div className="mt-3 flex flex-wrap gap-2">
+                            <div className="actions">
                               <DriverActionForm action="boarded" bookingId={entry.bookingId} label="Mark boarded" />
                               <DriverActionForm action="no_show" bookingId={entry.bookingId} label="Mark no-show" variant="danger" />
                             </div>
                           ) : null}
                           {entry.status === 'boarded' && (trip.status === 'boarding' || trip.status === 'in_progress' || trip.status === 'completed') ? (
-                            <div className="mt-3">
+                            <div className="actions">
                               <DriverActionForm action="completed" bookingId={entry.bookingId} label="Mark dropped off" />
                             </div>
                           ) : null}
                         </article>
                       )) : (
-                        <p className="border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">No approved passengers are on this manifest.</p>
+                        <div className="empty"><h3>No approved passengers</h3><p>No approved passengers are on this manifest.</p></div>
                       )}
                     </div>
                   </div>
