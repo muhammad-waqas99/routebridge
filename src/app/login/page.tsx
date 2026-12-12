@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
 import { LoginForm } from '@/components/auth/login-form'
@@ -23,6 +24,12 @@ export default async function LoginPage() {
         <div className="mt-8">
           <LoginForm />
         </div>
+        <p className="mt-6 text-center text-sm text-slate-600">
+          Need an account?{' '}
+          <Link className="font-medium text-slate-900 underline" href="/signup">
+            Create a student account
+          </Link>
+        </p>
       </section>
     </main>
   )

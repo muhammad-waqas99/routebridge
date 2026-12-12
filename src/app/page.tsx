@@ -20,6 +20,12 @@ export default function Home() {
         >
           Sign in
         </Link>
+        <Link
+          className="ml-3 mt-6 inline-block border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-900"
+          href="/signup"
+        >
+          Create account
+        </Link>
       </section>
     </main>
   );

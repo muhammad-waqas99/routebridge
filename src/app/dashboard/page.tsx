@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 
 import { logout } from '@/app/actions/auth'
 import { requireCurrentUser } from '@/lib/supabase/auth'
@@ -14,6 +15,18 @@ export default async function DashboardPage() {
     .select('full_name, email, role, is_active')
     .eq('id', user.id)
     .maybeSingle()
+
+  if (profile?.role === 'student') {
+    const { data: student } = await supabase
+      .from('students')
+      .select('verification_status')
+      .eq('user_id', user.id)
+      .maybeSingle()
+
+    if (student?.verification_status !== 'verified') {
+      redirect('/verification-pending')
+    }
+  }
 
   return (
     <main className="min-h-screen bg-slate-50 px-6 py-10">
