@@ -1,3 +1,5 @@
+import { connection } from 'next/server'
+
 import { DriverActionForm } from '@/components/driver/driver-action-form'
 import { IncidentReportForm } from '@/components/incidents/incident-report-form'
 import { AppShell } from '@/components/layout/app-shell'
@@ -5,18 +7,15 @@ import { updateTripProgressAction } from '@/app/actions/operations'
 import { getDriverManifest, getDriverTrips } from '@/lib/supabase/bookings'
 import { createClient } from '@/lib/supabase/server'
 import { requireRole } from '@/lib/supabase/roleAccess'
+import { formatDate, formatTime } from '@/lib/formatters'
 
 export const instant = false
 
 function formatStatus(status: string) {
   return status.replaceAll('_', ' ')
 }
-
-function formatTime(time: string) {
-  return new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit' }).format(new Date(`1970-01-01T${time}`))
-}
-
 export default async function DriverPage() {
+  await connection()
   const { profile } = await requireRole(['driver'])
   const supabase = await createClient()
   const { trips, error } = await getDriverTrips(supabase)
@@ -50,7 +49,7 @@ export default async function DriverPage() {
                     <div>
                       <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Assigned trip</p>
                       <h2 className="mt-2 text-xl font-semibold text-slate-900">{trip.routeName}</h2>
-                      <p className="mt-2 text-sm text-slate-600">{trip.originName} to {trip.destinationName} · Departure {formatTime(trip.departureTime)}</p>
+                      <p className="mt-2 text-sm text-slate-600">{trip.originName} to {trip.destinationName} · {formatDate(trip.serviceDate)} · Departure {formatTime(trip.departureTime)}</p>
                       <p className="mt-1 text-sm text-slate-600">{trip.vehicleName} · {trip.registrationNumber}</p>
                     </div>
                     <span className="border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium capitalize text-emerald-800">{formatStatus(trip.status)}</span>

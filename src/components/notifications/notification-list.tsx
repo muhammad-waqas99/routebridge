@@ -1,5 +1,20 @@
 import { markNotificationReadAction } from '@/app/actions/operations'
 import type { NotificationItem } from '@/lib/supabase/operations'
+import { formatDateTime } from '@/lib/formatters'
+
+function getNotificationDetails(data: Record<string, unknown>) {
+  if (typeof data.studentName === 'string' && typeof data.routeName === 'string') {
+    const route = `${data.routeName} · ${data.originName ?? 'Origin unavailable'} to ${data.destinationName ?? 'Destination unavailable'}`
+    const seats = `${data.availableSeats ?? 0} of ${data.totalSeats ?? 0} seats available`
+    return `${data.studentName} · ${route} · ${seats}`
+  }
+
+  if (typeof data.routeName === 'string') {
+    return `${data.routeName} · ${data.originName ?? 'Origin unavailable'} to ${data.destinationName ?? 'Destination unavailable'}`
+  }
+
+  return null
+}
 
 export function NotificationList({ notifications }: { notifications: NotificationItem[] }) {
   return (
@@ -12,6 +27,8 @@ export function NotificationList({ notifications }: { notifications: Notificatio
               <div>
                 <h3 className="font-medium text-slate-900">{notification.title}</h3>
                 <p className="mt-1 text-sm text-slate-600">{notification.message}</p>
+                {getNotificationDetails(notification.data) ? <p className="mt-2 text-sm text-slate-600">Details: {getNotificationDetails(notification.data)}</p> : null}
+                <p className="mt-2 text-xs text-slate-500">{formatDateTime(notification.createdAt)}</p>
               </div>
               <span className="text-xs uppercase tracking-wide text-slate-500">{notification.readAt ? 'Read' : 'Unread'}</span>
             </div>
