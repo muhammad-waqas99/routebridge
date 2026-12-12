@@ -1,9 +1,6 @@
 import { BookingReviewForm } from './booking-review-form'
 import type { BookingRequest } from '@/lib/supabase/bookings'
-
-function formatTime(time: string) {
-  return new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit' }).format(new Date(`1970-01-01T${time}`))
-}
+import { formatDateTime, formatTime } from '@/lib/formatters'
 
 export function BookingRequestPanel({ requests }: { requests: BookingRequest[] }) {
   return (
@@ -19,16 +16,17 @@ export function BookingRequestPanel({ requests }: { requests: BookingRequest[] }
               <div>
                 <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{request.bookingCode}</p>
                 <h3 className="mt-2 font-medium text-slate-900">{request.studentName}</h3>
-                <p className="mt-1 text-sm text-slate-600">Student {request.studentNumber}</p>
+                <p className="mt-1 text-sm text-slate-600">{request.studentEmail ?? 'Email unavailable'} · Student {request.studentNumber}</p>
               </div>
               <span className="border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium capitalize text-amber-800">
                 {request.status.replaceAll('_', ' ')}
               </span>
             </div>
             <p className="mt-3 text-sm text-slate-600">
-              {request.routeName} · Pickup {request.pickupStopName} · Departure {formatTime(request.departureTime)}
+              {request.routeName} · {request.originName} to {request.destinationName} · Pickup {request.pickupStopName} · Departure {formatTime(request.departureTime)}
             </p>
-            <p className="mt-2 text-sm text-slate-600">{request.availableSeats} seat(s) currently available.</p>
+            <p className="mt-2 text-sm text-slate-600">Seats: {request.availableSeats} available of {request.totalSeats} total · {request.reservedSeats} reserved</p>
+            <p className="mt-1 text-xs text-slate-500">Requested {formatDateTime(request.requestedAt)}</p>
             <BookingReviewForm bookingId={request.bookingId} />
           </article>
         )) : (

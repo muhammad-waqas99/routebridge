@@ -32,6 +32,7 @@ export type Recommendation = {
     departureTime: string
     status: string
     availableSeats: number | null
+    totalSeats: number | null
     stops: Array<{
       id: string
       name: string
@@ -190,7 +191,7 @@ export async function getRecommendationsForRequest(
 ) {
   const { data, error } = await supabase
     .from('alternative_recommendations')
-    .select('id, recommendation_type, score, rank, reason, status, trip_id, public_transport_route_id, trips(id, departure_time, status, routes(id, name, origin_name, destination_name), seat_capacity(available_seats)), public_transport_routes(id, name, provider_name, mode, fare_min, fare_max, service_notes, crowd_level, safety_notes, transfer_count, average_wait_minutes)')
+    .select('id, recommendation_type, score, rank, reason, status, trip_id, public_transport_route_id, trips(id, departure_time, status, routes(id, name, origin_name, destination_name), seat_capacity(total_seats, available_seats)), public_transport_routes(id, name, provider_name, mode, fare_min, fare_max, service_notes, crowd_level, safety_notes, transfer_count, average_wait_minutes)')
     .eq('missed_bus_request_id', requestId)
     .order('rank')
 
@@ -218,6 +219,12 @@ export async function getRecommendationsForRequest(
     return { recommendations: [], error: stopsError }
   }
 
+  const recommendationIds = (data ?? []).map((recommendation) => recommendation.id)
+  const { data: approvals } = recommendationIds.length
+    ? await supabase.from('approvals').select('entity_id, status, notes').eq('entity_type', 'emergency_transport').in('entity_id', recommendationIds).order('requested_at', { ascending: false })
+    : { data: [] }
+  const approvalByRecommendationId = new Map((approvals ?? []).map((approval) => [approval.entity_id, approval]))
+
   const stopsByRouteId = new Map<string, Array<{ id: string; name: string; sequence_number: number }>>()
 
   for (const stop of stopRows ?? []) {
@@ -234,13 +241,14 @@ export async function getRecommendationsForRequest(
       const stops = route ? stopsByRouteId.get(route.id) ?? [] : []
       const publicTransport = getRelation(recommendation.public_transport_routes)
 
+      const approval = approvalByRecommendationId.get(recommendation.id)
       return {
         id: recommendation.id,
         type: recommendation.recommendation_type,
         score: recommendation.score,
         rank: recommendation.rank,
         reason: recommendation.reason,
-        status: recommendation.status,
+        status: approval?.status === 'approved' || approval?.status === 'rejected' ? approval.status : recommendation.status,
         booking: null,
         trip: trip && route ? {
           id: trip.id,
@@ -250,6 +258,7 @@ export async function getRecommendationsForRequest(
           departureTime: trip.departure_time,
           status: trip.status,
           availableSeats: seats?.available_seats ?? null,
+          totalSeats: seats?.total_seats ?? null,
           stops: stops.map((stop) => ({
             id: stop.id,
             name: stop.name,

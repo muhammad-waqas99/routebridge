@@ -65,7 +65,7 @@ export default async function MissedBusPage() {
 
                       {recommendation.trip ? (
                         <p className="mt-3 text-sm text-slate-600">
-                          {recommendation.trip.originName} to {recommendation.trip.destinationName} · Departure {formatTime(recommendation.trip.departureTime)} · {recommendation.trip.availableSeats ?? 'Unknown'} seats available
+                          {recommendation.trip.originName} to {recommendation.trip.destinationName} · Departure {formatTime(recommendation.trip.departureTime)} · {recommendation.trip.availableSeats ?? 'Unknown'} of {recommendation.trip.totalSeats ?? 'Unknown'} seats available
                         </p>
                       ) : recommendation.publicTransport ? (
                         <div className="mt-3 text-sm text-slate-600">
@@ -96,6 +96,10 @@ export default async function MissedBusPage() {
                         <p className="mt-4 border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600">
                           Information only. RouteBridge does not book public transport.
                         </p>
+                      ) : recommendation.type === 'emergency_transport' && recommendation.status === 'approved' ? (
+                        <p className="mt-4 border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">Emergency transport request approved by the college admin. Follow the admin&apos;s transport instructions.</p>
+                      ) : recommendation.type === 'emergency_transport' && recommendation.status === 'rejected' ? (
+                        <p className="mt-4 border border-red-200 bg-red-50 p-3 text-sm text-red-800">Emergency transport request was rejected. Contact your college admin for further help.</p>
                       ) : recommendation.type === 'admin_help' ? null : recommendation.trip || recommendation.type === 'emergency_transport' ? (
                         <RecommendationBookingForm recommendation={recommendation} />
                       ) : null}
