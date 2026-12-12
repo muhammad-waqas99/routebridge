@@ -16,7 +16,7 @@ export default async function RoutesPage() {
     <AppShell profile={profile} activePath="/routes" title="Find a route" description={`Approved routes verified for ${profile.full_name}'s college.`}>
         <section>
           {error ? (
-            <p className="border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">{error}</p>
+            <p className="notice warning">{error}</p>
           ) : (
             <RouteList routes={routes} />
           )}
