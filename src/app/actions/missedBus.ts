@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 
+import { createRecommendationsForRequest } from '@/lib/supabase/recommendations'
 import { requireRole } from '@/lib/supabase/roleAccess'
 import { createClient } from '@/lib/supabase/server'
 
@@ -78,18 +79,36 @@ export async function createMissedBusRequest(
     return { success: false, message: 'You already have an active missed-bus request.' }
   }
 
-  const { error } = await supabase.from('missed_bus_requests').insert({
-    student_user_id: user.id,
-    original_trip_id: result.data.tripId,
-    pickup_stop_id: result.data.pickupStopId,
-    status: 'open',
-    reason: result.data.reason,
-  })
+  const { data: request, error } = await supabase
+    .from('missed_bus_requests')
+    .insert({
+      student_user_id: user.id,
+      original_trip_id: result.data.tripId,
+      pickup_stop_id: result.data.pickupStopId,
+      status: 'open',
+      reason: result.data.reason,
+    })
+    .select('id')
+    .single()
 
-  if (error) {
+  if (error || !request) {
     return { success: false, message: 'The request could not be created. Please try again.' }
   }
 
+  const recommendationResult = await createRecommendationsForRequest(supabase, {
+    requestId: request.id,
+    originalTripId: result.data.tripId,
+    collegeId: student.college_id,
+  })
+
   revalidatePath('/missed-bus')
-  return { success: true, message: 'Missed-bus request submitted. Route alternatives will be checked next.' }
+
+  if (recommendationResult.error) {
+    return {
+      success: false,
+      message: 'Your missed-bus request was saved, but approved alternatives could not be generated yet. Please refresh the page.',
+    }
+  }
+
+  return { success: true, message: 'Missed-bus request submitted. Approved alternatives are ready to review.' }
 }

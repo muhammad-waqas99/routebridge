@@ -11,9 +11,20 @@ function formatStatus(status: string) {
   return status.replaceAll('_', ' ')
 }
 
+function formatRecommendationType(type: string) {
+  return type.replaceAll('_', ' ')
+}
+
+function formatTime(time: string) {
+  return new Intl.DateTimeFormat('en', {
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(new Date(`1970-01-01T${time}`))
+}
+
 export default async function MissedBusPage() {
   await requireRole(['student'])
-  const { trips, request, error } = await getMissedBusOptions()
+  const { trips, request, recommendations, error } = await getMissedBusOptions()
 
   return (
     <main className="min-h-screen bg-slate-50 px-6 py-10">
@@ -42,9 +53,57 @@ export default async function MissedBusPage() {
             <p className="text-xs font-medium uppercase tracking-wide text-amber-800">Active request</p>
             <h2 className="mt-2 text-xl font-semibold capitalize text-amber-950">{formatStatus(request.status)}</h2>
             <p className="mt-2 text-sm leading-6 text-amber-900">
-              Your request is saved. Route alternatives can be added after the matching workflow is connected.
+              Your request is saved and the available fallback options have been ranked for review.
             </p>
             {request.reason ? <p className="mt-3 text-sm text-amber-900">Reason: {request.reason}</p> : null}
+
+            <div className="mt-6 border-t border-amber-200 pt-6">
+              <p className="text-xs font-medium uppercase tracking-wide text-amber-800">Recommended alternatives</p>
+              <div className="mt-4 space-y-3">
+                {recommendations.length ? (
+                  recommendations.map((recommendation) => (
+                    <article className="border border-slate-200 bg-white p-4" key={recommendation.id}>
+                      <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div>
+                          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                            Option {recommendation.rank} · {formatRecommendationType(recommendation.type)}
+                          </p>
+                          <h3 className="mt-2 font-medium capitalize text-slate-900">
+                            {recommendation.trip?.routeName ?? recommendation.publicTransport?.name ?? 'College admin help'}
+                          </h3>
+                        </div>
+                        <span className="border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium capitalize text-emerald-800">
+                          {formatStatus(recommendation.status)}
+                        </span>
+                      </div>
+
+                      {recommendation.trip ? (
+                        <p className="mt-3 text-sm text-slate-600">
+                          {recommendation.trip.originName} to {recommendation.trip.destinationName} · Departure {formatTime(recommendation.trip.departureTime)} · {recommendation.trip.availableSeats ?? 'Unknown'} seats available
+                        </p>
+                      ) : recommendation.publicTransport ? (
+                        <p className="mt-3 text-sm text-slate-600">
+                          {recommendation.publicTransport.providerName} · {recommendation.publicTransport.mode}
+                          {recommendation.publicTransport.fareMin !== null ? ` · Fare ${recommendation.publicTransport.fareMin}${recommendation.publicTransport.fareMax !== null ? `-${recommendation.publicTransport.fareMax}` : ''}` : ''}
+                        </p>
+                      ) : null}
+
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                        <p className="text-sm text-slate-600">{recommendation.reason}</p>
+                        <p className="text-sm font-medium text-slate-900">
+                          Match {recommendation.score === null ? 'N/A' : `${Math.round(recommendation.score * 100)}%`}
+                        </p>
+                      </div>
+                    </article>
+                  ))
+                ) : (
+                  <p className="border border-slate-200 bg-white p-4 text-sm text-slate-600">
+                    No alternative transport options are available yet.
+                  </p>
+                )}
+              </div>
+              <p className="mt-4 text-xs text-amber-900">Selecting and booking an option will be available in the next workflow.</p>
+            </div>
           </section>
         ) : (
           <section className="mt-8 border border-slate-200 bg-white p-6">

@@ -1,4 +1,5 @@
 import { createClient } from './server'
+import { createRecommendationsForRequest, getRecommendationsForRequest, type Recommendation } from './recommendations'
 
 type RouteRow = {
   id: string
@@ -45,6 +46,7 @@ export type MissedBusRequestSummary = {
   status: string
   reason: string | null
   requestedAt: string
+  recommendations: Recommendation[]
 }
 
 function getToday() {
@@ -56,7 +58,7 @@ export async function getMissedBusOptions() {
   const { data: userData, error: userError } = await supabase.auth.getUser()
 
   if (userError || !userData.user) {
-    return { trips: [], request: null, error: 'Your session has expired. Please sign in again.' }
+    return { trips: [], request: null, recommendations: [], error: 'Your session has expired. Please sign in again.' }
   }
 
   const { data: student, error: studentError } = await supabase
@@ -66,7 +68,7 @@ export async function getMissedBusOptions() {
     .maybeSingle()
 
   if (studentError || !student || student.verification_status !== 'verified') {
-    return { trips: [], request: null, error: 'Only verified students can create a missed-bus request.' }
+    return { trips: [], request: null, recommendations: [], error: 'Only verified students can create a missed-bus request.' }
   }
 
   const { data: routes, error: routesError } = await supabase
@@ -76,7 +78,7 @@ export async function getMissedBusOptions() {
     .eq('status', 'active')
 
   if (routesError) {
-    return { trips: [], request: null, error: 'Available routes could not be loaded.' }
+    return { trips: [], request: null, recommendations: [], error: 'Available routes could not be loaded.' }
   }
 
   const routeRows = (routes ?? []) as RouteRow[]
@@ -102,7 +104,7 @@ export async function getMissedBusOptions() {
   ])
 
   if (tripsError || requestError) {
-    return { trips: [], request: null, error: 'Missed-bus information could not be loaded.' }
+    return { trips: [], request: null, recommendations: [], error: 'Missed-bus information could not be loaded.' }
   }
 
   const tripRows = (trips ?? []) as TripRow[]
@@ -116,7 +118,7 @@ export async function getMissedBusOptions() {
     : { data: [], error: null }
 
   if (stopsError) {
-    return { trips: [], request: null, error: 'Route stops could not be loaded.' }
+    return { trips: [], request: null, recommendations: [], error: 'Route stops could not be loaded.' }
   }
 
   const routeById = new Map(routeRows.map((route) => [route.id, route]))
@@ -126,6 +128,48 @@ export async function getMissedBusOptions() {
     const routeStops = stopsByRouteId.get(stop.route_id) ?? []
     routeStops.push(stop)
     stopsByRouteId.set(stop.route_id, routeStops)
+  }
+
+  const requestSummary = requests?.[0]
+    ? {
+        id: requests[0].id,
+        tripId: requests[0].original_trip_id,
+        pickupStopId: requests[0].pickup_stop_id,
+        status: requests[0].status,
+        reason: requests[0].reason,
+        requestedAt: requests[0].requested_at,
+      }
+    : null
+  let recommendationResult = requestSummary
+    ? await getRecommendationsForRequest(supabase, requestSummary.id)
+    : { recommendations: [], error: null }
+
+  if (requestSummary && requestSummary.status === 'open' && !recommendationResult.error && !recommendationResult.recommendations.length) {
+    const retryResult = await createRecommendationsForRequest(supabase, {
+      requestId: requestSummary.id,
+      originalTripId: requestSummary.tripId,
+      collegeId: student.college_id,
+    })
+
+    if (retryResult.error) {
+      return {
+        trips: [],
+        request: null,
+        recommendations: [],
+        error: 'Recommendations could not be generated. Please refresh and try again.',
+      }
+    }
+
+    recommendationResult = await getRecommendationsForRequest(supabase, requestSummary.id)
+  }
+
+  if (recommendationResult.error) {
+    return {
+      trips: [],
+      request: null,
+      recommendations: [],
+      error: 'Recommendations could not be loaded. Please refresh and try again.',
+    }
   }
 
   return {
@@ -151,16 +195,10 @@ export async function getMissedBusOptions() {
         })),
       }]
     }),
-    request: (requests?.[0]
-      ? {
-          id: requests[0].id,
-          tripId: requests[0].original_trip_id,
-          pickupStopId: requests[0].pickup_stop_id,
-          status: requests[0].status,
-          reason: requests[0].reason,
-          requestedAt: requests[0].requested_at,
-        }
-      : null) as MissedBusRequestSummary | null,
+    request: requestSummary
+      ? { ...requestSummary, recommendations: recommendationResult.recommendations }
+      : null,
+    recommendations: recommendationResult.recommendations,
     error: null,
   }
 }
