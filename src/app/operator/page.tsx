@@ -19,13 +19,25 @@ export default async function OperatorPage() {
   await connection()
   const { user, profile } = await requireRole(['operator'])
   const supabase = await createClient()
-  const [{ data: operator }, { data: vehicles }, { data: drivers }, { data: driverAccounts }, { data: routes }, { data: trips }, { data: colleges }, bookingResult, incidentsResult, notificationsResult, analyticsResult] = await Promise.all([
-    supabase.from('operators').select('id, name, contact_email, contact_phone').eq('owner_user_id', user.id).order('created_at').limit(1).maybeSingle(),
-    supabase.from('vehicles').select('id, name, registration_number, seat_capacity, status, operator_id').order('name'),
-    supabase.from('drivers').select('user_id, license_number, verification_status, operator_id, users(full_name, email)').order('created_at'),
-    supabase.from('users').select('id, full_name, email').eq('role', 'driver').order('full_name'),
-    supabase.from('routes').select('id, name, college_id, operator_id, origin_name, destination_name, status, colleges(name)').order('name'),
-    supabase.from('trips').select('id, route_id, vehicle_id, driver_user_id, service_date, departure_time, status, routes(name), vehicles(name)').order('service_date', { ascending: false }).order('departure_time'),
+  const { data: operator } = await supabase
+    .from('operators')
+    .select('id, name, contact_email, contact_phone')
+    .eq('owner_user_id', user.id)
+    .order('created_at')
+    .limit(1)
+    .maybeSingle()
+
+  const [{ data: vehicles }, { data: drivers }, { data: driverAccounts }, { data: routes }, { data: colleges }, bookingResult, incidentsResult, notificationsResult, analyticsResult] = await Promise.all([
+    operator?.id
+      ? supabase.from('vehicles').select('id, name, registration_number, seat_capacity, status, operator_id').eq('operator_id', operator.id).order('name')
+      : Promise.resolve({ data: [] }),
+    operator?.id
+      ? supabase.from('drivers').select('user_id, license_number, verification_status, operator_id, users(full_name, email)').eq('operator_id', operator.id).order('created_at')
+      : Promise.resolve({ data: [] }),
+    supabase.from('users').select('id, full_name, email').eq('role', 'driver').eq('is_active', true).order('full_name'),
+    operator?.id
+      ? supabase.from('routes').select('id, name, college_id, operator_id, origin_name, destination_name, status, colleges(name)').eq('operator_id', operator.id).order('name')
+      : Promise.resolve({ data: [] }),
     supabase.from('colleges').select('id, name').eq('verification_status', 'verified').order('name'),
     getBookingRequests(supabase),
     getIncidents(supabase),
@@ -33,10 +45,14 @@ export default async function OperatorPage() {
     getAnalytics(supabase),
   ])
 
-  const operatorVehicles = (vehicles ?? []).filter((vehicle) => !operator || vehicle.operator_id === operator.id)
-  const operatorDrivers = (drivers ?? []).filter((driver) => !operator || driver.operator_id === operator.id)
-  const operatorRoutes = (routes ?? []).filter((route) => !operator || route.operator_id === operator.id)
-  const operatorTrips = (trips ?? []).filter((trip) => operatorRoutes.some((route) => route.id === trip.route_id))
+  const operatorVehicles = vehicles ?? []
+  const operatorDrivers = drivers ?? []
+  const operatorRoutes = routes ?? []
+  const operatorRouteIds = operatorRoutes.map((route) => route.id)
+  const { data: trips } = operatorRouteIds.length
+    ? await supabase.from('trips').select('id, route_id, vehicle_id, driver_user_id, service_date, departure_time, status, routes(name), vehicles(name)').in('route_id', operatorRouteIds).order('service_date', { ascending: false }).order('departure_time')
+    : { data: [] }
+  const operatorTrips = trips ?? []
 
   return (
     <AppShell profile={profile} activePath="/operator" title="Operator dashboard" description="Manage vehicles, drivers, routes, stops, trips, bookings, incidents and capacity.">

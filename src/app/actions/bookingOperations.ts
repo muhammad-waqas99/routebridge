@@ -53,8 +53,14 @@ export async function reviewBookingRequestAction(
   }
 
   revalidatePath('/admin/college')
+  revalidatePath('/admin/requests')
   revalidatePath('/operator')
   revalidatePath('/driver')
+  revalidatePath('/driver/manifest')
+  revalidatePath('/bookings')
+  revalidatePath('/dashboard')
+  revalidatePath('/parent')
+  revalidatePath('/notifications')
   revalidatePath('/missed-bus')
 
   if (result.booking_status === 'waitlisted') {
@@ -85,8 +91,14 @@ export async function cancelStudentBooking(
     return { success: false, message: 'This booking cannot be cancelled now.' }
   }
 
+  revalidatePath('/bookings')
+  revalidatePath('/routes')
   revalidatePath('/missed-bus')
   revalidatePath('/dashboard')
+  revalidatePath('/admin/college')
+  revalidatePath('/admin/requests')
+  revalidatePath('/operator')
+  revalidatePath('/driver/manifest')
   revalidatePath('/parent')
   revalidatePath('/notifications')
   return { success: true, message: 'Booking cancelled. Any reserved seat is available again.' }

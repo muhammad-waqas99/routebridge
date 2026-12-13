@@ -12,7 +12,7 @@ const verificationSchema = z.object({
 })
 
 export async function reviewStudentVerification(formData: FormData) {
-  await requireRole(['college_admin'])
+  const { user } = await requireRole(['college_admin'])
 
   const result = verificationSchema.safeParse({
     studentUserId: formData.get('studentUserId'),
@@ -24,6 +24,15 @@ export async function reviewStudentVerification(formData: FormData) {
   }
 
   const supabase = await createClient()
+  const [{ data: adminAccount }, { data: student }] = await Promise.all([
+    supabase.from('users').select('college_id').eq('id', user.id).maybeSingle(),
+    supabase.from('students').select('college_id').eq('user_id', result.data.studentUserId).maybeSingle(),
+  ])
+
+  if (!adminAccount?.college_id || !student || student.college_id !== adminAccount.college_id) {
+    return
+  }
+
   const { error } = await supabase
     .from('students')
     .update({ verification_status: result.data.status })
@@ -48,5 +57,6 @@ export async function reviewStudentVerification(formData: FormData) {
   }
 
   revalidatePath('/admin/college')
+  revalidatePath('/admin/verification')
   revalidatePath('/login')
 }

@@ -2,23 +2,14 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { connection } from 'next/server'
 
+import { DirectBookingForm } from '@/components/bookings/direct-booking-form'
 import { AppShell } from '@/components/layout/app-shell'
 import { RouteMapLoader } from '@/components/maps/route-map-loader'
+import { formatTime } from '@/lib/formatters'
 import { getStudentRoute } from '@/lib/supabase/routes'
 import { requireRole } from '@/lib/supabase/roleAccess'
 
 export const instant = false
-
-function formatTime(time: string | null) {
-  if (!time) {
-    return 'Not scheduled'
-  }
-
-  return new Intl.DateTimeFormat('en', {
-    hour: 'numeric',
-    minute: '2-digit',
-  }).format(new Date(`1970-01-01T${time}`))
-}
 
 function formatStatus(status: string) {
   return status.replaceAll('_', ' ')
@@ -63,17 +54,18 @@ export default async function RouteDetailsPage({ params }: PageProps<'/routes/[r
           </section>
 
           <section className="panel panel-pad">
-            <div className="panel-head"><div><h2 className="panel-title">Route information</h2><p className="panel-sub">Service and capacity summary.</p></div><span className="badge info">OpenStreetMap</span></div>
+            <div className="panel-head"><div><h2 className="panel-title">Route information & seat request</h2><p className="panel-sub">Service summary and approval-based seat reservation.</p></div><span className="badge info">Verified service</span></div>
             <div className="keyval"><span>College</span><b>{route.collegeName} ({route.collegeCode})</b></div>
             <div className="keyval"><span>Operator</span><b>{route.operatorName}</b></div>
             <div className="keyval"><span>Duration</span><b>{route.estimatedDurationMinutes} minutes</b></div>
             <div className="keyval"><span>Fare</span><b>{route.fare === null ? 'Not specified' : route.fare}</b></div>
             <div className="keyval"><span>Seats</span><b>{route.availableSeats === null ? 'Seat data unavailable' : `${route.availableSeats} available`}</b></div>
+            <DirectBookingForm routeId={route.id} stops={route.stops} trips={route.trips} />
           </section>
         </div>
 
         <section className="panel panel-pad map-panel">
-          <div className="panel-head"><div><h2 className="panel-title">Route map</h2><p className="panel-sub">Select a stop marker to view its scheduled arrival.</p></div><span className="badge info">Illustrative demo zone</span></div>
+          <div className="panel-head"><div><h2 className="panel-title">Route map</h2><p className="panel-sub">Select a stop marker to view its scheduled arrival.</p></div><span className="badge info">OpenStreetMap</span></div>
           <div>
             <RouteMapLoader stops={route.stops} geometry={route.geometry} />
           </div>

@@ -52,6 +52,12 @@ export async function performDriverAction(
   }
 
   revalidatePath('/driver')
+  revalidatePath('/driver/active')
+  revalidatePath('/driver/manifest')
+  revalidatePath('/bookings')
+  revalidatePath('/dashboard')
+  revalidatePath('/parent')
+  revalidatePath('/notifications')
   revalidatePath('/missed-bus')
 
   const messages: Record<typeof action, string> = {

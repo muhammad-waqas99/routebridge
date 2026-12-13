@@ -2,7 +2,9 @@ import Link from 'next/link'
 import Image from 'next/image'
 
 import { logout } from '@/app/actions/auth'
+import { getUnreadNotificationCount } from '@/lib/supabase/operations'
 import type { UserRole, UserProfile } from '@/lib/supabase/roleAccess'
+import { createClient } from '@/lib/supabase/server'
 
 import { AppIcon } from './app-icon'
 import { Brand } from './brand'
@@ -99,9 +101,16 @@ function getInitials(name: string) {
     .join('')
 }
 
-export function AppShell({ profile, activePath, title, description, children, navigation }: AppShellProps) {
+export async function AppShell({ profile, activePath, title, description, children, navigation }: AppShellProps) {
   const items = navigation ?? navigationByRole[profile.role]
   const roleLabel = roleLabels[profile.role]
+  let unreadCount = 0
+  try {
+    const supabase = await createClient()
+    unreadCount = await getUnreadNotificationCount(supabase, profile.id)
+  } catch {
+    unreadCount = 0
+  }
 
   return (
     <div className="app-shell">
@@ -117,7 +126,12 @@ export function AppShell({ profile, activePath, title, description, children, na
           {items.map((item) => (
             <Link className={`nav-item ${activePath === item.href ? 'active' : ''}`} href={item.href} key={item.href}>
               <AppIcon name={item.icon} />
-              {item.label}
+              <span>{item.label}</span>
+              {item.href === '/notifications' && unreadCount > 0 ? (
+                <span className="nav-unread-count" aria-label={`${unreadCount} unread notifications`}>
+                  {unreadCount}
+                </span>
+              ) : null}
             </Link>
           ))}
         </nav>
@@ -144,7 +158,15 @@ export function AppShell({ profile, activePath, title, description, children, na
               <div className="mobile-menu-panel">
                 <div className="mobile-menu-heading"><span className="eyebrow">WORKSPACE</span><strong>{roleLabel}</strong><span>{profile.full_name}</span></div>
                 <nav className="mobile-menu-list" aria-label={`${roleLabel} mobile navigation`}>
-                  {items.map((item) => <Link className={`nav-item ${activePath === item.href ? 'active' : ''}`} href={item.href} key={item.href}><AppIcon name={item.icon} />{item.label}</Link>)}
+                  {items.map((item) => (
+                    <Link className={`nav-item ${activePath === item.href ? 'active' : ''}`} href={item.href} key={item.href}>
+                      <AppIcon name={item.icon} />
+                      <span>{item.label}</span>
+                      {item.href === '/notifications' && unreadCount > 0 ? (
+                        <span className="nav-unread-count">{unreadCount}</span>
+                      ) : null}
+                    </Link>
+                  ))}
                 </nav>
               </div>
             </details>
@@ -152,6 +174,15 @@ export function AppShell({ profile, activePath, title, description, children, na
           </div>
           <div className="crumb">{roleLabel} <span className="crumb-separator">/</span> <b>{title}</b></div>
           <div className="top-actions">
+            <Link
+              aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'}
+              className="top-icon"
+              href="/notifications"
+              title="Notifications"
+            >
+              <AppIcon name="bell" size={16} />
+              {unreadCount > 0 ? <span className="unread-dot" aria-hidden="true" /> : null}
+            </Link>
             <ThemeControl />
             <span className="avatar top-avatar">{getInitials(profile.full_name)}</span>
             <form action={logout}>

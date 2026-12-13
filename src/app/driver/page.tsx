@@ -113,7 +113,11 @@ export default async function DriverPage() {
                 </section>
               )
             }) : (
-              <p className="border border-slate-200 bg-white p-5 text-sm text-slate-600">No assigned trips are available.</p>
+              <div className="panel empty">
+                <div className="empty-mark">◷</div>
+                <h3>No assigned trips</h3>
+                <p>No assigned trips are available right now.</p>
+              </div>
             )}
           </div>
         )}

@@ -1,7 +1,6 @@
 {
   "meta": {
     "mode": "local-demo",
-    "demoPassword": "12345678",
     "timezone": "Asia/Karachi",
     "mapArea": "RouteBridge Demo Zone"
   },
@@ -11,161 +10,171 @@
       "role": "student",
       "full_name": "Aarav Khan",
       "email": "student.one@routebridge.demo",
-      "password": "12345678",
       "is_active": true,
-      "college_id": "20000000-0000-0000-0000-000000000001"
+      "college_id": "20000000-0000-0000-0000-000000000001",
+      "passwordHash": "$2b$10$rcOOW0rj24Vz54y3zfKLyO.zroCsnDkspFyZTkvNkdrNpFe0r0jCO",
+      "session_version": 1
     },
     {
       "id": "10000000-0000-0000-0000-000000000002",
       "role": "student",
       "full_name": "Maya Singh",
       "email": "student.two@routebridge.demo",
-      "password": "12345678",
       "is_active": true,
-      "college_id": "20000000-0000-0000-0000-000000000002"
+      "college_id": "20000000-0000-0000-0000-000000000002",
+      "passwordHash": "$2b$10$rcOOW0rj24Vz54y3zfKLyO.zroCsnDkspFyZTkvNkdrNpFe0r0jCO",
+      "session_version": 1
     },
     {
       "id": "10000000-0000-0000-0000-000000000010",
       "role": "student",
       "full_name": "Zoya Ahmed",
       "email": "student.demo.one@routebridge.demo",
-      "password": "12345678",
       "is_active": true,
-      "college_id": "20000000-0000-0000-0000-000000000001"
+      "college_id": "20000000-0000-0000-0000-000000000001",
+      "passwordHash": "$2b$10$rcOOW0rj24Vz54y3zfKLyO.zroCsnDkspFyZTkvNkdrNpFe0r0jCO",
+      "session_version": 1
     },
     {
       "id": "10000000-0000-0000-0000-000000000011",
       "role": "student",
       "full_name": "Hamza Raza",
       "email": "student.demo.two@routebridge.demo",
-      "password": "12345678",
       "is_active": true,
-      "college_id": "20000000-0000-0000-0000-000000000002"
+      "college_id": "20000000-0000-0000-0000-000000000002",
+      "passwordHash": "$2b$10$rcOOW0rj24Vz54y3zfKLyO.zroCsnDkspFyZTkvNkdrNpFe0r0jCO",
+      "session_version": 1
     },
     {
       "id": "10000000-0000-0000-0000-000000000012",
       "role": "student",
       "full_name": "Sara Malik",
       "email": "student.demo3@routebridge.demo",
-      "password": "12345678",
       "is_active": true,
-      "college_id": "20000000-0000-0000-0000-000000000001"
+      "college_id": "20000000-0000-0000-0000-000000000001",
+      "passwordHash": "$2b$10$rcOOW0rj24Vz54y3zfKLyO.zroCsnDkspFyZTkvNkdrNpFe0r0jCO",
+      "session_version": 1
     },
     {
       "id": "10000000-0000-0000-0000-000000000003",
       "role": "parent_guardian",
       "full_name": "Nadia Khan",
       "email": "parent.one@routebridge.demo",
-      "password": "12345678",
-      "is_active": true
+      "is_active": true,
+      "passwordHash": "$2b$10$rcOOW0rj24Vz54y3zfKLyO.zroCsnDkspFyZTkvNkdrNpFe0r0jCO",
+      "session_version": 1
     },
     {
       "id": "10000000-0000-0000-0000-000000000013",
       "role": "parent_guardian",
       "full_name": "Farah Raza",
       "email": "parent.demo2@routebridge.demo",
-      "password": "12345678",
-      "is_active": true
+      "is_active": true,
+      "passwordHash": "$2b$10$rcOOW0rj24Vz54y3zfKLyO.zroCsnDkspFyZTkvNkdrNpFe0r0jCO",
+      "session_version": 1
     },
     {
       "id": "10000000-0000-0000-0000-000000000004",
       "role": "college_admin",
       "full_name": "Northbridge Admin",
       "email": "admin.northbridge@routebridge.demo",
-      "password": "12345678",
       "is_active": true,
-      "college_id": "20000000-0000-0000-0000-000000000001"
+      "college_id": "20000000-0000-0000-0000-000000000001",
+      "passwordHash": "$2b$10$rcOOW0rj24Vz54y3zfKLyO.zroCsnDkspFyZTkvNkdrNpFe0r0jCO",
+      "session_version": 1
     },
     {
       "id": "10000000-0000-0000-0000-000000000014",
       "role": "college_admin",
       "full_name": "Northbridge College Admin",
       "email": "college.admin.demo2@routebridge.demo",
-      "password": "12345678",
       "is_active": true,
-      "college_id": "20000000-0000-0000-0000-000000000001"
+      "college_id": "20000000-0000-0000-0000-000000000001",
+      "passwordHash": "$2b$10$rcOOW0rj24Vz54y3zfKLyO.zroCsnDkspFyZTkvNkdrNpFe0r0jCO",
+      "session_version": 1
     },
     {
       "id": "10000000-0000-0000-0000-000000000005",
       "role": "partner_admin",
       "full_name": "Eastfield Admin",
       "email": "admin.eastfield@routebridge.demo",
-      "password": "12345678",
       "is_active": true,
-      "college_id": "20000000-0000-0000-0000-000000000002"
+      "college_id": "20000000-0000-0000-0000-000000000002",
+      "passwordHash": "$2b$10$rcOOW0rj24Vz54y3zfKLyO.zroCsnDkspFyZTkvNkdrNpFe0r0jCO",
+      "session_version": 1
     },
     {
       "id": "10000000-0000-0000-0000-000000000015",
       "role": "partner_admin",
       "full_name": "Eastfield Partner Admin",
       "email": "partner.admin.demo2@routebridge.demo",
-      "password": "12345678",
       "is_active": true,
-      "college_id": "20000000-0000-0000-0000-000000000002"
+      "college_id": "20000000-0000-0000-0000-000000000002",
+      "passwordHash": "$2b$10$rcOOW0rj24Vz54y3zfKLyO.zroCsnDkspFyZTkvNkdrNpFe0r0jCO",
+      "session_version": 1
     },
     {
       "id": "10000000-0000-0000-0000-000000000006",
       "role": "driver",
       "full_name": "Imran Shah",
       "email": "driver.one@routebridge.demo",
-      "password": "12345678",
-      "is_active": true
+      "is_active": true,
+      "passwordHash": "$2b$10$rcOOW0rj24Vz54y3zfKLyO.zroCsnDkspFyZTkvNkdrNpFe0r0jCO",
+      "session_version": 1
     },
     {
       "id": "10000000-0000-0000-0000-000000000016",
       "role": "driver",
       "full_name": "Bilal Qureshi",
       "email": "driver.demo2@routebridge.demo",
-      "password": "12345678",
-      "is_active": true
+      "is_active": true,
+      "passwordHash": "$2b$10$rcOOW0rj24Vz54y3zfKLyO.zroCsnDkspFyZTkvNkdrNpFe0r0jCO",
+      "session_version": 1
     },
     {
       "id": "10000000-0000-0000-0000-000000000007",
       "role": "super_admin",
       "full_name": "RouteBridge Admin",
       "email": "super.admin@routebridge.demo",
-      "password": "12345678",
-      "is_active": true
+      "is_active": true,
+      "passwordHash": "$2b$10$rcOOW0rj24Vz54y3zfKLyO.zroCsnDkspFyZTkvNkdrNpFe0r0jCO",
+      "session_version": 2
     },
     {
       "id": "10000000-0000-0000-0000-000000000008",
       "role": "operator",
       "full_name": "CampusLink Operator",
       "email": "operator.one@routebridge.demo",
-      "password": "12345678",
-      "is_active": true
+      "is_active": true,
+      "passwordHash": "$2b$10$rcOOW0rj24Vz54y3zfKLyO.zroCsnDkspFyZTkvNkdrNpFe0r0jCO",
+      "session_version": 1
     },
     {
       "id": "10000000-0000-0000-0000-000000000017",
       "role": "operator",
       "full_name": "CampusLink Operations Demo",
       "email": "operator.demo2@routebridge.demo",
-      "password": "12345678",
-      "is_active": true
+      "is_active": true,
+      "passwordHash": "$2b$10$rcOOW0rj24Vz54y3zfKLyO.zroCsnDkspFyZTkvNkdrNpFe0r0jCO",
+      "session_version": 1
     },
     {
       "id": "10000000-0000-0000-0000-000000000009",
       "role": "public_transport_admin",
       "full_name": "Public Transport Admin",
       "email": "public.transport@routebridge.demo",
-      "password": "12345678",
-      "is_active": true
+      "is_active": true,
+      "passwordHash": "$2b$10$rcOOW0rj24Vz54y3zfKLyO.zroCsnDkspFyZTkvNkdrNpFe0r0jCO",
+      "session_version": 1
     },
     {
       "id": "10000000-0000-0000-0000-000000000018",
       "role": "public_transport_admin",
       "full_name": "Public Transport Demo Admin",
       "email": "public.transport.demo2@routebridge.demo",
-      "password": "12345678",
-      "is_active": true
-    },
-    {
-      "id": "15ab66ee-3892-49bb-bc0d-f432a33954d4",
-      "role": "student",
-      "full_name": "Muhammad Waqas",
-      "email": "muhammadwaqas.dev99@gmail.com",
-      "password": "12345678",
-      "is_active": true
+      "is_active": true,
+      "passwordHash": "$2b$10$rcOOW0rj24Vz54y3zfKLyO.zroCsnDkspFyZTkvNkdrNpFe0r0jCO",
+      "session_version": 1
     }
   ],
   "colleges": [
@@ -219,12 +228,6 @@
       "user_id": "10000000-0000-0000-0000-000000000012",
       "college_id": "20000000-0000-0000-0000-000000000001",
       "student_number": "NBC-2026-003",
-      "verification_status": "verified"
-    },
-    {
-      "user_id": "15ab66ee-3892-49bb-bc0d-f432a33954d4",
-      "college_id": "20000000-0000-0000-0000-000000000001",
-      "student_number": "NBC-2026-011",
       "verification_status": "verified"
     }
   ],
@@ -842,7 +845,7 @@
       "original_trip_id": "60000000-0000-0000-0000-000000000003",
       "pickup_stop_id": "53000000-0000-0000-0000-000000000002",
       "status": "matching",
-      "reason": "rgt afa adfaf afdas fdaf a df"
+      "reason": "Traffic delay on connector road caused missed morning shuttle."
     }
   ],
   "alternative_recommendations": [
@@ -941,7 +944,7 @@
       "recipient_user_id": "10000000-0000-0000-0000-000000000004",
       "notification_type": "booking_requested",
       "title": "New booking request",
-      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is cancelled. Seats: 19 of 20 available.",
+      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is cancelled. Seats: 20 of 20 available.",
       "data": {
         "bookingId": "9771e368-9cd8-4eed-952c-3b99a139c1e8",
         "studentName": "Aarav Khan",
@@ -955,8 +958,8 @@
         "serviceDate": "2026-12-12",
         "vehicleName": "CampusLink Shuttle One",
         "totalSeats": 20,
-        "reservedSeats": 1,
-        "availableSeats": 19
+        "reservedSeats": 0,
+        "availableSeats": 20
       },
       "read_at": "2026-12-13T08:47:05.098Z",
       "created_at": "2026-12-13T08:45:46.021Z"
@@ -966,7 +969,7 @@
       "recipient_user_id": "10000000-0000-0000-0000-000000000014",
       "notification_type": "booking_requested",
       "title": "New booking request",
-      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is cancelled. Seats: 19 of 20 available.",
+      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is cancelled. Seats: 20 of 20 available.",
       "data": {
         "bookingId": "9771e368-9cd8-4eed-952c-3b99a139c1e8",
         "studentName": "Aarav Khan",
@@ -980,8 +983,8 @@
         "serviceDate": "2026-12-12",
         "vehicleName": "CampusLink Shuttle One",
         "totalSeats": 20,
-        "reservedSeats": 1,
-        "availableSeats": 19
+        "reservedSeats": 0,
+        "availableSeats": 20
       },
       "read_at": null,
       "created_at": "2026-12-13T08:45:46.021Z"
@@ -991,7 +994,7 @@
       "recipient_user_id": "10000000-0000-0000-0000-000000000008",
       "notification_type": "booking_requested",
       "title": "New booking request",
-      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is cancelled. Seats: 19 of 20 available.",
+      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is cancelled. Seats: 20 of 20 available.",
       "data": {
         "bookingId": "9771e368-9cd8-4eed-952c-3b99a139c1e8",
         "studentName": "Aarav Khan",
@@ -1005,8 +1008,8 @@
         "serviceDate": "2026-12-12",
         "vehicleName": "CampusLink Shuttle One",
         "totalSeats": 20,
-        "reservedSeats": 1,
-        "availableSeats": 19
+        "reservedSeats": 0,
+        "availableSeats": 20
       },
       "read_at": null,
       "created_at": "2026-12-13T08:45:46.021Z"
@@ -1016,7 +1019,7 @@
       "recipient_user_id": "10000000-0000-0000-0000-000000000001",
       "notification_type": "booking_cancelled",
       "title": "Booking cancelled",
-      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is cancelled. Seats: 19 of 20 available.",
+      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is cancelled. Seats: 20 of 20 available.",
       "data": {
         "bookingId": "9771e368-9cd8-4eed-952c-3b99a139c1e8",
         "studentName": "Aarav Khan",
@@ -1030,8 +1033,8 @@
         "serviceDate": "2026-12-12",
         "vehicleName": "CampusLink Shuttle One",
         "totalSeats": 20,
-        "reservedSeats": 1,
-        "availableSeats": 19
+        "reservedSeats": 0,
+        "availableSeats": 20
       },
       "read_at": null,
       "created_at": "2026-12-13T08:45:48.426Z"
@@ -1041,7 +1044,7 @@
       "recipient_user_id": "10000000-0000-0000-0000-000000000003",
       "notification_type": "booking_cancelled",
       "title": "Booking cancelled",
-      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is cancelled. Seats: 19 of 20 available.",
+      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is cancelled. Seats: 20 of 20 available.",
       "data": {
         "bookingId": "9771e368-9cd8-4eed-952c-3b99a139c1e8",
         "studentName": "Aarav Khan",
@@ -1055,8 +1058,8 @@
         "serviceDate": "2026-12-12",
         "vehicleName": "CampusLink Shuttle One",
         "totalSeats": 20,
-        "reservedSeats": 1,
-        "availableSeats": 19
+        "reservedSeats": 0,
+        "availableSeats": 20
       },
       "read_at": null,
       "created_at": "2026-12-13T08:45:48.426Z"
@@ -1066,7 +1069,7 @@
       "recipient_user_id": "10000000-0000-0000-0000-000000000004",
       "notification_type": "booking_requested",
       "title": "New booking request",
-      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is boarded. Seats: 19 of 20 available.",
+      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is completed. Seats: 20 of 20 available.",
       "data": {
         "bookingId": "12f21f82-81ca-4cdc-a16d-46640f8adcde",
         "studentName": "Aarav Khan",
@@ -1080,8 +1083,8 @@
         "serviceDate": "2026-12-12",
         "vehicleName": "CampusLink Shuttle One",
         "totalSeats": 20,
-        "reservedSeats": 1,
-        "availableSeats": 19
+        "reservedSeats": 0,
+        "availableSeats": 20
       },
       "read_at": "2026-12-13T08:47:03.435Z",
       "created_at": "2026-12-13T08:45:53.772Z"
@@ -1091,7 +1094,7 @@
       "recipient_user_id": "10000000-0000-0000-0000-000000000014",
       "notification_type": "booking_requested",
       "title": "New booking request",
-      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is boarded. Seats: 19 of 20 available.",
+      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is completed. Seats: 20 of 20 available.",
       "data": {
         "bookingId": "12f21f82-81ca-4cdc-a16d-46640f8adcde",
         "studentName": "Aarav Khan",
@@ -1105,8 +1108,8 @@
         "serviceDate": "2026-12-12",
         "vehicleName": "CampusLink Shuttle One",
         "totalSeats": 20,
-        "reservedSeats": 1,
-        "availableSeats": 19
+        "reservedSeats": 0,
+        "availableSeats": 20
       },
       "read_at": null,
       "created_at": "2026-12-13T08:45:53.772Z"
@@ -1116,7 +1119,7 @@
       "recipient_user_id": "10000000-0000-0000-0000-000000000008",
       "notification_type": "booking_requested",
       "title": "New booking request",
-      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is boarded. Seats: 19 of 20 available.",
+      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is completed. Seats: 20 of 20 available.",
       "data": {
         "bookingId": "12f21f82-81ca-4cdc-a16d-46640f8adcde",
         "studentName": "Aarav Khan",
@@ -1130,8 +1133,8 @@
         "serviceDate": "2026-12-12",
         "vehicleName": "CampusLink Shuttle One",
         "totalSeats": 20,
-        "reservedSeats": 1,
-        "availableSeats": 19
+        "reservedSeats": 0,
+        "availableSeats": 20
       },
       "read_at": null,
       "created_at": "2026-12-13T08:45:53.772Z"
@@ -1141,7 +1144,7 @@
       "recipient_user_id": "10000000-0000-0000-0000-000000000001",
       "notification_type": "booking_approved",
       "title": "Booking approved",
-      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is approved. Seats: 19 of 20 available.",
+      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is approved. Seats: 20 of 20 available.",
       "data": {
         "bookingId": "12f21f82-81ca-4cdc-a16d-46640f8adcde",
         "studentName": "Aarav Khan",
@@ -1155,8 +1158,8 @@
         "serviceDate": "2026-12-12",
         "vehicleName": "CampusLink Shuttle One",
         "totalSeats": 20,
-        "reservedSeats": 1,
-        "availableSeats": 19
+        "reservedSeats": 0,
+        "availableSeats": 20
       },
       "read_at": null,
       "created_at": "2026-12-13T08:46:35.636Z"
@@ -1166,7 +1169,7 @@
       "recipient_user_id": "10000000-0000-0000-0000-000000000003",
       "notification_type": "booking_approved",
       "title": "Booking approved",
-      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is approved. Seats: 19 of 20 available.",
+      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is approved. Seats: 20 of 20 available.",
       "data": {
         "bookingId": "12f21f82-81ca-4cdc-a16d-46640f8adcde",
         "studentName": "Aarav Khan",
@@ -1180,8 +1183,8 @@
         "serviceDate": "2026-12-12",
         "vehicleName": "CampusLink Shuttle One",
         "totalSeats": 20,
-        "reservedSeats": 1,
-        "availableSeats": 19
+        "reservedSeats": 0,
+        "availableSeats": 20
       },
       "read_at": null,
       "created_at": "2026-12-13T08:46:35.637Z"
@@ -1191,7 +1194,7 @@
       "recipient_user_id": "10000000-0000-0000-0000-000000000001",
       "notification_type": "booking_boarded",
       "title": "Student boarded",
-      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is boarded. Seats: 19 of 20 available.",
+      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is completed. Seats: 20 of 20 available.",
       "data": {
         "bookingId": "12f21f82-81ca-4cdc-a16d-46640f8adcde",
         "studentName": "Aarav Khan",
@@ -1203,8 +1206,8 @@
         "pickupStopName": "Northbridge Residential Gate",
         "departureTime": "07:25",
         "totalSeats": 20,
-        "reservedSeats": 1,
-        "availableSeats": 19
+        "reservedSeats": 0,
+        "availableSeats": 20
       },
       "read_at": null,
       "created_at": "2026-12-13T08:48:05.808Z"
@@ -1214,7 +1217,7 @@
       "recipient_user_id": "10000000-0000-0000-0000-000000000003",
       "notification_type": "booking_boarded",
       "title": "Student boarded",
-      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is boarded. Seats: 19 of 20 available.",
+      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is completed. Seats: 20 of 20 available.",
       "data": {
         "bookingId": "12f21f82-81ca-4cdc-a16d-46640f8adcde",
         "studentName": "Aarav Khan",
@@ -1226,8 +1229,8 @@
         "pickupStopName": "Northbridge Residential Gate",
         "departureTime": "07:25",
         "totalSeats": 20,
-        "reservedSeats": 1,
-        "availableSeats": 19
+        "reservedSeats": 0,
+        "availableSeats": 20
       },
       "read_at": null,
       "created_at": "2026-12-13T08:48:05.808Z"
@@ -1237,9 +1240,20 @@
       "recipient_user_id": "10000000-0000-0000-0000-000000000001",
       "notification_type": "booking_completed",
       "title": "Trip completed",
-      "message": "Your booking status is now completed.",
+      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is completed. Seats: 20 of 20 available.",
       "data": {
-        "bookingId": "12f21f82-81ca-4cdc-a16d-46640f8adcde"
+        "bookingId": "12f21f82-81ca-4cdc-a16d-46640f8adcde",
+        "studentName": "Aarav Khan",
+        "studentEmail": "student.one@routebridge.demo",
+        "studentNumber": "NBC-2026-001",
+        "routeName": "Northbridge Main Corridor",
+        "originName": "Northbridge Residential Gate",
+        "destinationName": "Northbridge College",
+        "pickupStopName": "Northbridge Residential Gate",
+        "departureTime": "07:25",
+        "totalSeats": 20,
+        "reservedSeats": 0,
+        "availableSeats": 20
       },
       "read_at": null,
       "created_at": "2026-12-13T08:48:07.569Z"
@@ -1249,9 +1263,20 @@
       "recipient_user_id": "10000000-0000-0000-0000-000000000003",
       "notification_type": "booking_completed",
       "title": "Trip completed",
-      "message": "Your booking status is now completed.",
+      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is completed. Seats: 20 of 20 available.",
       "data": {
-        "bookingId": "12f21f82-81ca-4cdc-a16d-46640f8adcde"
+        "bookingId": "12f21f82-81ca-4cdc-a16d-46640f8adcde",
+        "studentName": "Aarav Khan",
+        "studentEmail": "student.one@routebridge.demo",
+        "studentNumber": "NBC-2026-001",
+        "routeName": "Northbridge Main Corridor",
+        "originName": "Northbridge Residential Gate",
+        "destinationName": "Northbridge College",
+        "pickupStopName": "Northbridge Residential Gate",
+        "departureTime": "07:25",
+        "totalSeats": 20,
+        "reservedSeats": 0,
+        "availableSeats": 20
       },
       "read_at": null,
       "created_at": "2026-12-13T08:48:07.569Z"

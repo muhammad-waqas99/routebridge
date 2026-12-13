@@ -59,7 +59,35 @@ export async function getNotifications(supabase: SupabaseClient, limit = 20) {
   }
 }
 
+export async function getUnreadNotificationCount(supabase: SupabaseClient, userId?: string) {
+  try {
+    let targetUserId = userId
+    if (!targetUserId) {
+      const { data: authData } = await supabase.auth.getUser()
+      targetUserId = authData.user?.id
+    }
+    if (!targetUserId) return 0
+
+    const { data, error } = await supabase
+      .from('notifications')
+      .select('id, read_at')
+      .eq('recipient_user_id', targetUserId)
+      .limit(50)
+
+    if (error || !data) return 0
+    return data.filter((row) => !row.read_at).length
+  } catch {
+    return 0
+  }
+}
+
 export async function getIncidents(supabase: SupabaseClient, limit = 50) {
+  const { data: authData, error: authError } = await supabase.auth.getUser()
+  const viewerId = authData.user?.id
+  if (authError || !viewerId) {
+    return { incidents: [], error: { message: 'Not authenticated' } }
+  }
+
   const { data, error } = await supabase
     .from('incidents')
     .select('id, incident_type, severity, description, status, reported_by_user_id, trip_id, booking_id, created_at')
@@ -67,34 +95,35 @@ export async function getIncidents(supabase: SupabaseClient, limit = 50) {
     .limit(limit)
 
   let visibleData = data ?? []
-  const { data: authData } = await supabase.auth.getUser()
-  const viewerId = authData.user?.id
+  let canSeeReporterEmail = false
 
-  if (viewerId && !error) {
+  if (!error) {
     const { data: viewer } = await supabase.from('users').select('role, college_id').eq('id', viewerId).maybeSingle()
+    const viewerRole = viewer?.role ?? ''
+    canSeeReporterEmail = ['college_admin', 'operator', 'super_admin'].includes(viewerRole)
     const tripIds = new Set<string>()
     const bookingIds = new Set<string>()
 
-    if (viewer?.role === 'driver') {
+    if (viewerRole === 'driver') {
       const { data: trips } = await supabase.from('trips').select('id').eq('driver_user_id', viewerId)
       ;(trips ?? []).forEach((trip) => tripIds.add(trip.id))
-    } else if (viewer?.role === 'student') {
+    } else if (viewerRole === 'student') {
       const { data: bookings } = await supabase.from('bookings').select('id, trip_id').eq('student_user_id', viewerId)
       ;(bookings ?? []).forEach((booking) => { bookingIds.add(booking.id); tripIds.add(booking.trip_id) })
-    } else if (viewer?.role === 'parent_guardian') {
+    } else if (viewerRole === 'parent_guardian') {
       const { data: parent } = await supabase.from('parents').select('student_user_id').eq('user_id', viewerId).maybeSingle()
       if (parent?.student_user_id) {
         const { data: bookings } = await supabase.from('bookings').select('id, trip_id').eq('student_user_id', parent.student_user_id)
         ;(bookings ?? []).forEach((booking) => { bookingIds.add(booking.id); tripIds.add(booking.trip_id) })
       }
-    } else if (viewer?.role === 'college_admin' || viewer?.role === 'partner_admin') {
-      const { data: routes } = await supabase.from('routes').select('id').eq('college_id', viewer.college_id)
+    } else if (viewerRole === 'college_admin' || viewerRole === 'partner_admin') {
+      const { data: routes } = await supabase.from('routes').select('id').eq('college_id', viewer?.college_id)
       const routeIds = (routes ?? []).map((route) => route.id)
       if (routeIds.length) {
         const { data: trips } = await supabase.from('trips').select('id').in('route_id', routeIds)
         ;(trips ?? []).forEach((trip) => tripIds.add(trip.id))
       }
-    } else if (viewer?.role === 'operator') {
+    } else if (viewerRole === 'operator') {
       const { data: operator } = await supabase.from('operators').select('id').eq('owner_user_id', viewerId).maybeSingle()
       if (operator?.id) {
         const { data: routes } = await supabase.from('routes').select('id').eq('operator_id', operator.id)
@@ -106,7 +135,7 @@ export async function getIncidents(supabase: SupabaseClient, limit = 50) {
       }
     }
 
-    if (!['super_admin', 'public_transport_admin'].includes(viewer?.role ?? '')) {
+    if (!['super_admin', 'public_transport_admin'].includes(viewerRole)) {
       visibleData = visibleData.filter((incident) => incident.reported_by_user_id === viewerId || (incident.trip_id && tripIds.has(incident.trip_id)) || (incident.booking_id && bookingIds.has(incident.booking_id)))
     }
   }
@@ -115,7 +144,11 @@ export async function getIncidents(supabase: SupabaseClient, limit = 50) {
   const tripIds = [...new Set(visibleData.map((row) => row.trip_id).filter(Boolean))]
   const bookingIds = [...new Set(visibleData.map((row) => row.booking_id).filter(Boolean))]
   const [{ data: reporterRows }, { data: tripRows }, { data: bookingRows }] = await Promise.all([
-    reporterIds.length ? supabase.from('users').select('id, full_name, email').in('id', reporterIds) : Promise.resolve({ data: [] }),
+    reporterIds.length
+      ? (canSeeReporterEmail
+          ? supabase.from('users').select('id, full_name, email').in('id', reporterIds)
+          : supabase.from('users').select('id, full_name').in('id', reporterIds))
+      : Promise.resolve({ data: [] }),
     tripIds.length ? supabase.from('trips').select('id, route_id, service_date, departure_time').in('id', tripIds) : Promise.resolve({ data: [] }),
     bookingIds.length ? supabase.from('bookings').select('id, booking_code, student_user_id').in('id', bookingIds) : Promise.resolve({ data: [] }),
   ])
@@ -126,7 +159,7 @@ export async function getIncidents(supabase: SupabaseClient, limit = 50) {
     studentIds.length ? supabase.from('students').select('user_id, student_number').in('user_id', studentIds) : Promise.resolve({ data: [] }),
     studentIds.length ? supabase.from('users').select('id, full_name').in('id', studentIds) : Promise.resolve({ data: [] }),
   ])
-  const reporters = new Map((reporterRows ?? []).map((row) => [row.id, row]))
+  const reporters = new Map((reporterRows ?? []).map((row: { id: string; full_name?: string | null; email?: string | null }) => [row.id, row]))
   const trips = new Map((tripRows ?? []).map((row) => [row.id, row]))
   const routes = new Map((routeRows ?? []).map((row) => [row.id, row]))
   const bookings = new Map((bookingRows ?? []).map((row) => [row.id, row]))
@@ -145,7 +178,7 @@ export async function getIncidents(supabase: SupabaseClient, limit = 50) {
       bookingId: row.booking_id,
       createdAt: row.created_at,
       reportedByName: reporters.get(row.reported_by_user_id)?.full_name ?? null,
-      reportedByEmail: reporters.get(row.reported_by_user_id)?.email ?? null,
+      reportedByEmail: canSeeReporterEmail ? reporters.get(row.reported_by_user_id)?.email ?? null : null,
       routeName: row.trip_id ? routes.get(trips.get(row.trip_id)?.route_id)?.name ?? null : null,
       originName: row.trip_id ? routes.get(trips.get(row.trip_id)?.route_id)?.origin_name ?? null : null,
       destinationName: row.trip_id ? routes.get(trips.get(row.trip_id)?.route_id)?.destination_name ?? null : null,

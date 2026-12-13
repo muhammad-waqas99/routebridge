@@ -1,10 +1,12 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 import { AppIcon } from './app-icon'
 
 type ThemeMode = 'light' | 'dark' | 'system'
+
+const THEME_EVENT = 'routebridge-theme-change'
 
 const modes: Array<{ value: ThemeMode; label: string; description: string; icon: string }> = [
   { value: 'light', label: 'Light', description: 'Bright workspace', icon: 'sun' },
@@ -12,10 +14,23 @@ const modes: Array<{ value: ThemeMode; label: string; description: string; icon:
   { value: 'system', label: 'System', description: 'Follow device setting', icon: 'system' },
 ]
 
-function getInitialMode(): ThemeMode {
+function readStoredMode(): ThemeMode {
   if (typeof window === 'undefined') return 'system'
   const saved = window.localStorage.getItem('routebridge-theme')
   return saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'system'
+}
+
+function subscribeTheme(callback: () => void) {
+  window.addEventListener('storage', callback)
+  window.addEventListener(THEME_EVENT, callback)
+  return () => {
+    window.removeEventListener('storage', callback)
+    window.removeEventListener(THEME_EVENT, callback)
+  }
+}
+
+function getServerThemeSnapshot(): ThemeMode {
+  return 'system'
 }
 
 function applyTheme(mode: ThemeMode) {
@@ -26,7 +41,7 @@ function applyTheme(mode: ThemeMode) {
 }
 
 export function ThemeControl() {
-  const [mode, setMode] = useState<ThemeMode>(getInitialMode)
+  const mode = useSyncExternalStore(subscribeTheme, readStoredMode, getServerThemeSnapshot)
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
@@ -70,7 +85,7 @@ export function ThemeControl() {
         <AppIcon name="chevronDown" size={13} />
       </button>
       {open ? <div className="theme-menu" role="menu" aria-label="Color theme">
-        {modes.map((item) => <button key={item.value} type="button" role="menuitemradio" aria-checked={mode === item.value} className={`theme-option ${mode === item.value ? 'selected' : ''}`} onClick={() => { setMode(item.value); window.localStorage.setItem('routebridge-theme', item.value); setOpen(false); trigger.current?.focus() }}>
+        {modes.map((item) => <button key={item.value} type="button" role="menuitemradio" aria-checked={mode === item.value} className={`theme-option ${mode === item.value ? 'selected' : ''}`} onClick={() => { window.localStorage.setItem('routebridge-theme', item.value); window.dispatchEvent(new Event(THEME_EVENT)); setOpen(false); trigger.current?.focus() }}>
           <span className="theme-option-icon"><AppIcon name={item.icon} size={15} /></span>
           <span className="theme-option-copy"><span className="theme-option-title">{item.label}</span><span className="theme-option-description">{item.description}</span></span>
           <span className="theme-option-check" aria-hidden="true">{mode === item.value ? <AppIcon name="check" size={15} /> : null}</span>

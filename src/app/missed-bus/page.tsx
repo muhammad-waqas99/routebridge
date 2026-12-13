@@ -5,6 +5,7 @@ import { AppShell } from '@/components/layout/app-shell'
 import { CancelBookingForm } from '@/components/bookings/cancel-booking-form'
 import { MissedBusForm } from '@/components/missed-bus/missed-bus-form'
 import { RecommendationBookingForm } from '@/components/missed-bus/recommendation-booking-form'
+import { formatTime } from '@/lib/formatters'
 import { getMissedBusOptions } from '@/lib/supabase/missedBus'
 import { requireRole } from '@/lib/supabase/roleAccess'
 
@@ -16,13 +17,6 @@ function formatStatus(status: string) {
 
 function formatRecommendationType(type: string) {
   return type.replaceAll('_', ' ')
-}
-
-function formatTime(time: string) {
-  return new Intl.DateTimeFormat('en', {
-    hour: 'numeric',
-    minute: '2-digit',
-  }).format(new Date(`1970-01-01T${time}`))
 }
 
 export default async function MissedBusPage() {

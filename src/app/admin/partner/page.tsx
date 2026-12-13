@@ -17,21 +17,26 @@ export default async function PartnerAdminPage() {
   await connection()
   const { user, profile } = await requireRole(['partner_admin'])
   const supabase = await createClient()
-  const [{ data: account }, { data: partnerships }, { data: routes }, { data: trips }, { data: colleges }, incidentsResult, notificationsResult, analyticsResult] = await Promise.all([
-    supabase.from('users').select('college_id').eq('id', user.id).maybeSingle(),
+  const { data: account } = await supabase.from('users').select('college_id').eq('id', user.id).maybeSingle()
+  const partnerCollegeId = account?.college_id
+  const [{ data: partnerships }, { data: routes }, { data: colleges }, incidentsResult, notificationsResult, analyticsResult] = await Promise.all([
     supabase.from('college_partnerships').select('id, source_college_id, partner_college_id, status, requested_at').order('requested_at', { ascending: false }),
-    supabase.from('routes').select('id, name, college_id, status, origin_name, destination_name').order('name'),
-    supabase.from('trips').select('id, route_id, service_date, departure_time, status, seat_capacity(available_seats)').order('service_date', { ascending: false }),
+    partnerCollegeId
+      ? supabase.from('routes').select('id, name, college_id, status, origin_name, destination_name').eq('college_id', partnerCollegeId).order('name')
+      : Promise.resolve({ data: [] }),
     supabase.from('colleges').select('id, name').order('name'),
     getIncidents(supabase),
     getNotifications(supabase),
     getAnalytics(supabase),
   ])
-  const partnerCollegeId = account?.college_id
   const collegeNames = new Map((colleges ?? []).map((college) => [college.id, college.name]))
   const relevantPartnerships = (partnerships ?? []).filter((partnership) => [partnership.source_college_id, partnership.partner_college_id].includes(partnerCollegeId))
-  const partnerRoutes = (routes ?? []).filter((route) => route.college_id === partnerCollegeId)
-  const partnerTrips = (trips ?? []).filter((trip) => partnerRoutes.some((route) => route.id === trip.route_id))
+  const partnerRoutes = routes ?? []
+  const partnerRouteIds = partnerRoutes.map((route) => route.id)
+  const { data: trips } = partnerRouteIds.length
+    ? await supabase.from('trips').select('id, route_id, service_date, departure_time, status, seat_capacity(available_seats)').in('route_id', partnerRouteIds).order('service_date', { ascending: false })
+    : { data: [] }
+  const partnerTrips = trips ?? []
 
   return (
     <AppShell profile={profile} activePath="/admin/partner" title="Partner admin dashboard" description="Review partnership requests and monitor shared routes, capacity and incidents.">

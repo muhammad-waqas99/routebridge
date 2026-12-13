@@ -142,7 +142,7 @@ export async function getStudentRoutes() {
 
   const { data: routes, error: routesError } = await supabase
     .from('routes')
-    .select('id, name, college_id, operator_id, origin_name, destination_name, estimated_duration_minutes, fare')
+    .select('id, name, college_id, operator_id, origin_name, destination_name, estimated_duration_minutes, fare, geometry')
     .eq('college_id', student.college_id)
     .eq('status', 'active')
     .order('name')
@@ -218,7 +218,7 @@ export async function getStudentRoute(routeId: string) {
 
   const { data: route, error: routeError } = await supabase
     .from('routes')
-    .select('id, name, college_id, operator_id, origin_name, destination_name, estimated_duration_minutes, fare')
+    .select('id, name, college_id, operator_id, origin_name, destination_name, estimated_duration_minutes, fare, geometry')
     .eq('id', routeId)
     .eq('college_id', student.college_id)
     .eq('status', 'active')

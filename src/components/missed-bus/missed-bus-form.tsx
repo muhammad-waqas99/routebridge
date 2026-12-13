@@ -4,6 +4,7 @@ import { useActionState, useMemo, useState } from 'react'
 
 import { createMissedBusRequest, type MissedBusActionState } from '@/app/actions/missedBus'
 import { CustomSelect } from '@/components/ui/custom-select'
+import { formatTime } from '@/lib/formatters'
 import type { MissedBusTripOption } from '@/lib/supabase/missedBus'
 
 type MissedBusFormProps = {
@@ -13,13 +14,6 @@ type MissedBusFormProps = {
 const initialState: MissedBusActionState = {
   success: false,
   message: '',
-}
-
-function formatTime(time: string) {
-  return new Intl.DateTimeFormat('en', {
-    hour: 'numeric',
-    minute: '2-digit',
-  }).format(new Date(`1970-01-01T${time}`))
 }
 
 export function MissedBusForm({ trips }: MissedBusFormProps) {

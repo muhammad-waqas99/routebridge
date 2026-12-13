@@ -2,6 +2,7 @@ import Link from 'next/link'
 
 import { Brand } from '@/components/layout/brand'
 import { ThemeControl } from '@/components/layout/theme-control'
+import { HeroRouteScene } from '@/components/ui/hero-route-scene'
 
 export default function Home() {
   return (
@@ -19,7 +20,7 @@ export default function Home() {
       </nav>
 
       <section className="landing-hero">
-        <div className="landing-hero-copy">
+        <div className="landing-hero-copy hero-copy-enter">
           <div className="hero-kicker">COLLEGE TRANSPORT, WITH A BACKUP PLAN</div>
           <h1>Missed your shuttle?<br /><em>There&apos;s a way forward.</em></h1>
           <p>RouteBridge connects verified students to approved fallback transport when their regular college shuttle is missed. Clear choices, checked seats, and a college team in control.</p>
@@ -29,23 +30,24 @@ export default function Home() {
           </div>
           <div className="landing-proof"><span>✓ Verified colleges</span><span>✓ Approval before boarding</span><span>✓ Availability checked</span></div>
         </div>
-        <Link href="/login" className="landing-preview" aria-label="Open RouteBridge sign in">
-          <div className="preview-window">
+        <div className="landing-preview preview-stage-3d">
+          <div className="preview-window preview-window-3d">
             <div className="preview-top"><span className="preview-dot" /><span className="preview-dot" /><span className="preview-dot" /><span className="preview-window-label">RouteBridge · Student overview</span></div>
             <div className="preview-content">
               <div className="preview-title">Your transport for today</div>
               <div className="preview-kpis">
                 <div className="preview-kpi"><small>VERIFICATION</small><strong>Verified</strong></div>
-                <div className="preview-kpi"><small>REGULAR SHUTTLE</small><strong>07:15</strong></div>
+                <div className="preview-kpi"><small>REGULAR SHUTTLE</small><strong>07:15 AM</strong></div>
                 <div className="preview-kpi"><small>FALLBACK SEATS</small><strong>4 ready</strong></div>
               </div>
-              <div className="preview-route"><span><strong>Northbridge Express Route</strong><small>07:40 · 25 min · 4 seats available</small></span><span className="preview-status">APPROVED ROUTE</span></div>
-              <div className="preview-map">
-                <svg viewBox="0 0 440 90" fill="none" aria-hidden="true"><path d="M25 65C110 65 94 25 180 25s75 44 127 35 66-36 108-36" stroke="#80a9df" strokeWidth="2" strokeDasharray="4 5" /><circle cx="25" cy="65" r="5" fill="white" stroke="#4f82c8" strokeWidth="2" /><circle cx="180" cy="25" r="5" fill="white" stroke="#4f82c8" strokeWidth="2" /><circle cx="307" cy="60" r="5" fill="white" stroke="#4f82c8" strokeWidth="2" /><circle cx="415" cy="24" r="6" fill="#3478d2" stroke="white" strokeWidth="2" /></svg>
-              </div>
+              <Link className="preview-route" href="/login" aria-label="Open RouteBridge sign in">
+                <span><strong>Northbridge Express Route</strong><small>07:40 AM · 25 min · 4 seats available</small></span>
+                <span className="preview-status">APPROVED ROUTE</span>
+              </Link>
+              <HeroRouteScene />
             </div>
           </div>
-        </Link>
+        </div>
       </section>
 
       <section className="landing-band" id="how-it-works">

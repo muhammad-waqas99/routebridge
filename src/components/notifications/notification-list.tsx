@@ -46,7 +46,13 @@ export function NotificationList({ notifications }: { notifications: Notificatio
               ) : null}
             </div>
           </article>
-        )) : <p className="border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">No notifications yet.</p>}
+        )) : (
+          <div className="empty">
+            <div className="empty-mark"><AppIcon name="bell" size={16} /></div>
+            <h3>No notifications yet</h3>
+            <p>Booking, approval, and trip alerts for this account will appear here.</p>
+          </div>
+        )}
       </div>
     </section>
   )

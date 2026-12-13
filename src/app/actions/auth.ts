@@ -1,14 +1,16 @@
 'use server'
 
+import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 
+import { consumeRateLimit, extractClientIp, resetRateLimit } from '@/lib/security/rateLimit'
 import { createClient } from '@/lib/supabase/server'
 import { getAuthenticatedDestination } from '@/lib/supabase/roleAccess'
 import { createStudentProfile, getStudentMetadata } from '@/lib/supabase/studentProfile'
 
 const loginSchema = z.object({
-  email: z.string().email('Enter a valid email address.'),
+  email: z.string().trim().toLowerCase().email('Enter a valid email address.'),
   password: z.string().min(1, 'Enter your password.'),
 })
 
@@ -33,7 +35,7 @@ export type SignupState = {
 
 const signupSchema = z.object({
   fullName: z.string().trim().min(2, 'Enter your full name.'),
-  email: z.string().email('Enter a valid email address.'),
+  email: z.string().trim().toLowerCase().email('Enter a valid email address.'),
   password: z.string().min(8, 'Password must be at least 8 characters.'),
   collegeId: z
     .string()
@@ -45,6 +47,12 @@ export async function login(
   _previousState: LoginState | undefined,
   formData: FormData,
 ): Promise<LoginState | undefined> {
+  const clientIp = extractClientIp(await headers())
+  const ipLimit = consumeRateLimit('auth:login:ip', clientIp, 20, 5 * 60_000)
+  if (!ipLimit.allowed) {
+    return { message: 'Too many sign-in attempts. Please wait a few minutes and try again.' }
+  }
+
   const result = loginSchema.safeParse({
     email: formData.get('email'),
     password: formData.get('password'),
@@ -61,12 +69,19 @@ export async function login(
     }
   }
 
+  const emailLimit = consumeRateLimit('auth:login:email', result.data.email, 8, 5 * 60_000)
+  if (!emailLimit.allowed) {
+    return { message: 'Too many sign-in attempts for this account. Please wait a few minutes and try again.' }
+  }
+
   const supabase = await createClient()
   const { data, error } = await supabase.auth.signInWithPassword(result.data)
 
   if (error) {
     return { message: 'Email or password is incorrect.' }
   }
+
+  resetRateLimit('auth:login:email', result.data.email)
 
   const metadata = getStudentMetadata(data.user)
 
@@ -90,6 +105,12 @@ export async function signup(
   _previousState: SignupState | undefined,
   formData: FormData,
 ): Promise<SignupState | undefined> {
+  const clientIp = extractClientIp(await headers())
+  const ipLimit = consumeRateLimit('auth:register:ip', clientIp, 10, 10 * 60_000)
+  if (!ipLimit.allowed) {
+    return { message: 'Too many registration attempts. Please wait a few minutes before trying again.' }
+  }
+
   const result = signupSchema.safeParse({
     fullName: formData.get('fullName'),
     email: formData.get('email'),
@@ -148,7 +169,11 @@ export async function signup(
   })
 
   if (error || !data.user) {
-    return { message: 'We could not create your account. Try another email address.' }
+    return {
+      message: error?.message?.toLowerCase().includes('student number')
+        ? 'This student number is already registered for the selected college.'
+        : 'We could not create your account. Try another email address.',
+    }
   }
 
   if (data.session) {

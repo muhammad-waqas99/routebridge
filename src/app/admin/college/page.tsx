@@ -31,14 +31,20 @@ export default async function CollegeAdminPage() {
   await connection()
   const { user, profile } = await requireRole(['college_admin'])
   const supabase = await createClient()
-  const [{ data: students }, { requests, error: bookingError }, { data: account }, { data: colleges }, { data: partnerships }, { data: approvals }, incidentsResult, notificationsResult, analyticsResult] = await Promise.all([
-    supabase
-    .from('students')
-    .select('user_id, college_id, student_number, verification_status, users(full_name, email), colleges(name)')
-    .in('verification_status', ['pending', 'rejected'])
-    .order('created_at', { ascending: true }),
+  const { data: account } = await supabase.from('users').select('college_id').eq('id', user.id).maybeSingle()
+  const [{ data: students }, { data: collegeStudentRows }, { requests, error: bookingError }, { data: colleges }, { data: partnerships }, { data: approvals }, incidentsResult, notificationsResult, analyticsResult] = await Promise.all([
+    account?.college_id
+      ? supabase
+          .from('students')
+          .select('user_id, college_id, student_number, verification_status, users(full_name, email), colleges(name)')
+          .eq('college_id', account.college_id)
+          .in('verification_status', ['pending', 'rejected'])
+          .order('created_at', { ascending: true })
+      : Promise.resolve({ data: [] }),
+    account?.college_id
+      ? supabase.from('students').select('user_id').eq('college_id', account.college_id)
+      : Promise.resolve({ data: [] }),
     getBookingRequests(supabase),
-    supabase.from('users').select('college_id').eq('id', user.id).maybeSingle(),
     supabase.from('colleges').select('id, name').eq('verification_status', 'verified').order('name'),
     supabase.from('college_partnerships').select('id, source_college_id, partner_college_id, status, requested_at').order('requested_at', { ascending: false }),
     supabase.from('approvals').select('id, requested_by, entity_id, entity_type, status, notes, requested_at').eq('entity_type', 'emergency_transport').eq('status', 'pending').order('requested_at'),
@@ -47,10 +53,7 @@ export default async function CollegeAdminPage() {
     getAnalytics(supabase),
   ])
   const collegeNames = new Map((colleges ?? []).map((college) => [college.id, college.name]))
-  const collegeStudents = (students ?? []).filter((student) => student.college_id === account?.college_id)
-  const { data: collegeStudentRows } = account?.college_id
-    ? await supabase.from('students').select('user_id').eq('college_id', account.college_id)
-    : { data: [] }
+  const collegeStudents = students ?? []
   const collegeStudentIds = new Set((collegeStudentRows ?? []).map((student) => student.user_id))
   const collegePartnerships = (partnerships ?? []).filter((partnership) => [partnership.source_college_id, partnership.partner_college_id].includes(account?.college_id))
   const collegeApprovals = [...new Map((approvals ?? []).filter((approval) => collegeStudentIds.has(approval.requested_by)).map((approval) => [`${approval.requested_by}:${approval.entity_id}`, approval])).values()]
@@ -152,7 +155,7 @@ export default async function CollegeAdminPage() {
             <CustomSelect name="partnerCollegeId" options={(colleges ?? []).filter((college) => college.id !== account?.college_id).map((college) => ({ value: college.id, label: college.name }))} placeholder="Select partner college" required />
             <button className="btn btn-primary action-button" type="submit"><AppIcon name="link" size={16} /> Request</button>
           </form>
-          <section className="panel panel-pad"><div className="panel-head"><div><h2 className="panel-title">Partnerships</h2><p className="panel-sub">Approved relationships determine shared routes.</p></div></div>{collegePartnerships.map((partnership) => <article className="route-card" key={partnership.id}><div className="route-top"><strong>{collegeNames.get(partnership.source_college_id) ?? 'Source college'} → {collegeNames.get(partnership.partner_college_id) ?? 'Partner college'}</strong><span className="badge">{partnership.status}</span></div>{['requested', 'active', 'suspended'].includes(partnership.status) ? <form action={decidePartnershipAction} className="actions"><input name="partnershipId" type="hidden" value={partnership.id} /><CustomSelect name="decision" defaultValue="active" className="compact-select" options={[{ value: 'approve', label: 'Approve' }, { value: 'reject', label: 'Reject' }, { value: 'suspend', label: 'Suspend' }]} /><button className="btn btn-secondary btn-small" type="submit">Update</button></form> : null}</article>)}</section>
+          <section className="panel panel-pad"><div className="panel-head"><div><h2 className="panel-title">Partnerships</h2><p className="panel-sub">Approved relationships determine shared routes.</p></div></div>{collegePartnerships.map((partnership) => <article className="route-card" key={partnership.id}><div className="route-top"><strong>{collegeNames.get(partnership.source_college_id) ?? 'Source college'} → {collegeNames.get(partnership.partner_college_id) ?? 'Partner college'}</strong><span className="badge">{partnership.status}</span></div>{['requested', 'pending', 'active', 'suspended'].includes(partnership.status) ? <form action={decidePartnershipAction} className="actions"><input name="partnershipId" type="hidden" value={partnership.id} /><CustomSelect name="decision" defaultValue="approve" className="compact-select" options={[{ value: 'approve', label: 'Approve' }, { value: 'reject', label: 'Reject' }, { value: 'suspend', label: 'Suspend' }]} /><button className="btn btn-secondary btn-small" type="submit">Update</button></form> : null}</article>)}</section>
         </section>
 
         <section className="panel panel-pad"><div className="panel-head"><div><h2 className="panel-title">Emergency transport approvals</h2><p className="panel-sub">Review student, route, pickup, reason and seat capacity before deciding.</p></div><span className="badge warning">{collegeApprovals.length} pending</span></div><div className="grid">{collegeApprovals.length ? collegeApprovals.map((approval) => { const details = emergencyDetailsByApprovalId.get(approval.id); return <article className="route-card emergency-card" key={approval.id}><div className="route-top"><div><h3 className="route-title">Emergency transport request</h3><p className="route-org">{details?.student?.full_name ?? 'Student unavailable'} · {details?.student?.email ?? 'Email unavailable'}</p></div><span className="badge warning">{approval.status}</span></div><div className="route-meta emergency-meta"><span className="meta-pill">{details?.route?.name ?? 'Route unavailable'}</span><span className="meta-pill">{details?.route?.origin_name ?? 'Origin unavailable'} → {details?.route?.destination_name ?? 'Destination unavailable'}</span><span className="meta-pill">Pickup {details?.pickupStopName ?? 'Stop unavailable'}</span><span className="meta-pill">Scheduled {formatDate(details?.trip?.service_date)} at {formatTime(details?.trip?.departure_time)}</span><span className="meta-pill">{details?.vehicle?.name ?? 'Vehicle unavailable'}</span><span className="meta-pill">{details?.reservedSeats ?? 0} reserved · {details?.availableSeats ?? 0} available of {details?.totalSeats ?? 0}</span></div><p className="timeline-desc emergency-reason">Reason: {details?.request?.reason ?? 'No reason provided'}</p><form action={reviewEmergencyTransportAction} className="actions emergency-actions"><input name="approvalId" type="hidden" value={approval.id} /><input className="input compact-input" name="notes" placeholder="Decision notes" /><button className="btn btn-primary btn-small action-button" name="decision" type="submit" value="approve"><AppIcon name="check" size={15} /> Approve</button><button className="btn btn-danger btn-small action-button" name="decision" type="submit" value="reject"><AppIcon name="alert" size={15} /> Reject</button></form></article> }) : <div className="empty"><h3>No emergency transport approvals</h3><p>No emergency transport approvals are pending.</p></div>}</div>
