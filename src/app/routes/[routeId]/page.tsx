@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { connection } from 'next/server'
 
-import { logout } from '@/app/actions/auth'
+import { AppShell } from '@/components/layout/app-shell'
 import { RouteMapLoader } from '@/components/maps/route-map-loader'
 import { getStudentRoute } from '@/lib/supabase/routes'
 import { requireRole } from '@/lib/supabase/roleAccess'
@@ -24,7 +25,8 @@ function formatStatus(status: string) {
 }
 
 export default async function RouteDetailsPage({ params }: PageProps<'/routes/[routeId]'>) {
-  await requireRole(['student'])
+  await connection()
+  const { profile } = await requireRole(['student'])
   const { route, error } = await getStudentRoute((await params).routeId)
 
   if (!route) {
@@ -32,113 +34,76 @@ export default async function RouteDetailsPage({ params }: PageProps<'/routes/[r
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 px-6 py-10">
-      <div className="mx-auto max-w-5xl">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-6">
-          <div>
-            <Link className="text-sm font-medium uppercase tracking-wide text-slate-500" href="/routes">
-              Back to routes
-            </Link>
-            <h1 className="mt-2 text-2xl font-semibold text-slate-900">{route.name}</h1>
-            <p className="mt-2 text-sm text-slate-600">{route.originName} to {route.destinationName}</p>
-          </div>
-          <form action={logout}>
-            <button className="border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700" type="submit">
-              Log out
-            </button>
-          </form>
-        </header>
+    <AppShell profile={profile} activePath="/routes" title={route.name} description={`${route.originName} to ${route.destinationName}`}>
+        <div className="actions"><Link className="btn btn-secondary btn-small" href="/routes">Back to routes</Link></div>
+        {error ? <p className="notice warning">{error}</p> : null}
 
-        {error ? <p className="mt-8 border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">{error}</p> : null}
-
-        <div className="mt-8 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-          <section className="border border-slate-200 bg-white p-6">
-            <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="grid split">
+          <section className="panel panel-pad">
+            <div className="panel-head">
               <div>
-                <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Route stops</p>
-                <h2 className="mt-2 text-xl font-semibold text-slate-900">{route.stops.length} scheduled stops</h2>
+                <p className="eyebrow">Route overview</p>
+                <h2 className="panel-title">{route.stops.length} scheduled stops</h2>
+                <p className="panel-sub">{route.collegeName} · {route.operatorName}</p>
               </div>
-              <span className="border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium capitalize text-emerald-800">
-                Active
-              </span>
+              <span className="badge success">Verified route</span>
             </div>
-
-            <ol className="mt-6 space-y-4">
+            <div className="route-times"><div className="time">{route.nextDeparture ? formatTime(route.nextDeparture) : '—'}<small>{route.originName}</small></div><div className="time-line" /><div className="time">{route.estimatedDurationMinutes} min<small>{route.destinationName}</small></div></div>
+            <div className="route-meta"><span className="meta-pill">{route.estimatedDurationMinutes} minutes</span><span className="meta-pill">{route.availableSeats === null ? 'Seat data unavailable' : `${route.availableSeats} available seats`}</span><span className="meta-pill">{route.fare === null ? 'Fare unavailable' : `Fare ${route.fare}`}</span></div>
+            <div className="divider" /><h3 className="panel-title">Stops and times</h3>
+            <div>
               {route.stops.map((stop) => (
-                <li className="flex items-start gap-4" key={stop.id}>
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-semibold text-white">
-                    {stop.sequenceNumber}
-                  </span>
-                  <div className="flex flex-1 items-start justify-between gap-4 border-b border-slate-100 pb-4">
-                    <p className="text-sm font-medium text-slate-900">{stop.name}</p>
-                    <p className="text-sm text-slate-500">{formatTime(stop.scheduledArrivalTime)}</p>
-                  </div>
-                </li>
+                <div className="stop" key={stop.id}>
+                  <span className="stop-dot" />
+                  <span className="stop-name">{stop.sequenceNumber}. {stop.name}</span>
+                  <span className="stop-time">{formatTime(stop.scheduledArrivalTime)}</span>
+                </div>
               ))}
-            </ol>
+            </div>
           </section>
 
-          <section className="border border-slate-200 bg-white p-6">
-            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Route information</p>
-            <dl className="mt-5 space-y-4 text-sm">
-              <div className="flex justify-between gap-4 border-b border-slate-100 pb-3">
-                <dt className="text-slate-500">College</dt>
-                <dd className="text-right font-medium text-slate-900">{route.collegeName} ({route.collegeCode})</dd>
-              </div>
-              <div className="flex justify-between gap-4 border-b border-slate-100 pb-3">
-                <dt className="text-slate-500">Operator</dt>
-                <dd className="text-right font-medium text-slate-900">{route.operatorName}</dd>
-              </div>
-              <div className="flex justify-between gap-4 border-b border-slate-100 pb-3">
-                <dt className="text-slate-500">Duration</dt>
-                <dd className="font-medium text-slate-900">{route.estimatedDurationMinutes} minutes</dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-slate-500">Fare</dt>
-                <dd className="font-medium text-slate-900">{route.fare === null ? 'Not specified' : route.fare}</dd>
-              </div>
-            </dl>
+          <section className="panel panel-pad">
+            <div className="panel-head"><div><h2 className="panel-title">Route information</h2><p className="panel-sub">Service and capacity summary.</p></div><span className="badge info">OpenStreetMap</span></div>
+            <div className="keyval"><span>College</span><b>{route.collegeName} ({route.collegeCode})</b></div>
+            <div className="keyval"><span>Operator</span><b>{route.operatorName}</b></div>
+            <div className="keyval"><span>Duration</span><b>{route.estimatedDurationMinutes} minutes</b></div>
+            <div className="keyval"><span>Fare</span><b>{route.fare === null ? 'Not specified' : route.fare}</b></div>
+            <div className="keyval"><span>Seats</span><b>{route.availableSeats === null ? 'Seat data unavailable' : `${route.availableSeats} available`}</b></div>
           </section>
         </div>
 
-        <section className="mt-6 border border-slate-200 bg-white p-6">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Route map</p>
-          <h2 className="mt-2 text-xl font-semibold text-slate-900">Stops and route path</h2>
-          <p className="mt-2 text-sm text-slate-600">
-            Select a stop marker to view its name and scheduled arrival time.
-          </p>
-          <div className="mt-5">
-            <RouteMapLoader stops={route.stops} />
+        <section className="panel panel-pad map-panel">
+          <div className="panel-head"><div><h2 className="panel-title">Route map</h2><p className="panel-sub">Select a stop marker to view its scheduled arrival.</p></div><span className="badge info">Illustrative demo zone</span></div>
+          <div>
+            <RouteMapLoader stops={route.stops} geometry={route.geometry} />
           </div>
         </section>
 
-        <section className="mt-6 border border-slate-200 bg-white p-6">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Today&apos;s trips</p>
-          <h2 className="mt-2 text-xl font-semibold text-slate-900">Departure and seat availability</h2>
-          <div className="mt-5 space-y-3">
+        <section className="panel panel-pad">
+          <div className="panel-head"><div><h2 className="panel-title">Today&apos;s trips</h2><p className="panel-sub">Departure and seat availability.</p></div></div>
+          <div className="grid">
             {route.trips.length ? (
               route.trips.map((trip) => (
-                <article className="flex flex-wrap items-center justify-between gap-4 border border-slate-200 p-4" key={trip.id}>
+                <article className="driver-action" key={trip.id}>
                   <div>
-                    <p className="font-medium text-slate-900">Departure {formatTime(trip.departureTime)}</p>
-                    <p className="mt-1 text-sm text-slate-600">
+                    <strong>Departure {formatTime(trip.departureTime)}</strong>
+                    <small>
                       {trip.vehicleName} · {trip.registrationNumber}
-                    </p>
+                    </small>
                   </div>
-                  <div className="text-left sm:text-right">
-                    <p className="text-sm font-medium capitalize text-slate-900">{formatStatus(trip.status)}</p>
-                    <p className="mt-1 text-sm text-slate-600">
+                  <div>
+                    <span className="badge success capitalize">{formatStatus(trip.status)}</span>
+                    <p className="timeline-desc">
                       {trip.availableSeats === null ? 'Seat data unavailable' : `${trip.availableSeats} seats available`}
                     </p>
                   </div>
                 </article>
               ))
             ) : (
-              <p className="border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">No active trip is scheduled today.</p>
+              <div className="empty"><h3>No active trip</h3><p>No active trip is scheduled today.</p></div>
             )}
           </div>
         </section>
-      </div>
-    </main>
+    </AppShell>
   )
 }

@@ -10,13 +10,13 @@ export function CancelBookingForm({ bookingId }: { bookingId: string }) {
   const [state, formAction, isPending] = useActionState(cancelStudentBooking, initialState)
 
   return (
-    <form action={formAction} className="mt-3">
+    <form action={formAction} className="actions">
       <input name="bookingId" type="hidden" value={bookingId} />
-      <button className="border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 disabled:opacity-60" disabled={isPending} type="submit">
+      <button className="btn btn-secondary btn-small" disabled={isPending} type="submit">
         {isPending ? 'Cancelling...' : 'Cancel booking'}
       </button>
       {state.message ? (
-        <p className={state.success ? 'mt-3 border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800' : 'mt-3 border border-red-200 bg-red-50 p-3 text-sm text-red-800'}>
+        <p className={state.success ? 'notice success mt-2' : 'notice warning mt-2'}>
           {state.message}
         </p>
       ) : null}

@@ -3,6 +3,7 @@
 import { useActionState, useMemo, useState } from 'react'
 
 import { createMissedBusRequest, type MissedBusActionState } from '@/app/actions/missedBus'
+import { CustomSelect } from '@/components/ui/custom-select'
 import type { MissedBusTripOption } from '@/lib/supabase/missedBus'
 
 type MissedBusFormProps = {
@@ -31,57 +32,52 @@ export function MissedBusForm({ trips }: MissedBusFormProps) {
 
   if (!trips.length) {
     return (
-      <p className="border border-slate-200 bg-slate-50 p-5 text-sm text-slate-600">
+      <p className="notice">
         No active trips are available for a missed-bus request today.
       </p>
     )
   }
 
   return (
-    <form action={formAction} className="space-y-5">
-      <div>
-        <label className="block text-sm font-medium text-slate-700" htmlFor="tripId">
+    <form action={formAction} className="auth-form missed-bus-form">
+      <div className="field">
+        <label htmlFor="tripId">
           Original trip
         </label>
-        <select
-          className="mt-2 w-full border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-slate-900"
+        <CustomSelect
           id="tripId"
           name="tripId"
-          onChange={(event) => setSelectedTripId(event.target.value)}
+          onValueChange={setSelectedTripId}
+          options={trips.map((trip) => ({
+            value: trip.id,
+            label: `${trip.routeName} · ${formatTime(trip.departureTime)}`,
+          }))}
           value={selectedTripId}
-        >
-          {trips.map((trip) => (
-            <option key={trip.id} value={trip.id}>
-              {trip.routeName} · {formatTime(trip.departureTime)}
-            </option>
-          ))}
-        </select>
+        />
       </div>
 
-      <div>
-        <label className="block text-sm font-medium text-slate-700" htmlFor="pickupStopId">
+      <div className="field">
+        <label htmlFor="pickupStopId">
           Pickup stop
         </label>
-        <select
-          className="mt-2 w-full border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-slate-900"
+        <CustomSelect
           id="pickupStopId"
           name="pickupStopId"
+          options={(selectedTrip?.stops ?? []).map((stop) => ({
+            value: stop.id,
+            label: `${stop.sequenceNumber}. ${stop.name}`,
+          }))}
+          placeholder="Select a pickup stop"
           required
-        >
-          {selectedTrip?.stops.map((stop) => (
-            <option key={stop.id} value={stop.id}>
-              {stop.sequenceNumber}. {stop.name}
-            </option>
-          ))}
-        </select>
+        />
       </div>
 
-      <div>
-        <label className="block text-sm font-medium text-slate-700" htmlFor="reason">
+      <div className="field">
+        <label htmlFor="reason">
           What happened?
         </label>
         <textarea
-          className="mt-2 min-h-28 w-full border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-slate-900"
+          className="textarea"
           id="reason"
           maxLength={500}
           name="reason"
@@ -91,12 +87,12 @@ export function MissedBusForm({ trips }: MissedBusFormProps) {
       </div>
 
       {state.message ? (
-        <p className={state.success ? 'border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800' : 'border border-red-200 bg-red-50 p-4 text-sm text-red-800'}>
+        <p className={state.success ? 'notice success' : 'notice warning'}>
           {state.message}
         </p>
       ) : null}
 
-      <button className="bg-slate-900 px-4 py-3 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60" disabled={isPending} type="submit">
+      <button className="btn btn-primary" disabled={isPending} type="submit">
         {isPending ? 'Submitting request...' : 'Submit missed-bus request'}
       </button>
     </form>

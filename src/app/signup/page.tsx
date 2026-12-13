@@ -1,9 +1,14 @@
+import { connection } from 'next/server'
+
 import { SignupForm } from '@/components/auth/signup-form'
+import { Brand } from '@/components/layout/brand'
+import { ThemeControl } from '@/components/layout/theme-control'
 import { createClient } from '@/lib/supabase/server'
 
 export const instant = false
 
 export default async function SignupPage() {
+  await connection()
   const supabase = await createClient()
   const { data: colleges } = await supabase
     .from('colleges')
@@ -12,23 +17,17 @@ export default async function SignupPage() {
     .order('name')
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-6 py-12">
-      <section className="w-full max-w-md border border-slate-200 bg-white p-8">
-        <p className="text-sm font-medium uppercase tracking-wide text-slate-500">RouteBridge</p>
-        <h1 className="mt-3 text-2xl font-semibold text-slate-900">Create a student account</h1>
-        <p className="mt-2 text-sm leading-6 text-slate-600">
-          Your college will verify your student information before transport access is enabled.
-        </p>
-        <div className="mt-8">
+    <main className="auth-wrap">
+      <section className="auth-aside"><Brand /><div><div className="eyebrow">STUDENT ACCESS</div><h1>Verify once. Travel with clarity.</h1><p>Create your student account and your college will review the enrollment details before transport access is enabled.</p></div><p className="text-sm">Your college controls verification and eligibility.</p></section>
+      <section className="auth-content"><div className="auth-theme"><ThemeControl /></div><div className="auth-card"><h2>Create a student account</h2><p>Your college will verify your student information before transport access is enabled.</p><div>
           {colleges?.length ? (
             <SignupForm colleges={colleges} />
           ) : (
-            <p className="border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+            <p className="notice warning">
               No verified colleges are available for signup yet.
             </p>
           )}
-        </div>
-      </section>
+        </div></div></section>
     </main>
   )
 }

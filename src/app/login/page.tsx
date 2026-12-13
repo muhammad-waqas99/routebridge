@@ -1,12 +1,17 @@
 import Link from 'next/link'
+import { connection } from 'next/server'
 import { redirect } from 'next/navigation'
 
 import { LoginForm } from '@/components/auth/login-form'
+import { LoginRouteScene } from '@/components/auth/login-route-scene'
+import { Brand } from '@/components/layout/brand'
+import { ThemeControl } from '@/components/layout/theme-control'
 import { getAuthenticatedDestination } from '@/lib/supabase/roleAccess'
 
 export const instant = false
 
 export default async function LoginPage() {
+  await connection()
   const destination = await getAuthenticatedDestination()
 
   if (destination) {
@@ -14,23 +19,14 @@ export default async function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-6 py-12">
-      <section className="w-full max-w-md border border-slate-200 bg-white p-8">
-        <p className="text-sm font-medium uppercase tracking-wide text-slate-500">RouteBridge</p>
-        <h1 className="mt-3 text-2xl font-semibold text-slate-900">Sign in to continue</h1>
-        <p className="mt-2 text-sm leading-6 text-slate-600">
-          Use a verified RouteBridge account to access the transport fallback workflow.
-        </p>
-        <div className="mt-8">
-          <LoginForm />
-        </div>
-        <p className="mt-6 text-center text-sm text-slate-600">
+    <main className="auth-wrap">
+      <section className="auth-aside auth-login-aside"><div className="auth-route-art"><LoginRouteScene /></div><div className="auth-aside-content"><Brand /><div><div className="eyebrow">VERIFIED TRANSPORT FALLBACK</div><h1>Keep moving when your usual route changes.</h1><p>Sign in to view approved routes, request an alternative after a missed bus and follow every approval and boarding update.</p></div><p className="text-sm">Approval-based · Role controlled · No live GPS</p></div></section>
+      <section className="auth-content"><div className="auth-theme"><ThemeControl /></div><div className="auth-card"><h2>Sign in to continue</h2><p>Use a verified RouteBridge account to access the transport fallback workflow.</p><LoginForm /><p className="text-sm muted">
           Need an account?{' '}
-          <Link className="font-medium text-slate-900 underline" href="/signup">
+          <Link className="panel-link" href="/signup">
             Create a student account
           </Link>
-        </p>
-      </section>
+        </p></div></section>
     </main>
   )
 }

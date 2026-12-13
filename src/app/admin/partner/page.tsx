@@ -1,35 +1,44 @@
+import { connection } from 'next/server'
+
 import { decidePartnershipAction, updateIncidentAction } from '@/app/actions/operations'
 import { IncidentReportForm } from '@/components/incidents/incident-report-form'
+import { IncidentDetails } from '@/components/incidents/incident-details'
 import { AppShell } from '@/components/layout/app-shell'
 import { NotificationList } from '@/components/notifications/notification-list'
+import { CustomSelect } from '@/components/ui/custom-select'
 import { getAnalytics, getIncidents, getNotifications } from '@/lib/supabase/operations'
 import { createClient } from '@/lib/supabase/server'
 import { requireRole } from '@/lib/supabase/roleAccess'
+import { formatDate, formatTime } from '@/lib/formatters'
 
 export const instant = false
 
 export default async function PartnerAdminPage() {
+  await connection()
   const { user, profile } = await requireRole(['partner_admin'])
   const supabase = await createClient()
-  const [{ data: account }, { data: partnerships }, { data: routes }, { data: trips }, incidentsResult, notificationsResult, analyticsResult] = await Promise.all([
+  const [{ data: account }, { data: partnerships }, { data: routes }, { data: trips }, { data: colleges }, incidentsResult, notificationsResult, analyticsResult] = await Promise.all([
     supabase.from('users').select('college_id').eq('id', user.id).maybeSingle(),
     supabase.from('college_partnerships').select('id, source_college_id, partner_college_id, status, requested_at').order('requested_at', { ascending: false }),
     supabase.from('routes').select('id, name, college_id, status, origin_name, destination_name').order('name'),
     supabase.from('trips').select('id, route_id, service_date, departure_time, status, seat_capacity(available_seats)').order('service_date', { ascending: false }),
+    supabase.from('colleges').select('id, name').order('name'),
     getIncidents(supabase),
     getNotifications(supabase),
     getAnalytics(supabase),
   ])
   const partnerCollegeId = account?.college_id
+  const collegeNames = new Map((colleges ?? []).map((college) => [college.id, college.name]))
+  const relevantPartnerships = (partnerships ?? []).filter((partnership) => [partnership.source_college_id, partnership.partner_college_id].includes(partnerCollegeId))
   const partnerRoutes = (routes ?? []).filter((route) => route.college_id === partnerCollegeId)
   const partnerTrips = (trips ?? []).filter((trip) => partnerRoutes.some((route) => route.id === trip.route_id))
 
   return (
     <AppShell profile={profile} activePath="/admin/partner" title="Partner admin dashboard" description="Review partnership requests and monitor shared routes, capacity and incidents.">
-      {analyticsResult.analytics ? <section className="mt-6 grid gap-3 sm:grid-cols-4">{Object.entries(analyticsResult.analytics).slice(0, 4).map(([label, value]) => <div className="border border-slate-200 bg-white p-4" key={label}><p className="text-xs uppercase tracking-wide text-slate-500">{label}</p><p className="mt-2 text-2xl font-semibold">{value}</p></div>)}</section> : null}
-      <section className="mt-6 border border-slate-200 bg-white p-6"><h2 className="text-xl font-semibold">Partnership requests</h2>{(partnerships ?? []).map((partnership) => <article className="mt-3 border border-slate-200 p-3 text-sm" key={partnership.id}><p>{partnership.source_college_id} → {partnership.partner_college_id} · {partnership.status}</p>{partnership.partner_college_id === partnerCollegeId && partnership.status === 'requested' ? <form action={decidePartnershipAction} className="mt-2 flex gap-2"><input name="partnershipId" type="hidden" value={partnership.id} /><button className="bg-slate-900 px-3 py-1 text-white" name="decision" type="submit" value="approve">Approve</button><button className="border border-red-200 px-3 py-1 text-red-700" name="decision" type="submit" value="reject">Reject</button></form> : null}{partnership.partner_college_id === partnerCollegeId && partnership.status === 'active' ? <form action={decidePartnershipAction} className="mt-2"><input name="partnershipId" type="hidden" value={partnership.id} /><button className="border border-slate-300 px-3 py-1" name="decision" type="submit" value="suspend">Suspend partnership</button></form> : null}</article>)}</section>
-      <section className="mt-6 border border-slate-200 bg-white p-6"><h2 className="text-xl font-semibold">Shared routes and capacity</h2>{partnerRoutes.map((route) => { const routeTrips = partnerTrips.filter((trip) => trip.route_id === route.id); return <article className="mt-3 border border-slate-200 p-3 text-sm" key={route.id}><p className="font-medium">{route.name} · {route.origin_name} to {route.destination_name}</p>{routeTrips.map((trip) => { const seats = Array.isArray(trip.seat_capacity) ? trip.seat_capacity[0] : trip.seat_capacity; return <p className="mt-1 text-slate-600" key={trip.id}>{trip.service_date} {trip.departure_time} · {trip.status} · {seats?.available_seats ?? 'Unknown'} seats available</p> })}</article> })}</section>
-      <section className="mt-6 border border-slate-200 bg-white p-6"><h2 className="text-xl font-semibold">Partner incidents</h2>{incidentsResult.incidents.map((incident) => <article className="mt-3 border border-slate-200 p-3 text-sm" key={incident.id}><p>{incident.incidentType} · {incident.severity} · {incident.status}</p><p className="mt-1">{incident.description}</p><form action={updateIncidentAction} className="mt-2"><input name="incidentId" type="hidden" value={incident.id} /><select className="border border-slate-300 px-2 py-1" defaultValue={incident.status} name="status"><option value="investigating">Investigating</option><option value="resolved">Resolved</option><option value="closed">Closed</option></select><button className="ml-2 underline" type="submit">Update</button></form></article>)}<IncidentReportForm /></section>
+      {analyticsResult.analytics ? <section className="grid stats-grid">{Object.entries(analyticsResult.analytics).slice(0, 4).map(([label, value]) => <div className="panel stat" key={label}><div className="stat-top"><span className="stat-label">{label.replaceAll(/([A-Z])/g, ' $1')}</span><span className="stat-icon">●</span></div><div className="stat-value">{value}</div><div className="stat-foot">Partner transport view</div></div>)}</section> : null}
+      <section className="panel panel-pad"><div className="panel-head"><div><h2 className="panel-title">Partnership requests</h2><p className="panel-sub">Review agreements involving your college.</p></div></div><div className="grid">{relevantPartnerships.map((partnership) => <article className="route-card" key={partnership.id}><div className="route-top"><strong>{collegeNames.get(partnership.source_college_id) ?? 'Source college'} → {collegeNames.get(partnership.partner_college_id) ?? 'Partner college'}</strong><span className="badge">{partnership.status}</span></div>{partnership.partner_college_id === partnerCollegeId && partnership.status === 'requested' ? <form action={decidePartnershipAction} className="actions"><input name="partnershipId" type="hidden" value={partnership.id} /><button className="btn btn-primary btn-small" name="decision" type="submit" value="approve">Approve</button><button className="btn btn-danger btn-small" name="decision" type="submit" value="reject">Reject</button></form> : null}{partnership.partner_college_id === partnerCollegeId && partnership.status === 'active' ? <form action={decidePartnershipAction} className="actions"><input name="partnershipId" type="hidden" value={partnership.id} /><button className="btn btn-secondary btn-small" name="decision" type="submit" value="suspend">Suspend partnership</button></form> : null}</article>)}</div></section>
+      <section className="panel panel-pad"><div className="panel-head"><div><h2 className="panel-title">Shared routes and capacity</h2><p className="panel-sub">Shared service availability for partner students.</p></div></div><div className="grid">{partnerRoutes.map((route) => { const routeTrips = partnerTrips.filter((trip) => trip.route_id === route.id); return <article className="route-card" key={route.id}><div className="route-top"><div><h3 className="route-title">{route.name}</h3><p className="route-org">{route.origin_name} to {route.destination_name}</p></div><span className="badge success">{route.status}</span></div>{routeTrips.map((trip) => { const seats = Array.isArray(trip.seat_capacity) ? trip.seat_capacity[0] : trip.seat_capacity; return <div className="route-meta" key={trip.id}><span className="meta-pill">{formatDate(trip.service_date)} at {formatTime(trip.departure_time)}</span><span className="meta-pill">{trip.status}</span><span className="meta-pill">{seats?.available_seats ?? 'Unknown'} seats available</span></div> })}</article> })}</div></section>
+      <section className="panel panel-pad"><div className="panel-head"><div><h2 className="panel-title">Partner incidents</h2><p className="panel-sub">Shared service reports and status updates.</p></div></div><div className="grid">{incidentsResult.incidents.map((incident) => <article className="route-card" key={incident.id}><IncidentDetails incident={incident} /><form action={updateIncidentAction} className="actions"><input name="incidentId" type="hidden" value={incident.id} /><CustomSelect name="status" defaultValue={incident.status} className="compact-select" options={[{ value: 'investigating', label: 'Investigating' }, { value: 'resolved', label: 'Resolved' }, { value: 'closed', label: 'Closed' }]} /><button className="btn btn-secondary btn-small" type="submit">Update</button></form></article>)}</div><IncidentReportForm /></section>
       <NotificationList notifications={notificationsResult.notifications} />
     </AppShell>
   )

@@ -1,7 +1,15 @@
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
+import type { SupabaseClient } from '@supabase/supabase-js'
 
-export async function createClient() {
+import { isLocalDataMode } from '@/lib/dataMode'
+import { createLocalClient } from '@/lib/local/client'
+
+export async function createClient(): Promise<SupabaseClient> {
+  if (isLocalDataMode()) {
+    return createLocalClient() as unknown as SupabaseClient
+  }
+
   const cookieStore = await cookies()
 
   return createServerClient(

@@ -1,6 +1,8 @@
 import Link from 'next/link'
 
 import { requireCurrentUser } from '@/lib/supabase/auth'
+import { Brand } from '@/components/layout/brand'
+import { ThemeControl } from '@/components/layout/theme-control'
 
 export const instant = false
 
@@ -8,17 +10,15 @@ export default async function UnauthorizedPage() {
   await requireCurrentUser()
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-6 py-12">
-      <section className="w-full max-w-lg border border-slate-200 bg-white p-8">
-        <p className="text-sm font-medium uppercase tracking-wide text-slate-500">RouteBridge</p>
-        <h1 className="mt-3 text-2xl font-semibold text-slate-900">Access not available</h1>
-        <p className="mt-3 text-sm leading-6 text-slate-600">
+    <main className="auth-wrap"><section className="auth-aside"><Brand /><div><div className="eyebrow">ROLE CONTROLLED</div><h1>That workspace is not available for this account.</h1><p>Return to the public RouteBridge page and sign in with the appropriate approved role.</p></div></section><section className="auth-content"><div className="auth-theme"><ThemeControl /></div><div className="auth-card">
+        <h2>Access not available</h2>
+        <p className="panel-sub">
           Your account does not have permission to access this area.
         </p>
-        <Link className="mt-6 inline-block text-sm font-medium text-slate-900 underline" href="/">
+        <Link className="btn btn-secondary" href="/">
           Return home
         </Link>
-      </section>
+      </div></section>
     </main>
   )
 }

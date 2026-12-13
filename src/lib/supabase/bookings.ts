@@ -32,13 +32,18 @@ export type BookingRequest = {
   bookingId: string
   bookingCode: string
   studentName: string
+  studentEmail: string | null
   studentNumber: string
   tripId: string
   routeName: string
+  originName: string
+  destinationName: string
   pickupStopName: string
   departureTime: string
   status: string
   requestedAt: string
+  totalSeats: number
+  reservedSeats: number
   availableSeats: number
 }
 
@@ -111,30 +116,51 @@ export async function getBookingRequests(supabase: SupabaseClient) {
     booking_id: string
     booking_code: string
     student_name: string
+    student_email?: string
     student_number: string
     trip_id: string
     route_name: string
+    origin_name?: string
+    destination_name?: string
     pickup_stop_name: string
     departure_time: string
     booking_status: string
     requested_at: string
+    total_seats?: number
+    reserved_seats?: number
     available_seats: number
   }>
+  const tripIds = [...new Set(rows.map((row) => row.trip_id))]
+  const { data: capacityRows } = tripIds.length
+    ? await supabase.from('trips').select('id, seat_capacity(total_seats, reserved_seats, available_seats)').in('id', tripIds)
+    : { data: [] }
+  const capacityByTripId = new Map((capacityRows ?? []).map((trip) => {
+    const capacity = Array.isArray(trip.seat_capacity) ? trip.seat_capacity[0] : trip.seat_capacity
+    return [trip.id, capacity]
+  }))
 
   return {
-    requests: rows.map((row) => ({
-      bookingId: row.booking_id,
-      bookingCode: row.booking_code,
-      studentName: row.student_name,
-      studentNumber: row.student_number,
-      tripId: row.trip_id,
-      routeName: row.route_name,
-      pickupStopName: row.pickup_stop_name,
-      departureTime: row.departure_time,
-      status: row.booking_status,
-      requestedAt: row.requested_at,
-      availableSeats: row.available_seats,
-    } satisfies BookingRequest)),
+    requests: rows.map((row) => {
+      const capacity = capacityByTripId.get(row.trip_id)
+      return {
+        bookingId: row.booking_id,
+        bookingCode: row.booking_code,
+        studentName: row.student_name,
+        studentEmail: row.student_email ?? null,
+        studentNumber: row.student_number,
+        tripId: row.trip_id,
+        routeName: row.route_name,
+        originName: row.origin_name ?? row.route_name,
+        destinationName: row.destination_name ?? row.route_name,
+        pickupStopName: row.pickup_stop_name,
+        departureTime: row.departure_time,
+        status: row.booking_status,
+        requestedAt: row.requested_at,
+        totalSeats: capacity?.total_seats ?? row.total_seats ?? row.available_seats,
+        reservedSeats: capacity?.reserved_seats ?? row.reserved_seats ?? 0,
+        availableSeats: capacity?.available_seats ?? row.available_seats,
+      } satisfies BookingRequest
+    }),
     error,
   }
 }
