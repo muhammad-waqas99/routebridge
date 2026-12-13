@@ -1,4 +1,5 @@
 import { createClient } from './server'
+import { isLocalDataMode } from '../dataMode'
 
 type RouteRow = {
   id: string
@@ -102,7 +103,7 @@ function formatRouteListItem(
 ): RouteListItem {
   const nextTrip = trips
     .filter((trip) => trip.route_id === route.id)
-    .sort((first, second) => first.departure_time.localeCompare(second.departure_time))[0]
+    .sort((first, second) => `${first.service_date}T${first.departure_time}`.localeCompare(`${second.service_date}T${second.departure_time}`))[0]
   const seats = getRelation(nextTrip?.seat_capacity ?? null)
 
   return {
@@ -169,19 +170,19 @@ export async function getStudentRoutes() {
     return { routes: [], error: null }
   }
 
+  const tripsQuery = supabase
+    .from('trips')
+    .select('id, route_id, service_date, departure_time, status, seat_capacity(total_seats, available_seats, reserved_seats, boarded_seats)')
+    .in('route_id', routeIds)
+    .in('status', ['scheduled', 'boarding', 'in_progress'])
+
   const [{ data: stops, error: stopsError }, { data: trips, error: tripsError }] = await Promise.all([
     supabase
       .from('stops')
       .select('id, route_id, name, sequence_number, latitude, longitude, scheduled_arrival_time')
       .in('route_id', routeIds)
       .order('sequence_number'),
-    supabase
-      .from('trips')
-      .select('id, route_id, service_date, departure_time, status, seat_capacity(total_seats, available_seats, reserved_seats, boarded_seats)')
-      .in('route_id', routeIds)
-      .eq('service_date', getToday())
-      .in('status', ['scheduled', 'boarding', 'in_progress'])
-      .order('departure_time'),
+    (isLocalDataMode() ? tripsQuery : tripsQuery.eq('service_date', getToday())).order('service_date').order('departure_time'),
   ])
 
   if (stopsError || tripsError) {
@@ -227,19 +228,19 @@ export async function getStudentRoute(routeId: string) {
     return { route: null, error: 'This route is not available for your college.' }
   }
 
+  const tripsQuery = supabase
+    .from('trips')
+    .select('id, route_id, service_date, departure_time, status, vehicles(name, registration_number), seat_capacity(total_seats, available_seats, reserved_seats, boarded_seats)')
+    .eq('route_id', routeId)
+    .in('status', ['scheduled', 'boarding', 'in_progress'])
+
   const [{ data: stops, error: stopsError }, { data: trips, error: tripsError }, { data: college, error: collegeError }, { data: operator, error: operatorError }] = await Promise.all([
     supabase
       .from('stops')
       .select('id, route_id, name, sequence_number, latitude, longitude, scheduled_arrival_time')
       .eq('route_id', routeId)
       .order('sequence_number'),
-    supabase
-      .from('trips')
-      .select('id, route_id, service_date, departure_time, status, vehicles(name, registration_number), seat_capacity(total_seats, available_seats, reserved_seats, boarded_seats)')
-      .eq('route_id', routeId)
-      .eq('service_date', getToday())
-      .in('status', ['scheduled', 'boarding', 'in_progress'])
-      .order('departure_time'),
+    (isLocalDataMode() ? tripsQuery : tripsQuery.eq('service_date', getToday())).order('service_date').order('departure_time'),
     supabase.from('colleges').select('name, code').eq('id', student.college_id).maybeSingle(),
     supabase.from('operators').select('name').eq('id', route.operator_id).maybeSingle(),
   ])

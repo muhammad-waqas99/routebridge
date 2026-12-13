@@ -9,7 +9,7 @@ export function IncidentDetails({ incident }: { incident: IncidentItem }) {
       {incident.reportedByName ? <p className="timeline-desc">Reported by: {incident.reportedByName}{incident.reportedByEmail ? ` · ${incident.reportedByEmail}` : ''}</p> : null}
       {incident.routeName ? <p className="timeline-desc">Trip: {incident.routeName} · {incident.originName} to {incident.destinationName} · {formatDate(incident.serviceDate)} at {formatTime(incident.departureTime)}</p> : null}
       {incident.bookingCode ? <p className="timeline-desc">Booking: {incident.bookingCode}{incident.studentName ? ` · Student: ${incident.studentName}` : ''}{incident.studentNumber ? ` · ${incident.studentNumber}` : ''}</p> : null}
-      <p className="timeline-time" style={{ margin: '6px 0 0' }}>Reported {formatDateTime(incident.createdAt)}</p>
+      <p className="timeline-time timeline-time-spaced">Reported {formatDateTime(incident.createdAt)}</p>
     </div>
   )
 }

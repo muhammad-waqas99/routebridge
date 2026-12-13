@@ -49,7 +49,7 @@ export default async function RouteDetailsPage({ params }: PageProps<'/routes/[r
               <span className="badge success">Verified route</span>
             </div>
             <div className="route-times"><div className="time">{route.nextDeparture ? formatTime(route.nextDeparture) : '—'}<small>{route.originName}</small></div><div className="time-line" /><div className="time">{route.estimatedDurationMinutes} min<small>{route.destinationName}</small></div></div>
-            <div className="route-meta"><span className="meta-pill">{route.estimatedDurationMinutes} minutes</span><span className="meta-pill">{route.availableSeats ?? 'Unknown'} available seats</span><span className="meta-pill">{route.fare === null ? 'Fare unavailable' : `Fare ${route.fare}`}</span></div>
+            <div className="route-meta"><span className="meta-pill">{route.estimatedDurationMinutes} minutes</span><span className="meta-pill">{route.availableSeats === null ? 'Seat data unavailable' : `${route.availableSeats} available seats`}</span><span className="meta-pill">{route.fare === null ? 'Fare unavailable' : `Fare ${route.fare}`}</span></div>
             <div className="divider" /><h3 className="panel-title">Stops and times</h3>
             <div>
               {route.stops.map((stop) => (
@@ -68,7 +68,7 @@ export default async function RouteDetailsPage({ params }: PageProps<'/routes/[r
             <div className="keyval"><span>Operator</span><b>{route.operatorName}</b></div>
             <div className="keyval"><span>Duration</span><b>{route.estimatedDurationMinutes} minutes</b></div>
             <div className="keyval"><span>Fare</span><b>{route.fare === null ? 'Not specified' : route.fare}</b></div>
-            <div className="keyval"><span>Seats</span><b>{route.availableSeats ?? 'Unknown'} available</b></div>
+            <div className="keyval"><span>Seats</span><b>{route.availableSeats === null ? 'Seat data unavailable' : `${route.availableSeats} available`}</b></div>
           </section>
         </div>
 

@@ -83,7 +83,7 @@ export default function Home() {
             <article className="feature"><h3>Partner administrators</h3><p>Manage shared transport agreements and partner capacity.</p></article>
             <article className="feature"><h3>Platform administrators</h3><p>Review public information, audit activity and system oversight.</p></article>
           </div>
-          <div className="notice" style={{ marginTop: 18 }}><span className="notice-icon">i</span><span>RouteBridge does not offer payments, public ticket sales, live GPS, or live traffic. Public transport content is informational only.</span></div>
+          <div className="notice notice-spaced"><span className="notice-icon">i</span><span>RouteBridge does not offer payments, public ticket sales, live GPS, or live traffic. Public transport content is informational only.</span></div>
         </div>
       </section>
 

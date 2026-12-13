@@ -34,7 +34,7 @@ export function NotificationList({ notifications }: { notifications: Notificatio
               <div className="timeline-title">{notification.title}</div>
               <div className="timeline-desc">{notification.message}</div>
               {getNotificationDetails(notification.data) ? <div className="timeline-desc">Details: {getNotificationDetails(notification.data)}</div> : null}
-              <div className="timeline-time" style={{ margin: '5px 0 0' }}>{formatDateTime(notification.createdAt)}</div>
+              <div className="timeline-time timeline-time-spaced">{formatDateTime(notification.createdAt)}</div>
             </div>
             <div className="notification-actions">
               <span className="badge">{notification.readAt ? 'Read' : 'Unread'}</span>

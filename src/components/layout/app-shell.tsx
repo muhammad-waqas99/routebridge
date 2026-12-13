@@ -148,7 +148,7 @@ export function AppShell({ profile, activePath, title, description, children, na
                 </nav>
               </div>
             </details>
-            <Link className="mobile-brand" href={items[0]?.href ?? '/'}><span className="brand-mark"><AppIcon name="route" size={17} /></span><span>RouteBridge</span></Link>
+            <Link className="mobile-brand" href={items[0]?.href ?? '/'}><span className="brand-mark"><Image src="/routebridge-logo.svg" alt="" width={28} height={28} priority /></span><span>RouteBridge</span></Link>
           </div>
           <div className="crumb">{roleLabel} <span className="crumb-separator">/</span> <b>{title}</b></div>
           <div className="top-actions">

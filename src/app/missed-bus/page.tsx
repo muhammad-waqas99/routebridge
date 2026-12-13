@@ -48,7 +48,7 @@ export default async function MissedBusPage() {
               <div className="grid">
                 {recommendations.length ? (
                   recommendations.map((recommendation) => (
-                    <article className="panel route-card" key={recommendation.id}>
+                    <article className="panel route-card recommendation-card" key={recommendation.id}>
                       <div className="route-top">
                         <div>
                           <p className="eyebrow">
@@ -64,9 +64,11 @@ export default async function MissedBusPage() {
                       </div>
 
                       {recommendation.trip ? (
-                        <p className="timeline-desc">
-                          {recommendation.trip.originName} to {recommendation.trip.destinationName} · Departure {formatTime(recommendation.trip.departureTime)} · {recommendation.trip.availableSeats ?? 'Unknown'} of {recommendation.trip.totalSeats ?? 'Unknown'} seats available
-                        </p>
+                        <div className="recommendation-detail">
+                          <span className="meta-pill">{recommendation.trip.originName} → {recommendation.trip.destinationName}</span>
+                          <span className="meta-pill">Departure {formatTime(recommendation.trip.departureTime)}</span>
+                          <span className="meta-pill">{recommendation.trip.availableSeats ?? 'Seat data unavailable'} of {recommendation.trip.totalSeats ?? 'capacity unavailable'} seats available</span>
+                        </div>
                       ) : recommendation.publicTransport ? (
                         <div className="timeline-desc">
                           {recommendation.publicTransport.providerName} · {recommendation.publicTransport.mode}
@@ -77,7 +79,7 @@ export default async function MissedBusPage() {
                         </div>
                       ) : null}
 
-                      <div className="route-footer">
+                      <div className="route-footer recommendation-footer">
                         <p className="text-sm muted">{recommendation.reason}</p>
                         <p className="text-sm">
                           Match {recommendation.score === null ? 'N/A' : `${Math.round(recommendation.score * 100)}%`}
@@ -85,7 +87,7 @@ export default async function MissedBusPage() {
                       </div>
 
                       {recommendation.booking ? (
-                        <div className="notice success">
+                        <div className="notice success recommendation-booking-status">
                           Booking {recommendation.booking.bookingCode}: {formatStatus(recommendation.booking.status)}
                           {recommendation.booking.rejectionReason ? <span className="mt-1 block">Reason: {recommendation.booking.rejectionReason}</span> : null}
                           {['requested', 'approved', 'waitlisted'].includes(recommendation.booking.status) ? (

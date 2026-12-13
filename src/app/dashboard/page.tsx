@@ -2,9 +2,11 @@ import Link from 'next/link'
 import { connection } from 'next/server'
 
 import { AppShell } from '@/components/layout/app-shell'
+import { AppIcon } from '@/components/layout/app-icon'
 import { NotificationList } from '@/components/notifications/notification-list'
 import { getStudentBookings } from '@/lib/supabase/bookings'
 import { getNotifications } from '@/lib/supabase/operations'
+import { getStudentRoutes } from '@/lib/supabase/routes'
 import { createClient } from '@/lib/supabase/server'
 import { requireRole } from '@/lib/supabase/roleAccess'
 import { formatDate, formatDateTime, formatTime } from '@/lib/formatters'
@@ -19,9 +21,10 @@ export default async function DashboardPage() {
   await connection()
   const { profile } = await requireRole(['student'])
   const supabase = await createClient()
-  const [{ bookings }, notificationsResult] = await Promise.all([
+  const [{ bookings }, notificationsResult, studentRoutesResult] = await Promise.all([
     getStudentBookings(supabase, profile.id),
     getNotifications(supabase),
+    getStudentRoutes(),
   ])
   const { data: activeBooking } = await supabase
     .from('bookings')
@@ -38,14 +41,17 @@ export default async function DashboardPage() {
   const activeTrip = relation(activeBooking?.trips)
   const activeRoute = relation(activeTrip?.routes)
   const activeCapacity = relation(activeTrip?.seat_capacity)
+  const fallbackRoute = studentRoutesResult.routes.find((route) => route.nextDeparture)
+  const nextTripTime = activeTrip?.departure_time ?? fallbackRoute?.nextDeparture ?? null
+  const availableSeats = activeCapacity?.available_seats ?? fallbackRoute?.availableSeats ?? null
 
   return (
     <AppShell profile={profile} activePath="/dashboard" title="Student dashboard" description="Your regular shuttle, approved routes and fallback transport options.">
       <div className="grid stats-grid">
-        <section className="panel stat"><div className="stat-top"><span className="stat-label">Verification</span><span className="stat-icon">✓</span></div><div className="stat-value">Verified</div><div className="stat-foot">College access is active</div></section>
-        <section className="panel stat"><div className="stat-top"><span className="stat-label">Next trip</span><span className="stat-icon">◷</span></div><div className="stat-value">{activeTrip ? formatTime(activeTrip.departure_time) : '—'}</div><div className="stat-foot">Approved transport</div></section>
-        <section className="panel stat"><div className="stat-top"><span className="stat-label">Seats available</span><span className="stat-icon">▣</span></div><div className="stat-value">{activeCapacity?.available_seats ?? '—'}</div><div className="stat-foot">Checked before approval</div></section>
-        <section className="panel stat"><div className="stat-top"><span className="stat-label">My requests</span><span className="stat-icon">✓</span></div><div className="stat-value">{bookings.length}</div><div className="stat-foot">Booking history</div></section>
+        <section className="panel stat"><div className="stat-top"><span className="stat-label">Verification</span><span className="stat-icon"><AppIcon name="shield" size={16} /></span></div><div className="stat-value">Verified</div><div className="stat-foot">College access is active</div></section>
+        <section className="panel stat"><div className="stat-top"><span className="stat-label">Next trip</span><span className="stat-icon"><AppIcon name="activity" size={16} /></span></div><div className="stat-value">{nextTripTime ? formatTime(nextTripTime) : '—'}</div><div className="stat-foot">{activeTrip ? 'Approved transport' : fallbackRoute?.name ?? 'No trip scheduled'}</div></section>
+        <section className="panel stat"><div className="stat-top"><span className="stat-label">Seats available</span><span className="stat-icon"><AppIcon name="bus" size={16} /></span></div><div className="stat-value">{availableSeats ?? '—'}</div><div className="stat-foot">Checked before approval</div></section>
+        <section className="panel stat"><div className="stat-top"><span className="stat-label">My requests</span><span className="stat-icon"><AppIcon name="ticket" size={16} /></span></div><div className="stat-value">{bookings.length}</div><div className="stat-foot">Booking history</div></section>
       </div>
 
       <div className="grid split">
@@ -54,9 +60,9 @@ export default async function DashboardPage() {
             <div className="panel-head"><div><h2 className="panel-title">Your transport overview</h2><p className="panel-sub">Find approved routes and request help when your regular shuttle is missed.</p></div><span className="badge success">Verified student</span></div>
             <div className="keyval"><span>Name</span><b>{profile.full_name}</b></div>
             <div className="keyval"><span>College</span><b>{profile.email}</b></div>
-            <div className="actions" style={{ marginTop: 15 }}><Link className="btn btn-primary" href="/routes">Find approved routes <span aria-hidden="true">→</span></Link><Link className="btn btn-secondary" href="/missed-bus">Missed my bus</Link></div>
+            <div className="actions action-row-spaced"><Link className="btn btn-primary" href="/routes">Find approved routes <span aria-hidden="true">→</span></Link><Link className="btn btn-secondary" href="/missed-bus">Missed my bus</Link></div>
           </section>
-          {activeTrip ? <section className="panel panel-pad"><div className="panel-head"><div><h2 className="panel-title">Active trip</h2><p className="panel-sub">{activeRoute?.name ?? 'Approved route'} · {formatDate(activeTrip.service_date)} · {formatTime(activeTrip.departure_time)}</p></div><span className="badge success">{activeTrip.status}</span></div><div className="route-meta"><span className="meta-pill">{activeRoute?.origin_name ?? 'Origin'} → {activeRoute?.destination_name ?? 'Destination'}</span><span className="meta-pill">Progress {tripProgress?.progress_percent ?? 0}%</span><span className="meta-pill">Delay {tripProgress?.delay_minutes ?? 0} min</span></div><div className="metric-line" style={{ marginTop: 14 }}><i style={{ width: `${Math.min(100, Math.max(0, tripProgress?.progress_percent ?? 0))}%` }} /></div></section> : null}
+          {activeTrip ? <section className="panel panel-pad"><div className="panel-head"><div><h2 className="panel-title">Active trip</h2><p className="panel-sub">{activeRoute?.name ?? 'Approved route'} · {formatDate(activeTrip.service_date)} · {formatTime(activeTrip.departure_time)}</p></div><span className="badge success">{activeTrip.status}</span></div><div className="route-meta"><span className="meta-pill">{activeRoute?.origin_name ?? 'Origin'} → {activeRoute?.destination_name ?? 'Destination'}</span><span className="meta-pill">Progress {tripProgress?.progress_percent ?? 0}%</span><span className="meta-pill">Delay {tripProgress?.delay_minutes ?? 0} min</span></div><div className="metric-line metric-line-offset"><i style={{ width: `${Math.min(100, Math.max(0, tripProgress?.progress_percent ?? 0))}%` }} /></div></section> : null}
         </div>
 
         <section className="panel panel-pad"><div className="panel-head"><div><h2 className="panel-title">My bookings</h2><p className="panel-sub">Requests from review through boarding.</p></div><span className="badge info">{bookings.length} total</span></div>{bookings.length ? <div className="timeline-list">{bookings.slice(0, 4).map((booking) => <div className="timeline-row" key={booking.id}><span className="timeline-mark">✓</span><div className="timeline-copy"><div className="timeline-title">{booking.bookingCode} · {booking.status}</div><div className="timeline-desc">Requested {formatDateTime(booking.requestedAt)}</div></div></div>)}</div> : <div className="empty"><div className="empty-mark">▣</div><h3>No booking requests yet</h3><p>Approved alternatives will appear after you submit a missed-bus request.</p></div>}</section>
