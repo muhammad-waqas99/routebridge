@@ -8,9 +8,10 @@ import { createClient } from '@/lib/supabase/server'
 
 import { AppIcon } from './app-icon'
 import { Brand } from './brand'
+import { MobileWorkspaceMenu } from './mobile-workspace-menu'
 import { ThemeControl } from './theme-control'
 
-type NavigationItem = {
+export type NavigationItem = {
   href: string
   label: string
   icon: string
@@ -153,23 +154,7 @@ export async function AppShell({ profile, activePath, title, description, childr
       <div className="main-column">
         <header className="topbar">
           <div className="mobile-leading">
-            <details className="mobile-menu">
-              <summary className="mobile-nav-button" aria-label="Toggle workspace navigation"><span className="mobile-menu-open-icon"><AppIcon name="menu" size={18} /></span><span className="mobile-menu-logo"><Image src="/routebridge-logo.svg" alt="RouteBridge" width={30} height={30} priority /></span></summary>
-              <div className="mobile-menu-panel">
-                <div className="mobile-menu-heading"><span className="eyebrow">WORKSPACE</span><strong>{roleLabel}</strong><span>{profile.full_name}</span></div>
-                <nav className="mobile-menu-list" aria-label={`${roleLabel} mobile navigation`}>
-                  {items.map((item) => (
-                    <Link className={`nav-item ${activePath === item.href ? 'active' : ''}`} href={item.href} key={item.href}>
-                      <AppIcon name={item.icon} />
-                      <span>{item.label}</span>
-                      {item.href === '/notifications' && unreadCount > 0 ? (
-                        <span className="nav-unread-count">{unreadCount}</span>
-                      ) : null}
-                    </Link>
-                  ))}
-                </nav>
-              </div>
-            </details>
+            <MobileWorkspaceMenu items={items} roleLabel={roleLabel} fullName={profile.full_name} activePath={activePath} unreadCount={unreadCount} />
             <Link className="mobile-brand" href={items[0]?.href ?? '/'}><span className="brand-mark"><Image src="/routebridge-logo.svg" alt="" width={28} height={28} priority /></span><span>RouteBridge</span></Link>
           </div>
           <div className="crumb">{roleLabel} <span className="crumb-separator">/</span> <b>{title}</b></div>

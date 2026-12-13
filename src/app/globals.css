@@ -537,6 +537,244 @@ body:has(.mobile-menu[open]){overflow:hidden}
   .preview-window-3d,.route-card,.stat,.step-card,.feature,.driver-action,.auth-preview-card,.demo-role-btn{transform:none!important;transition:none!important}
 }
 
+/* Final mobile workspace pass: fixed shell, scrollable navigation, and consistent control rhythm. */
+.app-shell .btn,
+.app-shell .input,
+.app-shell .select,
+.app-shell .textarea,
+.app-shell .custom-select-trigger,
+.app-shell .filter-chip,
+.app-shell .tab,
+.app-shell .theme-control,
+.app-shell .role-trigger {
+  margin-block: 2px;
+}
+
+.app-shell .actions,
+.app-shell .panel-head,
+.app-shell .route-top,
+.app-shell .route-footer,
+.app-shell .notification-actions {
+  row-gap: 10px;
+}
+
+@media (max-width: 800px) {
+  .app-shell {
+    display: block;
+    min-height: 100dvh;
+  }
+
+  .main-column {
+    min-height: 100dvh;
+    margin-left: 0;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1200;
+    isolation: isolate;
+  }
+
+  .mobile-leading {
+    display: flex;
+    min-width: 0;
+  }
+
+  .mobile-workspace-menu {
+    position: static;
+    z-index: 1300;
+  }
+
+  .mobile-nav-button {
+    display: grid !important;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 4px;
+    border: 1px solid var(--line-strong);
+    border-radius: 9px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .mobile-workspace-menu.is-open .mobile-nav-button {
+    position: fixed !important;
+    top: 10px;
+    left: 10px;
+    z-index: 104 !important;
+    width: 44px !important;
+    height: 44px !important;
+    background: var(--paper) !important;
+    border-color: var(--line-strong) !important;
+  }
+
+  .mobile-menu-panel {
+    position: fixed !important;
+    inset: 0 auto 0 0 !important;
+    width: min(300px, calc(100vw - 20px)) !important;
+    height: 100dvh !important;
+    max-height: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 70px 12px 14px !important;
+    overflow: hidden !important;
+    border: 1px solid var(--line-strong);
+    border-left: 0;
+    border-radius: 0 16px 16px 0 !important;
+    background: var(--paper) !important;
+    box-shadow: 16px 0 36px rgba(17, 17, 17, .2);
+    z-index: 101 !important;
+    transform: translate3d(-105%, 0, 0) !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    transition: transform 260ms var(--ease-out), opacity 180ms var(--ease-out), visibility 260ms var(--ease-out) !important;
+    overscroll-behavior: contain;
+    isolation: isolate;
+  }
+
+  .mobile-menu-panel.is-open {
+    transform: translate3d(0, 0, 0) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  .mobile-menu-backdrop {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 99 !important;
+    background: rgba(17, 17, 17, .56) !important;
+    border: 0;
+    padding: 0;
+    cursor: default;
+  }
+
+  .mobile-menu-panel .mobile-menu-heading {
+    flex: 0 0 auto;
+    padding: 8px 8px 14px !important;
+    background: var(--paper) !important;
+  }
+
+  .mobile-menu-panel .mobile-menu-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto !important;
+    padding: 10px 0 18px !important;
+    align-content: start;
+    grid-auto-rows: max-content;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .mobile-menu-panel .nav-item {
+    min-height: 46px;
+    margin-block: 2px;
+    padding: 11px 10px;
+  }
+
+  .mobile-menu-logo img {
+    width: 34px;
+    height: 34px;
+    padding: 2px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--brand-paper);
+    object-fit: contain;
+  }
+
+  .mobile-workspace-menu.is-open .mobile-menu-logo {
+    display: grid !important;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+  }
+
+  .mobile-workspace-menu:not(.is-open) .mobile-menu-open-icon {
+    display: grid;
+    place-items: center;
+  }
+
+  body:has(.mobile-menu-panel.is-open) {
+    overflow: hidden;
+  }
+
+  .content {
+    min-width: 0;
+    overflow-x: clip;
+  }
+
+  .panel,
+  .route-card,
+  .driver-action,
+  .notification-card,
+  .emergency-card {
+    margin-block: 2px;
+  }
+}
+
+@media (max-width: 520px) {
+  .topbar {
+    padding-inline: 10px;
+  }
+
+  .mobile-brand {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .content {
+    padding-inline: 10px;
+  }
+
+  .page-title {
+    font-size: clamp(21px, 7vw, 25px);
+    line-height: 1.16;
+  }
+
+  .page-desc,
+  .panel-sub {
+    line-height: 1.55;
+  }
+
+  .panel-head {
+    align-items: flex-start;
+  }
+
+  .panel-head > .badge {
+    max-width: 100%;
+  }
+
+  .notification-card {
+    min-height: 112px !important;
+    padding: 48px 104px 12px 40px !important;
+  }
+
+  .notification-card .notification-actions {
+    top: 10px !important;
+    right: 10px !important;
+    gap: 5px !important;
+  }
+
+  .notification-card .notification-actions .badge,
+  .notification-card .notification-actions .icon-only-button {
+    min-height: 28px !important;
+    height: 28px !important;
+  }
+
+  .actions,
+  .actions form,
+  .actions .btn,
+  .page-head > .actions {
+    width: 100%;
+  }
+
+  .actions .btn {
+    min-width: 0;
+  }
+}
+
 /* Interactive & 3D Auth Experience (/login, /signup) */
 .auth-wrap{grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);min-height:100dvh}
 .auth-login-aside{background:#111111;padding:34px clamp(24px,4vw,48px)}

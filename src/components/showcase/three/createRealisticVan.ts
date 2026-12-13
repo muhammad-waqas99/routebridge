@@ -115,13 +115,15 @@ export function mountRealisticVan(
   onReady?: () => void
 ): RealisticVanController | null {
   const isSoftwareGl = detectSoftwareWebGL();
+  const isLowPower = window.innerWidth <= 639;
+  const renderShadows = !isSoftwareGl && !isLowPower;
   let renderer: THREE.WebGLRenderer;
   try {
     renderer = new THREE.WebGLRenderer({
-      antialias: !isSoftwareGl,
+      antialias: !isSoftwareGl && !isLowPower,
       alpha: true,
-      preserveDrawingBuffer: true,
-      powerPreference: 'high-performance',
+      preserveDrawingBuffer: false,
+      powerPreference: isLowPower ? 'low-power' : 'high-performance',
     });
   } catch {
     return null;
@@ -132,9 +134,9 @@ export function mountRealisticVan(
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.96;
-  renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, isLowPower ? 1.25 : 1.75));
   renderer.setSize(initW, initH);
-  renderer.shadowMap.enabled = !isSoftwareGl;
+  renderer.shadowMap.enabled = renderShadows;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.domElement.style.width = '100%';
   renderer.domElement.style.height = '100%';
@@ -156,7 +158,7 @@ export function mountRealisticVan(
 
   const keyLight = new THREE.DirectionalLight(0xfff4da, 0.94);
   keyLight.position.set(6, 11, 7);
-  if (!isSoftwareGl) {
+  if (renderShadows) {
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.camera.left = -6.5;
@@ -217,7 +219,7 @@ export function mountRealisticVan(
   scene.add(contactShadow);
 
   let shadowFloor: THREE.Mesh | null = null;
-  if (!isSoftwareGl) {
+  if (renderShadows) {
     const sfMat = new THREE.ShadowMaterial({ opacity: 0.44 });
     const sfGeo = new THREE.PlaneGeometry(18, 18);
     trackDisposables.push(sfMat, sfGeo);
@@ -520,7 +522,7 @@ export function mountRealisticVan(
   trackDioramaPart(padRingGeo, plazaRingMat, 0.42);
   const centerPad = new THREE.Mesh(padGeo, plazaMat);
   centerPad.position.y = -0.015;
-  if (!isSoftwareGl) centerPad.receiveShadow = true;
+  if (renderShadows) centerPad.receiveShadow = true;
   const centerPadRing = new THREE.Mesh(padRingGeo, plazaRingMat);
   centerPadRing.position.y = 0.002;
   centerPadGroup.add(centerPad, centerPadRing);
@@ -609,13 +611,13 @@ export function mountRealisticVan(
     // 3D Road strip
     const roadMesh = new THREE.Mesh(roadGeo, roadPlaneMat);
     roadMesh.position.set(roadX, -0.01, -0.1);
-    if (!isSoftwareGl) roadMesh.receiveShadow = true;
+    if (renderShadows) roadMesh.receiveShadow = true;
     targetGroup.add(roadMesh);
 
     // Raised 3D Sidewalk + Yellow Transit Curb Strip
     const walkMesh = new THREE.Mesh(walkGeo, sidewalkMat);
     walkMesh.position.set(walkX, 0.035, -0.1);
-    if (!isSoftwareGl) walkMesh.receiveShadow = true;
+    if (renderShadows) walkMesh.receiveShadow = true;
     const curbMesh = new THREE.Mesh(curbGeo, curbYellowMat);
     curbMesh.position.set(roadX - sideSign * 0.88, 0.04, 0);
     targetGroup.add(walkMesh, curbMesh);
@@ -628,14 +630,14 @@ export function mountRealisticVan(
     [-0.95, 0.95].forEach((pz) => {
       const col = new THREE.Mesh(poleGeo, steelMat);
       col.position.set(-sideSign * 0.25, 0.78, pz);
-      if (!isSoftwareGl) col.castShadow = true;
+      if (renderShadows) col.castShadow = true;
       shelter.add(col);
     });
 
     const roof = new THREE.Mesh(roofGeo, steelMat);
     roof.position.set(sideSign * 0.05, 1.56, 0);
     roof.rotation.z = sideSign * -0.05;
-    if (!isSoftwareGl) roof.castShadow = true;
+    if (renderShadows) roof.castShadow = true;
     const roofTrim = new THREE.Mesh(roofTrimGeo, curbYellowMat);
     roofTrim.position.set(sideSign * 0.05, 1.6, 0);
     roofTrim.rotation.z = sideSign * -0.05;
@@ -657,7 +659,7 @@ export function mountRealisticVan(
     // 3D RouteBridge Bus Stop Sign Totem Pole beside shelter
     const signPole = new THREE.Mesh(signPoleGeo, steelMat);
     signPole.position.set(walkX + sideSign * 0.28, 1.07, 1.38);
-    if (!isSoftwareGl) signPole.castShadow = true;
+    if (renderShadows) signPole.castShadow = true;
     const signHead = new THREE.Mesh(signCubeGeo, signBoardMat);
     signHead.position.set(walkX + sideSign * 0.28, 1.98, 1.38);
     signHead.rotation.y = sideSign * -0.25;
@@ -699,7 +701,7 @@ export function mountRealisticVan(
     const m = new THREE.Mesh(geo, mat);
     m.position.set(x, y, z);
     m.rotation.set(rx, ry, rz);
-    if (!isSoftwareGl && cast) m.castShadow = true;
+    if (renderShadows && cast) m.castShadow = true;
     parent.add(m);
     return m;
   }
@@ -1463,7 +1465,7 @@ export function mountRealisticVan(
     steerPivot.add(spinGroup);
 
     const tireMesh = new THREE.Mesh(tireGeo, tireRubber);
-    if (!isSoftwareGl) tireMesh.castShadow = true;
+    if (renderShadows) tireMesh.castShadow = true;
     spinGroup.add(tireMesh);
 
     const rimDrum = new THREE.Mesh(rimDrumGeo, alloyMat);
@@ -1543,7 +1545,7 @@ export function mountRealisticVan(
   ro.observe(host);
   fitCamera();
 
-  if (!isSoftwareGl) {
+  if (renderShadows) {
     renderer.compile(scene, camera);
   }
 
@@ -1566,6 +1568,7 @@ export function mountRealisticVan(
   let curDoorZ = 0;
   let bouncePhase = 0;
   let lastTime = performance.now();
+  let lastRenderTime = lastTime;
   let frameId = 0;
 
   function stepScene(now: number) {
@@ -1681,6 +1684,11 @@ export function mountRealisticVan(
 
   function tick(now: number) {
     if (disposed) return;
+    if (isLowPower && !reducedMotion && now - lastRenderTime < 33) {
+      frameId = requestAnimationFrame(tick);
+      return;
+    }
+    lastRenderTime = now;
     stepScene(now);
     renderer.render(scene, camera);
     if (!readyNotified) {

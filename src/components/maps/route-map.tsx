@@ -1,8 +1,7 @@
 'use client'
 
-import { divIcon, latLngBounds } from 'leaflet'
-import { useEffect } from 'react'
-import { MapContainer, Marker, Polyline, Popup, TileLayer, useMap } from 'react-leaflet'
+import { divIcon, latLngBounds, Map as LeafletMap, marker as leafletMarker, polyline as leafletPolyline, tileLayer } from 'leaflet'
+import { useEffect, useRef } from 'react'
 
 import { formatTime } from '@/lib/formatters'
 
@@ -33,18 +32,72 @@ function isCoordinate(value: unknown): value is Coordinate {
   )
 }
 
-function MapViewport({ positions }: { positions: Coordinate[] }) {
-  const map = useMap()
+function RouteMapCanvas({ routePath, mappedStops }: { routePath: Coordinate[]; mappedStops: Array<RouteMapStop & { latitude: number; longitude: number }> }) {
+  const mapHostRef = useRef<HTMLDivElement | null>(null)
+  const routePathKey = routePath.map(([latitude, longitude]) => `${latitude}:${longitude}`).join('|')
+  const stopsKey = mappedStops.map((stop) => `${stop.id}:${stop.latitude}:${stop.longitude}`).join('|')
 
   useEffect(() => {
-    if (positions.length > 1) {
-      map.fitBounds(latLngBounds(positions), { padding: [24, 24] })
-    } else if (positions.length === 1) {
-      map.setView(positions[0], 14)
-    }
-  }, [map, positions])
+    const host = mapHostRef.current
+    if (!host || !routePath.length) return
 
-  return null
+    let map: LeafletMap | null = null
+    let frameId = 0
+
+    try {
+      host.replaceChildren()
+      map = new LeafletMap(host, { scrollWheelZoom: false, zoomControl: true })
+      map.setView(routePath[0], 14, { animate: false })
+
+      tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      }).addTo(map)
+
+      leafletPolyline(routePath, { color: '#F4C542', weight: 5 }).addTo(map)
+
+      leafletMarker(routePath[0], {
+        icon: divIcon({
+          className: 'route-bus-marker',
+          html: '<span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 17h14V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2zM5 10h14M8 17v3m8-3v3M5 13h.01M19 13h.01"/></svg></span>',
+          iconAnchor: [16, 16],
+          iconSize: [32, 32],
+        }),
+      }).addTo(map).bindPopup('Scheduled shuttle start')
+
+      mappedStops.forEach((stop) => {
+        leafletMarker([stop.latitude, stop.longitude], {
+          icon: divIcon({
+            className: 'route-stop-marker',
+            html: `<span>${stop.sequenceNumber}</span>`,
+            iconAnchor: [15, 15],
+            iconSize: [30, 30],
+          }),
+        })
+          .addTo(map as LeafletMap)
+          .bindPopup(`<strong>${stop.name}</strong><br />Stop ${stop.sequenceNumber}<br />Arrival: ${formatTime(stop.scheduledArrivalTime)}`)
+      })
+
+      frameId = window.requestAnimationFrame(() => {
+        if (!map) return
+        map.invalidateSize({ pan: false })
+        if (routePath.length > 1) {
+          const bounds = latLngBounds(routePath)
+          if (bounds.isValid()) map.fitBounds(bounds, { padding: [24, 24], animate: false })
+        }
+      })
+    } catch {
+      map?.remove()
+      host.replaceChildren()
+    }
+
+    return () => {
+      window.cancelAnimationFrame(frameId)
+      map?.remove()
+      host.replaceChildren()
+    }
+  }, [mappedStops, routePath, routePathKey, stopsKey])
+
+  return <div className="rb-leaflet" ref={mapHostRef} />
 }
 
 export function RouteMap({ stops, geometry }: RouteMapProps) {
@@ -66,60 +119,13 @@ export function RouteMap({ stops, geometry }: RouteMapProps) {
 
   const geometryPath = geometry.filter(isCoordinate)
   const routePath = geometryPath.length > 1 ? geometryPath : mappedStops.map((stop) => [stop.latitude, stop.longitude] as Coordinate)
-  const center: [number, number] = [
-    routePath.reduce((total, point) => total + point[0], 0) / routePath.length,
-    routePath.reduce((total, point) => total + point[1], 0) / routePath.length,
-  ]
   const firstStop = mappedStops[0]
   const lastStop = mappedStops[mappedStops.length - 1]
 
   return (
     <div className="rb-map-shell">
       <div className="rb-map-canvas">
-        <MapContainer
-          center={center}
-          className="rb-leaflet"
-          scrollWheelZoom={false}
-          zoom={14}
-        >
-          <MapViewport positions={routePath} />
-          <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          />
-          <Polyline pathOptions={{ color: '#F4C542', weight: 5 }} positions={routePath} />
-          <Marker
-            icon={divIcon({
-              className: 'route-bus-marker',
-              html: '<span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 17h14V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2zM5 10h14M8 17v3m8-3v3M5 13h.01M19 13h.01"/></svg></span>',
-              iconAnchor: [16, 16],
-              iconSize: [32, 32],
-            })}
-            position={routePath[0]}
-          >
-            <Popup>Scheduled shuttle start</Popup>
-          </Marker>
-          {mappedStops.map((stop) => (
-            <Marker
-              icon={divIcon({
-                className: 'route-stop-marker',
-                html: `<span>${stop.sequenceNumber}</span>`,
-                iconAnchor: [15, 15],
-                iconSize: [30, 30],
-              })}
-              key={stop.id}
-              position={[stop.latitude, stop.longitude]}
-            >
-              <Popup>
-                <strong>{stop.name}</strong>
-                <br />
-                Stop {stop.sequenceNumber}
-                <br />
-                Arrival: {formatTime(stop.scheduledArrivalTime)}
-              </Popup>
-            </Marker>
-          ))}
-        </MapContainer>
+        <RouteMapCanvas mappedStops={mappedStops} routePath={routePath} />
       </div>
       <div className="rb-map-info">
         <div className="rb-map-label">
