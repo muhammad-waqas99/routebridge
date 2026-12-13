@@ -5,6 +5,7 @@ import { z } from 'zod'
 
 import { requireRole } from '@/lib/supabase/roleAccess'
 import { createClient } from '@/lib/supabase/server'
+import { isLocalDataMode } from '@/lib/dataMode'
 import { uuidShape } from '@/lib/validation/uuid'
 
 const uuid = uuidShape
@@ -225,4 +226,14 @@ export async function updateAccountStatus(formData: FormData) {
   const isActive = z.enum(['true', 'false']).parse(formData.get('isActive')) === 'true'
   await (await createClient()).from('users').update({ is_active: isActive }).eq('id', uuid.parse(formData.get('userId')))
   revalidatePath('/admin/system')
+}
+
+export async function resetDemoDataAction() {
+  await requireRole(['super_admin'])
+  if (!isLocalDataMode()) {
+    throw new Error('Demo reset is only available in local data mode.')
+  }
+  const { error } = await (await createClient()).rpc('reset_demo_data')
+  if (error) throw new Error(error.message)
+  for (const path of ['/admin/system', '/dashboard', '/parent', '/missed-bus', '/routes', '/bookings', '/notifications', '/driver', '/operator', '/admin/college']) revalidatePath(path)
 }

@@ -156,6 +156,7 @@ export async function createRecommendationsForRequest(
   recommendations.push({
     missed_bus_request_id: input.requestId,
     recommendation_type: 'emergency_transport',
+    trip_id: input.originalTripId,
     score: calculateScore(0.55, 0.5, 0.7, 0.7, 0.5, 0.7, 0.4),
     rank: recommendations.length + 1,
     reason: 'College-approved emergency transport requires admin review before confirmation.',

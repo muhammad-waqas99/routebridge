@@ -86,5 +86,8 @@ export async function cancelStudentBooking(
   }
 
   revalidatePath('/missed-bus')
+  revalidatePath('/dashboard')
+  revalidatePath('/parent')
+  revalidatePath('/notifications')
   return { success: true, message: 'Booking cancelled. Any reserved seat is available again.' }
 }

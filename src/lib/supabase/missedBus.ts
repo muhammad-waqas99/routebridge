@@ -1,6 +1,7 @@
 import { createClient } from './server'
 import { getStudentBookings } from './bookings'
 import { createRecommendationsForRequest, getRecommendationsForRequest, type Recommendation } from './recommendations'
+import { isLocalDataMode } from '../dataMode'
 
 type RouteRow = {
   id: string
@@ -85,21 +86,25 @@ export async function getMissedBusOptions() {
   const routeRows = (routes ?? []) as RouteRow[]
   const routeIds = routeRows.map((route) => route.id)
 
+  const tripsQuery = routeIds.length
+    ? supabase
+        .from('trips')
+        .select('id, route_id, service_date, departure_time, status')
+        .in('route_id', routeIds)
+        .in('status', ['scheduled', 'boarding', 'in_progress'])
+        .order('service_date')
+        .order('departure_time')
+    : null
+
   const [{ data: trips, error: tripsError }, { data: requests, error: requestError }] = await Promise.all([
-    routeIds.length
-      ? supabase
-          .from('trips')
-          .select('id, route_id, service_date, departure_time, status')
-          .in('route_id', routeIds)
-          .eq('service_date', getToday())
-          .in('status', ['scheduled', 'boarding', 'in_progress'])
-          .order('departure_time')
+    tripsQuery
+      ? (isLocalDataMode() ? tripsQuery : tripsQuery.eq('service_date', getToday()))
       : Promise.resolve({ data: [], error: null }),
     supabase
       .from('missed_bus_requests')
       .select('id, original_trip_id, pickup_stop_id, status, reason, requested_at')
       .eq('student_user_id', userData.user.id)
-      .in('status', ['open', 'matching'])
+      .in('status', ['open', 'matching', 'resolved'])
       .order('requested_at', { ascending: false })
       .limit(1),
   ])
@@ -181,7 +186,12 @@ export async function getMissedBusOptions() {
     return { trips: [], request: null, recommendations: [], error: 'Booking information could not be loaded.' }
   }
 
-  const bookingsByTripId = new Map(bookingsResult.bookings.map((booking) => [booking.tripId, booking]))
+  const activeBookingStatuses = new Set(['requested', 'approved', 'boarded', 'waitlisted'])
+  const bookingsByTripId = new Map(
+    bookingsResult.bookings
+      .filter((booking) => activeBookingStatuses.has(booking.status))
+      .map((booking) => [booking.tripId, booking]),
+  )
   const recommendationsWithBookings = recommendationResult.recommendations.map((recommendation) => ({
     ...recommendation,
     booking: recommendation.trip ? bookingsByTripId.get(recommendation.trip.id) ?? null : null,

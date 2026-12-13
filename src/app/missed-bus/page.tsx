@@ -86,7 +86,16 @@ export default async function MissedBusPage() {
                         </p>
                       </div>
 
-                      {recommendation.booking ? (
+                      {recommendation.type === 'emergency_transport' && recommendation.booking ? (
+                        <div className="notice success emergency-confirmation recommendation-booking-status">
+                          <strong>Emergency transport approved · Seat confirmed</strong>
+                          <span>Booking {recommendation.booking.bookingCode} · {formatStatus(recommendation.booking.status)}</span>
+                          <span>Pickup: {recommendation.trip?.stops.find((stop) => stop.id === request.pickupStopId)?.name ?? 'Pickup stop confirmed'}</span>
+                          <span>Route: {recommendation.trip?.originName} → {recommendation.trip?.destinationName}</span>
+                          <span>Departure: {recommendation.trip ? formatTime(recommendation.trip.departureTime) : 'Time unavailable'}</span>
+                          <span>{recommendation.trip?.availableSeats ?? 0} seats remaining of {recommendation.trip?.totalSeats ?? 0}</span>
+                        </div>
+                      ) : recommendation.booking ? (
                         <div className="notice success recommendation-booking-status">
                           Booking {recommendation.booking.bookingCode}: {formatStatus(recommendation.booking.status)}
                           {recommendation.booking.rejectionReason ? <span className="mt-1 block">Reason: {recommendation.booking.rejectionReason}</span> : null}

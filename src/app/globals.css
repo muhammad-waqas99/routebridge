@@ -423,6 +423,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .recommendation-booking-status{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0}
 .recommendation-booking-status form{margin:0}
 .recommendation-booking-status .notice{margin-top:6px}
+.emergency-confirmation{display:grid;gap:6px}
+.emergency-confirmation strong{color:var(--fg)}
+.emergency-confirmation span{line-height:1.4}
 @media(max-width:520px){
   .recommendation-card{gap:13px}
   .recommendation-detail{display:grid;gap:6px}

@@ -31,11 +31,14 @@ export default async function ParentPage() {
       : Promise.resolve({ data: [] }),
   ])
   const currentStopIds = (progressRows ?? []).map((progress) => progress.current_stop_id).filter((stopId): stopId is string => Boolean(stopId))
-  const { data: stopRows } = currentStopIds.length
-    ? await supabase.from('stops').select('id, name').in('id', currentStopIds)
+  const pickupStopIds = bookingRows.map((booking) => booking.pickup_stop_id).filter((stopId): stopId is string => Boolean(stopId))
+  const stopIds = [...new Set([...currentStopIds, ...pickupStopIds])]
+  const { data: stopRows } = stopIds.length
+    ? await supabase.from('stops').select('id, name').in('id', stopIds)
     : { data: [] }
   const progressByTripId = new Map((progressRows ?? []).map((progress) => [progress.trip_id, progress]))
   const stopNames = new Map((stopRows ?? []).map((stop) => [stop.id, stop.name]))
+  const pickupStopNames = stopNames
   const linkedIncidents = (incidentRows ?? []).filter((incident) => tripIds.includes(incident.trip_id) || bookingIds.includes(incident.booking_id))
   const requestTripIds = (requests ?? []).map((request) => request.original_trip_id)
   const requestStopIds = (requests ?? []).map((request) => request.pickup_stop_id).filter((stopId): stopId is string => Boolean(stopId))
@@ -57,6 +60,7 @@ export default async function ParentPage() {
   const activeTrip = activeBooking ? (Array.isArray(activeBooking.trips) ? activeBooking.trips[0] : activeBooking.trips) : null
   const activeRoute = activeTrip && (Array.isArray(activeTrip.routes) ? activeTrip.routes[0] : activeTrip.routes)
   const activeProgress = activeBooking ? progressByTripId.get(activeBooking.trip_id) : null
+  const emergencyBookings = bookingRows.filter((booking) => (requests ?? []).some((request) => request.resolved_booking_id === booking.id))
 
   return (
     <AppShell profile={profile} activePath="/parent" title="Parent or guardian dashboard" description="Monitor the linked student's approved trips, missed-bus requests, boarding and incidents.">
@@ -68,6 +72,8 @@ export default async function ParentPage() {
       </div>
 
       {studentRecord ? <section className="panel panel-pad"><div className="panel-head"><div><h2 className="panel-title">Linked student</h2><p className="panel-sub">Only this student&apos;s transport activity is visible.</p></div><span className="badge success">{studentRecord.verification_status}</span></div><div className="keyval"><span>Name</span><b>{studentUser?.full_name ?? 'Student name unavailable'}</b></div><div className="keyval"><span>Email</span><b>{studentUser?.email ?? 'Email unavailable'}</b></div><div className="keyval"><span>College</span><b>{studentCollege?.name ?? 'College unavailable'}</b></div></section> : <p className="notice warning">No linked student is available.</p>}
+
+      {emergencyBookings.length ? <section className="panel panel-pad emergency-confirmation-panel"><div className="panel-head"><div><h2 className="panel-title">Emergency transport confirmed</h2><p className="panel-sub">The linked student has an approved replacement seat.</p></div><span className="badge success">Seat confirmed</span></div>{emergencyBookings.map((booking) => { const trip = Array.isArray(booking.trips) ? booking.trips[0] : booking.trips; const route = trip && (Array.isArray(trip.routes) ? trip.routes[0] : trip.routes); return <article className="emergency-confirmation" key={booking.id}><strong>{route?.name ?? 'Emergency transport'}</strong><span>Booking {booking.booking_code} · {booking.status}</span><span>Pickup: {pickupStopNames.get(booking.pickup_stop_id) ?? 'Pickup stop confirmed'}</span><span>Route: {route?.origin_name ?? 'Origin unavailable'} → {route?.destination_name ?? 'Destination unavailable'}</span><span>Departure: {formatTime(trip?.departure_time)}</span></article>})}</section> : null}
 
       <div className="grid split">
         <div className="grid">

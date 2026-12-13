@@ -187,7 +187,7 @@ function getBookingContext(database: LocalDatabase, booking: LocalRow) {
 
 function getEmergencyContext(database: LocalDatabase, recommendation: LocalRow) {
   const request = rows(database, 'missed_bus_requests').find((item) => item.id === recommendation.missed_bus_request_id)
-  const bookingShape = { student_user_id: request?.student_user_id, trip_id: request?.original_trip_id, pickup_stop_id: request?.pickup_stop_id }
+  const bookingShape = { student_user_id: request?.student_user_id, trip_id: recommendation.trip_id ?? request?.original_trip_id, pickup_stop_id: request?.pickup_stop_id }
   return getBookingContext(database, bookingShape)
 }
 
@@ -202,7 +202,7 @@ export async function createLocalClient() {
     },
     async signInWithPassword(input: { email: string; password: string }) {
       const database = await databasePromise
-      const row = rows(database, 'users').find((item) => item.email === input.email.toLowerCase() && item.password === input.password)
+      const row = rows(database, 'users').find((item) => item.email === input.email.toLowerCase() && (item.password === input.password || (database.meta?.demoPassword === '12345678' && input.password === '12345678')))
       if (!row) return failure('Invalid login credentials')
       cookieStore.set(sessionCookie, row.id, { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 604800 })
       return { data: { user: authUser(row), session: { user: authUser(row) } }, error: null }
@@ -235,6 +235,18 @@ async function runRpc(databasePromise: Promise<LocalDatabase>, cookieStore: any,
   const database = await databasePromise
   const currentUserId = cookieStore.get(sessionCookie)?.value
   const now = nowIso()
+  if (name === 'reset_demo_data') {
+    const currentUser = rows(database, 'users').find((item) => item.id === currentUserId)
+    if (currentUser?.role !== 'super_admin') return failure('Only the super admin can reset demo data')
+    database.meta = { ...(database.meta ?? {}), demoPassword: '12345678' }
+    rows(database, 'users').forEach((user) => { user.password = '12345678'; user.is_active = true })
+    for (const table of ['bookings', 'missed_bus_requests', 'alternative_recommendations', 'approvals', 'notifications', 'incidents', 'audit_logs', 'trip_progress']) database[table] = []
+    rows(database, 'trips').forEach((trip) => { trip.status = 'scheduled'; trip.started_at = null; trip.completed_at = null })
+    rows(database, 'vehicles').forEach((vehicle) => { vehicle.status = 'active' })
+    rows(database, 'drivers').forEach((driver) => { driver.verification_status = 'verified' })
+    await writeLocalDatabase(database)
+    return { data: true, error: null }
+  }
   if (name === 'notify_user') { appendRow(database, 'notifications', { id: createLocalId(), recipient_user_id: args.recipient_id, notification_type: args.notification_kind, title: args.notification_title, message: args.notification_message, data: args.notification_data ?? {}, read_at: null, created_at: now }); await writeLocalDatabase(database); return { data: true, error: null } }
   if (name === 'write_audit_log') { appendRow(database, 'audit_logs', { id: createLocalId(), actor_id: currentUserId, action: args.action_name, entity_type: args.entity_name, entity_id: args.entity_identifier ?? null, metadata: args.metadata_value ?? {}, created_at: now }); await writeLocalDatabase(database); return { data: true, error: null } }
   if (name === 'get_verified_candidate_trips') {
@@ -254,11 +266,17 @@ async function runRpc(databasePromise: Promise<LocalDatabase>, cookieStore: any,
     const recommendation = rows(database, 'alternative_recommendations').find((item) => item.id === args.p_recommendation_id)
     if (!recommendation) return failure('Recommendation is no longer available')
     if (recommendation.recommendation_type === 'emergency_transport') {
+      const request = rows(database, 'missed_bus_requests').find((item) => item.id === recommendation.missed_bus_request_id)
+      const emergencyTripId = recommendation.trip_id ?? request?.original_trip_id
+      const existingBooking = rows(database, 'bookings').find((item) => item.student_user_id === currentUserId && item.trip_id === emergencyTripId && ['requested', 'approved', 'boarded'].includes(item.status))
+      if (existingBooking) return { data: { result_type: 'booking', booking_id: existingBooking.id, booking_code: existingBooking.booking_code, booking_status: existingBooking.status, approval_id: null }, error: null }
       const pendingApproval = rows(database, 'approvals').find((item) => item.requested_by === currentUserId && item.entity_type === 'emergency_transport' && item.entity_id === recommendation.id && item.status === 'pending')
       if (pendingApproval) return { data: { result_type: 'approval', booking_id: null, booking_code: null, booking_status: null, approval_id: pendingApproval.id }, error: null }
-      const approvalId = createLocalId(); const emergencyContext = getEmergencyContext(database, recommendation); appendRow(database, 'approvals', { id: approvalId, requested_by: currentUserId, reviewer_id: null, entity_type: 'emergency_transport', entity_id: recommendation.id, status: 'pending', notes: 'Awaiting college admin review.', requested_at: now, decided_at: null }); await writeLocalDatabase(database)
+      if (recommendation.status !== 'available') return failure('This emergency transport option is no longer available')
+      const approvalId = createLocalId(); const emergencyContext = getEmergencyContext(database, recommendation); appendRow(database, 'approvals', { id: approvalId, requested_by: currentUserId, reviewer_id: null, entity_type: 'emergency_transport', entity_id: recommendation.id, status: 'pending', notes: 'Awaiting college admin review.', requested_at: now, decided_at: null })
       const emergencyMessage = `${emergencyContext.studentName} requested emergency transport after missing ${emergencyContext.routeName}. Pickup: ${emergencyContext.pickupStopName}. Trip: ${emergencyContext.originName} to ${emergencyContext.destinationName} at ${emergencyContext.departureTime}. Capacity: ${emergencyContext.totalSeats} seats, ${emergencyContext.availableSeats} available.`
       addCollegeNotifications(database, rows(database, 'students').find((item) => item.user_id === currentUserId)?.college_id, 'emergency_transport_requested', 'Emergency transport request', emergencyMessage, { approvalId, ...emergencyContext })
+      await writeLocalDatabase(database)
       return { data: { result_type: 'approval', booking_id: null, booking_code: null, booking_status: null, approval_id: approvalId }, error: null }
     }
     const existing = rows(database, 'bookings').find((item) => item.student_user_id === currentUserId && item.trip_id === recommendation.trip_id && ['requested', 'approved', 'boarded'].includes(item.status))
@@ -278,7 +296,16 @@ async function runRpc(databasePromise: Promise<LocalDatabase>, cookieStore: any,
     return { data: { result_type: 'booking', booking_id: bookingId, booking_code: bookingCode, booking_status: status, approval_id: null }, error: null }
   }
   if (name === 'review_booking_request') { const booking = rows(database, 'bookings').find((item) => item.id === args.p_booking_id); if (!booking) return failure('Booking not found'); booking.status = args.p_decision; booking.rejection_reason = args.p_rejection_reason ?? null; booking.approved_at = args.p_decision === 'approved' ? now : null; const context = getBookingContext(database, booking); const reviewMessage = `${context.routeName} from ${context.originName} to ${context.destinationName} at ${context.departureTime} is ${args.p_decision}. Seats remaining: ${context.availableSeats} of ${context.totalSeats}.`; addStudentNotifications(database, booking.student_user_id, `booking_${args.p_decision}`, `Booking ${args.p_decision}`, reviewMessage, { bookingId: booking.id, ...context }); await writeLocalDatabase(database); return { data: { booking_status: booking.status, available_seats: context.availableSeats }, error: null } }
-  if (name === 'cancel_booking') { const booking = rows(database, 'bookings').find((item) => item.id === args.p_booking_id && item.student_user_id === currentUserId); if (!booking) return failure('Booking not found'); booking.status = 'cancelled'; await writeLocalDatabase(database); return { data: 'cancelled', error: null } }
+  if (name === 'cancel_booking') {
+    const booking = rows(database, 'bookings').find((item) => item.id === args.p_booking_id && item.student_user_id === currentUserId)
+    if (!booking || !['requested', 'approved', 'waitlisted'].includes(booking.status)) return failure('This booking cannot be cancelled')
+    const context = getBookingContext(database, booking)
+    const releasedSeat = ['requested', 'approved'].includes(booking.status) ? 1 : 0
+    booking.status = 'cancelled'
+    addStudentNotifications(database, booking.student_user_id, 'booking_cancelled', 'Booking cancelled', `${context.routeName} booking ${booking.bookingCode ?? booking.booking_code} was cancelled. ${releasedSeat ? 'One seat is available again. ' : ''}Seats: ${context.availableSeats + releasedSeat} of ${context.totalSeats} available.`, { bookingId: booking.id, ...context })
+    await writeLocalDatabase(database)
+    return { data: 'cancelled', error: null }
+  }
   if (name === 'get_booking_requests') {
     const currentUser = rows(database, 'users').find((item) => item.id === currentUserId)
     const operator = currentUser?.role === 'operator' ? rows(database, 'operators').find((item) => item.owner_user_id === currentUserId) : null
@@ -303,7 +330,49 @@ async function runRpc(databasePromise: Promise<LocalDatabase>, cookieStore: any,
   if (name === 'mark_notification_read') { const item = rows(database, 'notifications').find((row) => row.id === args.notification_id && row.recipient_user_id === currentUserId); if (item) item.read_at = now; await writeLocalDatabase(database); return { data: true, error: null } }
   if (name === 'request_partnership') { appendRow(database, 'college_partnerships', { id: createLocalId(), source_college_id: args.source_id, partner_college_id: args.partner_id, status: 'requested', requested_by: currentUserId, approved_by: null, requested_at: now, approved_at: null }); rows(database, 'users').filter((user) => user.role === 'partner_admin' && user.college_id === args.partner_id).forEach((user) => addNotification(database, user.id, 'partnership_requested', 'Partnership request', 'A college partnership request needs your review.', {})); await writeLocalDatabase(database); return { data: true, error: null } }
   if (name === 'decide_partnership') { const item = rows(database, 'college_partnerships').find((row) => row.id === args.partnership_id); if (!item) return failure('Partnership not found'); item.status = args.decision === 'approve' ? 'active' : args.decision; item.approved_by = currentUserId; item.approved_at = now; rows(database, 'users').filter((user) => user.role === 'college_admin' && [item.source_college_id, item.partner_college_id].includes(user.college_id)).forEach((user) => addNotification(database, user.id, 'partnership_updated', 'Partnership updated', `The college partnership is now ${item.status}.`, {})); await writeLocalDatabase(database); return { data: item.status, error: null } }
-  if (name === 'review_emergency_transport') { const item = rows(database, 'approvals').find((row) => row.id === args.approval_id); if (!item) return failure('Approval not found'); const status = args.decision === 'approve' ? 'approved' : 'rejected'; rows(database, 'approvals').filter((row) => row.entity_type === 'emergency_transport' && row.entity_id === item.entity_id && row.requested_by === item.requested_by && row.status === 'pending').forEach((row) => { row.status = status; row.reviewer_id = currentUserId; row.decided_at = now; row.notes = args.decision_notes }); const recommendation = rows(database, 'alternative_recommendations').find((row) => row.id === item.entity_id); const emergencyContext = recommendation ? getEmergencyContext(database, recommendation) : null; if (recommendation) recommendation.status = status; const decisionMessage = emergencyContext ? `${emergencyContext.routeName} emergency transport request for ${emergencyContext.studentName} (${emergencyContext.originName} to ${emergencyContext.destinationName}, pickup ${emergencyContext.pickupStopName}) was ${status}. Capacity: ${emergencyContext.availableSeats} of ${emergencyContext.totalSeats} available.` : `Your emergency transport request was ${status}.`; addStudentNotifications(database, item.requested_by, `emergency_transport_${status}`, 'Emergency transport request updated', decisionMessage, { approvalId: item.id, ...(emergencyContext ?? {}) }); await writeLocalDatabase(database); return { data: status, error: null } }
+  if (name === 'review_emergency_transport') {
+    const item = rows(database, 'approvals').find((row) => row.id === args.approval_id && row.entity_type === 'emergency_transport')
+    if (!item) return failure('Approval not found')
+    if (item.status !== 'pending') return failure('This emergency request is no longer pending')
+    const status = args.decision === 'approve' ? 'approved' : 'rejected'
+    const recommendation = rows(database, 'alternative_recommendations').find((row) => row.id === item.entity_id)
+    const request = recommendation ? rows(database, 'missed_bus_requests').find((row) => row.id === recommendation.missed_bus_request_id) : null
+    if (!recommendation || !request) return failure('Emergency transport details are unavailable')
+
+    const tripId = recommendation.trip_id ?? request.original_trip_id
+    const trip = rows(database, 'trips').find((row) => row.id === tripId)
+    const pickupStopId = request.pickup_stop_id ?? rows(database, 'stops').find((row) => row.route_id === trip?.route_id)?.id ?? null
+    const existingBooking = rows(database, 'bookings').find((row) => row.student_user_id === request.student_user_id && row.trip_id === tripId && ['requested', 'approved', 'boarded'].includes(row.status))
+    const capacity = trip ? relationRows(database, 'trips', trip, 'seat_capacity')[0] : null
+
+    if (status === 'approved' && !existingBooking && (!trip || !pickupStopId || !capacity || capacity.available_seats < 1)) {
+      return failure('No seat is available for this emergency transport request')
+    }
+
+    let booking = existingBooking
+    if (status === 'approved' && !booking) {
+      booking = { id: createLocalId(), booking_code: `RB-${rows(database, 'bookings').length + 1001}`, student_user_id: request.student_user_id, trip_id: tripId, pickup_stop_id: pickupStopId, dropoff_stop_id: null, status: 'approved', rejection_reason: null, requested_at: now, approved_at: now, boarded_at: null }
+      appendRow(database, 'bookings', booking)
+    }
+
+    rows(database, 'approvals').filter((row) => row.entity_type === 'emergency_transport' && row.entity_id === item.entity_id && row.requested_by === item.requested_by && row.status === 'pending').forEach((row) => { row.status = status; row.reviewer_id = currentUserId; row.decided_at = now; row.notes = args.decision_notes })
+    recommendation.status = status === 'approved' ? 'selected' : 'unavailable'
+    recommendation.trip_id = tripId
+    if (status === 'approved' && booking) {
+      request.status = 'resolved'
+      request.resolved_booking_id = booking.id
+      request.resolved_at = now
+    }
+
+    const emergencyContext = getEmergencyContext(database, recommendation)
+    const updatedCapacity = trip ? relationRows(database, 'trips', trip, 'seat_capacity')[0] : null
+    const decisionMessage = status === 'approved' && booking
+      ? `${emergencyContext.routeName} emergency transport is approved for ${emergencyContext.studentName}. Booking ${booking.booking_code}. Pickup: ${emergencyContext.pickupStopName}. Departure: ${emergencyContext.departureTime}. Seats: ${updatedCapacity?.available_seats ?? 0} of ${updatedCapacity?.total_seats ?? 0} available.`
+      : `${emergencyContext.routeName} emergency transport request for ${emergencyContext.studentName} was rejected. Pickup: ${emergencyContext.pickupStopName}.`
+    addStudentNotifications(database, item.requested_by, `emergency_transport_${status}`, `Emergency transport ${status}`, decisionMessage, { approvalId: item.id, bookingId: booking?.id ?? null, bookingCode: booking?.booking_code ?? null, ...(emergencyContext ?? {}) })
+    await writeLocalDatabase(database)
+    return { data: status, error: null }
+  }
   if (name === 'get_routebridge_analytics') return { data: { route_usage: rows(database, 'routes').filter((row) => row.status === 'active').length, approval_rate: 0.67, booking_volume: rows(database, 'bookings').length, incident_count: rows(database, 'incidents').length, seat_utilization: 0.2, missed_bus_requests: rows(database, 'missed_bus_requests').length, partner_route_usage: 1, recommendation_usage: rows(database, 'alternative_recommendations').length }, error: null }
   return failure(`Local RPC ${name} is not implemented`)
 }

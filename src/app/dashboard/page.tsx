@@ -21,11 +21,16 @@ export default async function DashboardPage() {
   await connection()
   const { profile } = await requireRole(['student'])
   const supabase = await createClient()
-  const [{ bookings }, notificationsResult, studentRoutesResult] = await Promise.all([
+  const [{ bookings }, notificationsResult, studentRoutesResult, { data: resolvedRequests }] = await Promise.all([
     getStudentBookings(supabase, profile.id),
     getNotifications(supabase),
     getStudentRoutes(),
+    supabase.from('missed_bus_requests').select('resolved_booking_id').eq('student_user_id', profile.id).eq('status', 'resolved').order('resolved_at', { ascending: false }).limit(10),
   ])
+  const emergencyBookingId = resolvedRequests?.find((request) => request.resolved_booking_id)?.resolved_booking_id ?? null
+  const { data: emergencyBookingDetails } = emergencyBookingId
+    ? await supabase.from('bookings').select('id, booking_code, pickup_stop_id, status, trips(service_date, departure_time, routes(name, origin_name, destination_name)), pickup_stops(name)').eq('id', emergencyBookingId).maybeSingle()
+    : { data: null }
   const { data: activeBooking } = await supabase
     .from('bookings')
     .select('trip_id, status, trips(id, status, service_date, departure_time, routes(name, origin_name, destination_name), seat_capacity(total_seats, available_seats))')
@@ -44,6 +49,9 @@ export default async function DashboardPage() {
   const fallbackRoute = studentRoutesResult.routes.find((route) => route.nextDeparture)
   const nextTripTime = activeTrip?.departure_time ?? fallbackRoute?.nextDeparture ?? null
   const availableSeats = activeCapacity?.available_seats ?? fallbackRoute?.availableSeats ?? null
+  const emergencyTrip = relation(emergencyBookingDetails?.trips)
+  const emergencyRoute = relation(emergencyTrip?.routes)
+  const emergencyPickupStop = relation(emergencyBookingDetails?.pickup_stops)
 
   return (
     <AppShell profile={profile} activePath="/dashboard" title="Student dashboard" description="Your regular shuttle, approved routes and fallback transport options.">
@@ -53,6 +61,8 @@ export default async function DashboardPage() {
         <section className="panel stat"><div className="stat-top"><span className="stat-label">Seats available</span><span className="stat-icon"><AppIcon name="bus" size={16} /></span></div><div className="stat-value">{availableSeats ?? '—'}</div><div className="stat-foot">Checked before approval</div></section>
         <section className="panel stat"><div className="stat-top"><span className="stat-label">My requests</span><span className="stat-icon"><AppIcon name="ticket" size={16} /></span></div><div className="stat-value">{bookings.length}</div><div className="stat-foot">Booking history</div></section>
       </div>
+
+      {emergencyBookingDetails ? <section className="panel panel-pad emergency-confirmation-panel"><div className="panel-head"><div><h2 className="panel-title">Emergency transport approved</h2><p className="panel-sub">Your replacement seat has been confirmed by the college admin.</p></div><span className="badge success">Seat confirmed</span></div><div className="emergency-confirmation"><strong>{emergencyRoute?.name ?? 'Emergency transport'}</strong><span>Booking {emergencyBookingDetails.booking_code} · {emergencyBookingDetails.status}</span><span>Pickup: {emergencyPickupStop?.name ?? 'Pickup stop confirmed'}</span><span>Route: {emergencyRoute?.origin_name ?? 'Origin unavailable'} → {emergencyRoute?.destination_name ?? 'Destination unavailable'}</span><span>Departure: {formatTime(emergencyTrip?.departure_time)}</span></div></section> : null}
 
       <div className="grid split">
         <div className="grid">

@@ -1,7 +1,7 @@
 {
   "meta": {
     "mode": "local-demo",
-    "demoPassword": "RouteBridge123!",
+    "demoPassword": "12345678",
     "timezone": "Asia/Karachi",
     "mapArea": "RouteBridge Demo Zone"
   },
@@ -11,7 +11,7 @@
       "role": "student",
       "full_name": "Aarav Khan",
       "email": "student.one@routebridge.demo",
-      "password": "RouteBridge123!",
+      "password": "12345678",
       "is_active": true,
       "college_id": "20000000-0000-0000-0000-000000000001"
     },
@@ -20,7 +20,7 @@
       "role": "student",
       "full_name": "Maya Singh",
       "email": "student.two@routebridge.demo",
-      "password": "RouteBridge123!",
+      "password": "12345678",
       "is_active": true,
       "college_id": "20000000-0000-0000-0000-000000000002"
     },
@@ -29,7 +29,7 @@
       "role": "student",
       "full_name": "Zoya Ahmed",
       "email": "student.demo.one@routebridge.demo",
-      "password": "RouteBridge123!",
+      "password": "12345678",
       "is_active": true,
       "college_id": "20000000-0000-0000-0000-000000000001"
     },
@@ -38,7 +38,7 @@
       "role": "student",
       "full_name": "Hamza Raza",
       "email": "student.demo.two@routebridge.demo",
-      "password": "RouteBridge123!",
+      "password": "12345678",
       "is_active": true,
       "college_id": "20000000-0000-0000-0000-000000000002"
     },
@@ -47,7 +47,7 @@
       "role": "student",
       "full_name": "Sara Malik",
       "email": "student.demo3@routebridge.demo",
-      "password": "RouteBridge123!",
+      "password": "12345678",
       "is_active": true,
       "college_id": "20000000-0000-0000-0000-000000000001"
     },
@@ -56,7 +56,7 @@
       "role": "parent_guardian",
       "full_name": "Nadia Khan",
       "email": "parent.one@routebridge.demo",
-      "password": "RouteBridge123!",
+      "password": "12345678",
       "is_active": true
     },
     {
@@ -64,7 +64,7 @@
       "role": "parent_guardian",
       "full_name": "Farah Raza",
       "email": "parent.demo2@routebridge.demo",
-      "password": "RouteBridge123!",
+      "password": "12345678",
       "is_active": true
     },
     {
@@ -72,7 +72,7 @@
       "role": "college_admin",
       "full_name": "Northbridge Admin",
       "email": "admin.northbridge@routebridge.demo",
-      "password": "RouteBridge123!",
+      "password": "12345678",
       "is_active": true,
       "college_id": "20000000-0000-0000-0000-000000000001"
     },
@@ -81,7 +81,7 @@
       "role": "college_admin",
       "full_name": "Northbridge College Admin",
       "email": "college.admin.demo2@routebridge.demo",
-      "password": "RouteBridge123!",
+      "password": "12345678",
       "is_active": true,
       "college_id": "20000000-0000-0000-0000-000000000001"
     },
@@ -90,7 +90,7 @@
       "role": "partner_admin",
       "full_name": "Eastfield Admin",
       "email": "admin.eastfield@routebridge.demo",
-      "password": "RouteBridge123!",
+      "password": "12345678",
       "is_active": true,
       "college_id": "20000000-0000-0000-0000-000000000002"
     },
@@ -99,7 +99,7 @@
       "role": "partner_admin",
       "full_name": "Eastfield Partner Admin",
       "email": "partner.admin.demo2@routebridge.demo",
-      "password": "RouteBridge123!",
+      "password": "12345678",
       "is_active": true,
       "college_id": "20000000-0000-0000-0000-000000000002"
     },
@@ -108,7 +108,7 @@
       "role": "driver",
       "full_name": "Imran Shah",
       "email": "driver.one@routebridge.demo",
-      "password": "RouteBridge123!",
+      "password": "12345678",
       "is_active": true
     },
     {
@@ -116,7 +116,7 @@
       "role": "driver",
       "full_name": "Bilal Qureshi",
       "email": "driver.demo2@routebridge.demo",
-      "password": "RouteBridge123!",
+      "password": "12345678",
       "is_active": true
     },
     {
@@ -124,7 +124,7 @@
       "role": "super_admin",
       "full_name": "RouteBridge Admin",
       "email": "super.admin@routebridge.demo",
-      "password": "RouteBridge123!",
+      "password": "12345678",
       "is_active": true
     },
     {
@@ -132,7 +132,7 @@
       "role": "operator",
       "full_name": "CampusLink Operator",
       "email": "operator.one@routebridge.demo",
-      "password": "RouteBridge123!",
+      "password": "12345678",
       "is_active": true
     },
     {
@@ -140,7 +140,7 @@
       "role": "operator",
       "full_name": "CampusLink Operations Demo",
       "email": "operator.demo2@routebridge.demo",
-      "password": "RouteBridge123!",
+      "password": "12345678",
       "is_active": true
     },
     {
@@ -148,7 +148,7 @@
       "role": "public_transport_admin",
       "full_name": "Public Transport Admin",
       "email": "public.transport@routebridge.demo",
-      "password": "RouteBridge123!",
+      "password": "12345678",
       "is_active": true
     },
     {
@@ -156,7 +156,7 @@
       "role": "public_transport_admin",
       "full_name": "Public Transport Demo Admin",
       "email": "public.transport.demo2@routebridge.demo",
-      "password": "RouteBridge123!",
+      "password": "12345678",
       "is_active": true
     },
     {
@@ -667,8 +667,8 @@
       "driver_user_id": "10000000-0000-0000-0000-000000000006",
       "service_date": "2026-12-12",
       "departure_time": "07:25",
-      "status": "in_progress",
-      "started_at": "2026-12-12T07:28:00.000Z",
+      "status": "scheduled",
+      "started_at": null,
       "completed_at": null
     },
     {
@@ -678,8 +678,8 @@
       "driver_user_id": "10000000-0000-0000-0000-000000000006",
       "service_date": "2026-12-12",
       "departure_time": "08:00",
-      "status": "scheduled",
-      "started_at": null,
+      "status": "in_progress",
+      "started_at": "2026-12-13T08:47:39.391Z",
       "completed_at": null
     },
     {
@@ -711,102 +711,37 @@
       "driver_user_id": "10000000-0000-0000-0000-000000000006",
       "service_date": "2026-12-12",
       "departure_time": "08:25",
-      "status": "completed",
-      "started_at": "2026-12-12T15:34:32.150Z",
-      "completed_at": "2026-12-12T15:34:34.336Z"
+      "status": "scheduled",
+      "started_at": null,
+      "completed_at": null
     }
   ],
   "bookings": [
     {
-      "id": "70000000-0000-0000-0000-000000000001",
+      "id": "9771e368-9cd8-4eed-952c-3b99a139c1e8",
       "booking_code": "RB-1001",
       "student_user_id": "10000000-0000-0000-0000-000000000001",
-      "trip_id": "60000000-0000-0000-0000-000000000001",
-      "pickup_stop_id": "51000000-0000-0000-0000-000000000001",
-      "dropoff_stop_id": "51000000-0000-0000-0000-000000000003",
-      "status": "completed",
-      "rejection_reason": null,
-      "requested_at": "2026-12-12T06:00:00.000Z",
-      "approved_at": "2026-12-12T06:05:00.000Z",
-      "boarded_at": "2026-12-12T07:28:00.000Z"
-    },
-    {
-      "id": "70000000-0000-0000-0000-000000000002",
-      "booking_code": "RB-1002",
-      "student_user_id": "10000000-0000-0000-0000-000000000002",
-      "trip_id": "60000000-0000-0000-0000-000000000003",
-      "pickup_stop_id": "53000000-0000-0000-0000-000000000001",
-      "dropoff_stop_id": "53000000-0000-0000-0000-000000000003",
-      "status": "approved",
-      "rejection_reason": null,
-      "requested_at": "2026-12-12T06:10:00.000Z",
-      "approved_at": "2026-12-12T06:15:00.000Z",
-      "boarded_at": null
-    },
-    {
-      "id": "70000000-0000-0000-0000-000000000003",
-      "booking_code": "RB-1003",
-      "student_user_id": "10000000-0000-0000-0000-000000000001",
-      "trip_id": "60000000-0000-0000-0000-000000000002",
-      "pickup_stop_id": "52000000-0000-0000-0000-000000000001",
-      "dropoff_stop_id": "52000000-0000-0000-0000-000000000003",
-      "status": "approved",
-      "rejection_reason": null,
-      "requested_at": "2026-12-12T06:20:00.000Z",
-      "approved_at": "2026-12-12T14:44:27.459Z",
-      "boarded_at": null
-    },
-    {
-      "id": "8e32613a-afe5-4025-b873-d2d9d704ce1d",
-      "booking_code": "RB-1004",
-      "student_user_id": "10000000-0000-0000-0000-000000000001",
-      "trip_id": "60000000-0000-0000-0000-000000000003",
-      "pickup_stop_id": "53000000-0000-0000-0000-000000000003",
-      "dropoff_stop_id": null,
-      "status": "approved",
-      "rejection_reason": null,
-      "requested_at": "2026-12-12T14:31:46.120Z",
-      "approved_at": "2026-12-12T14:44:29.123Z",
-      "boarded_at": null
-    },
-    {
-      "id": "c80c4e3c-3a56-4437-9010-79c18ac98668",
-      "booking_code": "RB-1005",
-      "student_user_id": "10000000-0000-0000-0000-000000000002",
       "trip_id": "60000000-0000-0000-0000-000000000001",
       "pickup_stop_id": "51000000-0000-0000-0000-000000000001",
       "dropoff_stop_id": null,
       "status": "cancelled",
       "rejection_reason": null,
-      "requested_at": "2026-12-12T15:26:21.942Z",
+      "requested_at": "2026-12-13T08:45:46.018Z",
       "approved_at": null,
       "boarded_at": null
     },
     {
-      "id": "892229b7-e8ff-4db1-9c01-7a4acdc891b3",
-      "booking_code": "RB-1006",
-      "student_user_id": "10000000-0000-0000-0000-000000000002",
-      "trip_id": "60000000-0000-0000-0000-000000000002",
-      "pickup_stop_id": "52000000-0000-0000-0000-000000000003",
+      "id": "12f21f82-81ca-4cdc-a16d-46640f8adcde",
+      "booking_code": "RB-1002",
+      "student_user_id": "10000000-0000-0000-0000-000000000001",
+      "trip_id": "60000000-0000-0000-0000-000000000001",
+      "pickup_stop_id": "51000000-0000-0000-0000-000000000001",
       "dropoff_stop_id": null,
-      "status": "approved",
+      "status": "completed",
       "rejection_reason": null,
-      "requested_at": "2026-12-12T15:27:08.888Z",
-      "approved_at": "2026-12-12T15:33:35.105Z",
-      "boarded_at": null
-    },
-    {
-      "id": "7a1bad83-7815-43fd-926e-21f594851736",
-      "booking_code": "RB-1007",
-      "student_user_id": "15ab66ee-3892-49bb-bc0d-f432a33954d4",
-      "trip_id": "60000000-0000-0000-0000-000000000002",
-      "pickup_stop_id": "52000000-0000-0000-0000-000000000001",
-      "dropoff_stop_id": null,
-      "status": "requested",
-      "rejection_reason": null,
-      "requested_at": "2026-12-12T21:41:03.467Z",
-      "approved_at": null,
-      "boarded_at": null
+      "requested_at": "2026-12-13T08:45:53.772Z",
+      "approved_at": "2026-12-13T08:46:35.636Z",
+      "boarded_at": "2026-12-13T08:48:05.808Z"
     }
   ],
   "public_transport_routes": [
@@ -901,138 +836,64 @@
   ],
   "missed_bus_requests": [
     {
-      "id": "90000000-0000-0000-0000-000000000001",
+      "id": "c4d6d99d-7e9b-4d78-93fd-17c7e568cd8b",
+      "created_at": "2026-12-13T08:45:40.764Z",
       "student_user_id": "10000000-0000-0000-0000-000000000001",
-      "original_trip_id": "60000000-0000-0000-0000-000000000001",
-      "pickup_stop_id": "51000000-0000-0000-0000-000000000001",
+      "original_trip_id": "60000000-0000-0000-0000-000000000003",
+      "pickup_stop_id": "53000000-0000-0000-0000-000000000002",
       "status": "matching",
-      "reason": "Student missed the scheduled shuttle.",
-      "requested_at": "2026-12-12T06:54:48.000Z",
-      "resolved_booking_id": null
-    },
-    {
-      "id": "557b11b0-50db-48f7-9017-83d091e03f5c",
-      "created_at": "2026-12-12T15:24:32.069Z",
-      "student_user_id": "10000000-0000-0000-0000-000000000002",
-      "original_trip_id": "60000000-0000-0000-0000-000000000004",
-      "pickup_stop_id": "54000000-0000-0000-0000-000000000003",
-      "status": "matching",
-      "reason": "due to whether i am late"
-    },
-    {
-      "id": "109f7843-0e92-438d-be2e-e02601704c68",
-      "created_at": "2026-12-12T20:33:02.556Z",
-      "student_user_id": "15ab66ee-3892-49bb-bc0d-f432a33954d4",
-      "original_trip_id": "60000000-0000-0000-0000-000000000001",
-      "pickup_stop_id": "51000000-0000-0000-0000-000000000003",
-      "status": "matching",
-      "reason": "hfdsakjfhjklashfjk lfhasjkfh a"
+      "reason": "rgt afa adfaf afdas fdaf a df"
     }
   ],
   "alternative_recommendations": [
     {
-      "id": "91000000-0000-0000-0000-000000000001",
-      "missed_bus_request_id": "90000000-0000-0000-0000-000000000001",
+      "id": "2d834e07-2ad9-426e-a238-bd180f6cf3fb",
+      "created_at": "2026-12-13T08:45:40.768Z",
+      "missed_bus_request_id": "c4d6d99d-7e9b-4d78-93fd-17c7e568cd8b",
+      "recommendation_type": "same_college",
+      "trip_id": "60000000-0000-0000-0000-000000000001",
+      "score": 1,
+      "rank": 1,
+      "reason": "Verified same-college route with 20 available seats.",
+      "status": "available"
+    },
+    {
+      "id": "5079a7b6-a1ce-4b34-b30e-c2dd338b405e",
+      "created_at": "2026-12-13T08:45:40.768Z",
+      "missed_bus_request_id": "c4d6d99d-7e9b-4d78-93fd-17c7e568cd8b",
       "recommendation_type": "same_college",
       "trip_id": "60000000-0000-0000-0000-000000000002",
-      "public_transport_route_id": null,
-      "score": 0.92,
-      "rank": 1,
-      "reason": "Verified same-college route with available seats.",
-      "status": "available"
-    },
-    {
-      "id": "91000000-0000-0000-0000-000000000002",
-      "missed_bus_request_id": "90000000-0000-0000-0000-000000000001",
-      "recommendation_type": "partner_college",
-      "trip_id": "60000000-0000-0000-0000-000000000003",
-      "public_transport_route_id": null,
-      "score": 0.78,
+      "score": 1,
       "rank": 2,
-      "reason": "Verified route inside the active college partnership.",
+      "reason": "Verified same-college route with 18 available seats.",
       "status": "available"
     },
     {
-      "id": "91000000-0000-0000-0000-000000000003",
-      "missed_bus_request_id": "90000000-0000-0000-0000-000000000001",
-      "recommendation_type": "public_transport",
-      "trip_id": null,
-      "public_transport_route_id": "80000000-0000-0000-0000-000000000001",
-      "score": 0.54,
-      "rank": 3,
-      "reason": "Public transport fallback serving the shared transfer corridor.",
-      "status": "available"
-    },
-    {
-      "id": "91000000-0000-0000-0000-000000000004",
-      "missed_bus_request_id": "90000000-0000-0000-0000-000000000001",
-      "recommendation_type": "emergency_transport",
+      "id": "5ef6290f-336b-458b-9a81-8b88242665a8",
+      "created_at": "2026-12-13T08:45:40.769Z",
+      "missed_bus_request_id": "c4d6d99d-7e9b-4d78-93fd-17c7e568cd8b",
+      "recommendation_type": "same_college",
       "trip_id": "60000000-0000-0000-0000-000000000006",
-      "public_transport_route_id": null,
-      "score": 0.45,
-      "rank": 4,
-      "reason": "College-approved emergency shuttle requires admin review.",
-      "status": "available"
-    },
-    {
-      "id": "91000000-0000-0000-0000-000000000005",
-      "missed_bus_request_id": "90000000-0000-0000-0000-000000000001",
-      "recommendation_type": "admin_help",
-      "trip_id": null,
-      "public_transport_route_id": null,
-      "score": 0.2,
-      "rank": 5,
-      "reason": "Contact the college admin if no transport option meets your needs.",
-      "status": "available"
-    },
-    {
-      "id": "ff02ac6b-dc66-4dd5-a49b-2add99b1e1b2",
-      "created_at": "2026-12-12T15:24:32.082Z",
-      "missed_bus_request_id": "557b11b0-50db-48f7-9017-83d091e03f5c",
-      "recommendation_type": "partner_college",
-      "trip_id": "60000000-0000-0000-0000-000000000001",
-      "score": 0.8025,
-      "rank": 1,
-      "reason": "Verified route inside an active partnership with 19 available seats.",
-      "status": "available"
-    },
-    {
-      "id": "c574b50a-b547-4d03-814d-304714f92e4a",
-      "created_at": "2026-12-12T15:24:32.083Z",
-      "missed_bus_request_id": "557b11b0-50db-48f7-9017-83d091e03f5c",
-      "recommendation_type": "partner_college",
-      "trip_id": "60000000-0000-0000-0000-000000000002",
-      "score": 0.8019,
-      "rank": 2,
-      "reason": "Verified route inside an active partnership with 17 available seats.",
-      "status": "available"
-    },
-    {
-      "id": "c621fe23-7b2b-4a99-9215-ccc7fa985702",
-      "created_at": "2026-12-12T15:24:32.083Z",
-      "missed_bus_request_id": "557b11b0-50db-48f7-9017-83d091e03f5c",
-      "recommendation_type": "partner_college",
-      "trip_id": "60000000-0000-0000-0000-000000000003",
-      "score": 0.7992,
+      "score": 1,
       "rank": 3,
-      "reason": "Verified route inside an active partnership with 22 available seats.",
+      "reason": "Verified same-college route with 18 available seats.",
       "status": "available"
     },
     {
-      "id": "d00cf84c-e2ff-4fac-b5b1-26a1d9eab370",
-      "created_at": "2026-12-12T15:24:32.083Z",
-      "missed_bus_request_id": "557b11b0-50db-48f7-9017-83d091e03f5c",
+      "id": "e1803830-c0ab-4942-a20c-361bb2f30293",
+      "created_at": "2026-12-13T08:45:40.769Z",
+      "missed_bus_request_id": "c4d6d99d-7e9b-4d78-93fd-17c7e568cd8b",
       "recommendation_type": "partner_college",
-      "trip_id": "60000000-0000-0000-0000-000000000006",
+      "trip_id": "60000000-0000-0000-0000-000000000004",
       "score": 0.8075,
       "rank": 4,
-      "reason": "Verified route inside an active partnership with 18 available seats.",
+      "reason": "Verified route inside an active partnership with 24 available seats.",
       "status": "available"
     },
     {
-      "id": "f276b808-5e8e-4539-aebe-ef6b31dd464a",
-      "created_at": "2026-12-12T15:24:32.083Z",
-      "missed_bus_request_id": "557b11b0-50db-48f7-9017-83d091e03f5c",
+      "id": "909b79b6-8382-4782-91f9-54b56fcecdee",
+      "created_at": "2026-12-13T08:45:40.769Z",
+      "missed_bus_request_id": "c4d6d99d-7e9b-4d78-93fd-17c7e568cd8b",
       "recommendation_type": "public_transport",
       "public_transport_route_id": "80000000-0000-0000-0000-000000000001",
       "score": 0.5575,
@@ -1041,9 +902,9 @@
       "status": "available"
     },
     {
-      "id": "f1e18c15-98f9-4c98-8038-9a20d617cbd9",
-      "created_at": "2026-12-12T15:24:32.083Z",
-      "missed_bus_request_id": "557b11b0-50db-48f7-9017-83d091e03f5c",
+      "id": "34e80ba6-c0a7-4c9a-8968-23f13470d847",
+      "created_at": "2026-12-13T08:45:40.769Z",
+      "missed_bus_request_id": "c4d6d99d-7e9b-4d78-93fd-17c7e568cd8b",
       "recommendation_type": "public_transport",
       "public_transport_route_id": "80000000-0000-0000-0000-000000000002",
       "score": 0.5575,
@@ -1052,156 +913,237 @@
       "status": "available"
     },
     {
-      "id": "8abaece9-707b-4665-a5fb-186e24cd9e8e",
-      "created_at": "2026-12-12T15:24:32.083Z",
-      "missed_bus_request_id": "557b11b0-50db-48f7-9017-83d091e03f5c",
+      "id": "d1a970c4-bf5f-42b1-8eda-42a3df46ac78",
+      "created_at": "2026-12-13T08:45:40.769Z",
+      "missed_bus_request_id": "c4d6d99d-7e9b-4d78-93fd-17c7e568cd8b",
       "recommendation_type": "emergency_transport",
+      "trip_id": "60000000-0000-0000-0000-000000000003",
       "score": 0.5875,
       "rank": 7,
       "reason": "College-approved emergency transport requires admin review before confirmation.",
       "status": "available"
     },
     {
-      "id": "8c1daf20-0ec2-4ff8-a9cb-05c733d21963",
-      "created_at": "2026-12-12T15:24:32.083Z",
-      "missed_bus_request_id": "557b11b0-50db-48f7-9017-83d091e03f5c",
+      "id": "dfe46b9b-a243-4153-8438-2e663a5c515c",
+      "created_at": "2026-12-13T08:45:40.769Z",
+      "missed_bus_request_id": "c4d6d99d-7e9b-4d78-93fd-17c7e568cd8b",
       "recommendation_type": "admin_help",
       "score": 0.315,
       "rank": 8,
       "reason": "Contact your college admin if no approved transport option meets your needs.",
       "status": "available"
-    },
-    {
-      "id": "8557de96-f085-4e84-bb18-28f95a445ba4",
-      "created_at": "2026-12-12T20:33:02.559Z",
-      "missed_bus_request_id": "109f7843-0e92-438d-be2e-e02601704c68",
-      "recommendation_type": "same_college",
-      "trip_id": "60000000-0000-0000-0000-000000000002",
-      "score": 0.9889,
-      "rank": 1,
-      "reason": "Verified same-college route with 16 available seats.",
-      "status": "available"
-    },
-    {
-      "id": "b0a44b42-09f8-4ec8-9bd7-f68ced51b51a",
-      "created_at": "2026-12-12T20:33:02.559Z",
-      "missed_bus_request_id": "109f7843-0e92-438d-be2e-e02601704c68",
-      "recommendation_type": "same_college",
-      "trip_id": "60000000-0000-0000-0000-000000000003",
-      "score": 0.9917,
-      "rank": 2,
-      "reason": "Verified same-college route with 22 available seats.",
-      "status": "available"
-    },
-    {
-      "id": "64929172-4288-432f-bfa2-eb9181ceb05a",
-      "created_at": "2026-12-12T20:33:02.559Z",
-      "missed_bus_request_id": "109f7843-0e92-438d-be2e-e02601704c68",
-      "recommendation_type": "partner_college",
-      "trip_id": "60000000-0000-0000-0000-000000000004",
-      "score": 0.8075,
-      "rank": 3,
-      "reason": "Verified route inside an active partnership with 24 available seats.",
-      "status": "available"
-    },
-    {
-      "id": "a7fd5ca5-ab1c-48fe-a46c-7f7dd8d6dd54",
-      "created_at": "2026-12-12T20:33:02.559Z",
-      "missed_bus_request_id": "109f7843-0e92-438d-be2e-e02601704c68",
-      "recommendation_type": "public_transport",
-      "public_transport_route_id": "80000000-0000-0000-0000-000000000001",
-      "score": 0.5575,
-      "rank": 4,
-      "reason": "RouteBridge Public Transit bus fallback information is available.",
-      "status": "available"
-    },
-    {
-      "id": "b9ef4218-c1ac-4a91-88d8-282c569d3e7f",
-      "created_at": "2026-12-12T20:33:02.559Z",
-      "missed_bus_request_id": "109f7843-0e92-438d-be2e-e02601704c68",
-      "recommendation_type": "public_transport",
-      "public_transport_route_id": "80000000-0000-0000-0000-000000000002",
-      "score": 0.5575,
-      "rank": 5,
-      "reason": "RouteBridge Public Transit bus fallback information is available.",
-      "status": "available"
-    },
-    {
-      "id": "38172ba4-2326-47fc-bdfe-014f31739dd6",
-      "created_at": "2026-12-12T20:33:02.559Z",
-      "missed_bus_request_id": "109f7843-0e92-438d-be2e-e02601704c68",
-      "recommendation_type": "emergency_transport",
-      "score": 0.5875,
-      "rank": 6,
-      "reason": "College-approved emergency transport requires admin review before confirmation.",
-      "status": "available"
-    },
-    {
-      "id": "fb2db9d8-33a3-4f76-beaa-be5a60b88479",
-      "created_at": "2026-12-12T20:33:02.559Z",
-      "missed_bus_request_id": "109f7843-0e92-438d-be2e-e02601704c68",
-      "recommendation_type": "admin_help",
-      "score": 0.315,
-      "rank": 7,
-      "reason": "Contact your college admin if no approved transport option meets your needs.",
-      "status": "available"
     }
   ],
-  "approvals": [
-    {
-      "id": "a0000000-0000-0000-0000-000000000001",
-      "requested_by": "10000000-0000-0000-0000-000000000001",
-      "reviewer_id": null,
-      "entity_type": "missed_bus_request",
-      "entity_id": "90000000-0000-0000-0000-000000000001",
-      "status": "pending",
-      "notes": "Awaiting student selection.",
-      "requested_at": "2026-12-12T06:54:48.000Z",
-      "decided_at": null
-    },
-    {
-      "id": "618f2c55-c982-4a60-8710-817b3d6123f5",
-      "requested_by": "10000000-0000-0000-0000-000000000001",
-      "reviewer_id": null,
-      "entity_type": "emergency_transport",
-      "entity_id": "91000000-0000-0000-0000-000000000004",
-      "status": "pending",
-      "notes": "Awaiting college admin review.",
-      "requested_at": "2026-12-12T14:32:10.080Z",
-      "decided_at": null
-    },
-    {
-      "id": "75e7856e-6fb4-4bc9-a58a-17e6b5d0e745",
-      "requested_by": "10000000-0000-0000-0000-000000000001",
-      "reviewer_id": null,
-      "entity_type": "emergency_transport",
-      "entity_id": "91000000-0000-0000-0000-000000000004",
-      "status": "pending",
-      "notes": "Awaiting college admin review.",
-      "requested_at": "2026-12-12T14:41:20.659Z",
-      "decided_at": null
-    },
-    {
-      "id": "ef6d5158-d8d5-4f98-954c-08087548cdcf",
-      "requested_by": "10000000-0000-0000-0000-000000000002",
-      "reviewer_id": null,
-      "entity_type": "emergency_transport",
-      "entity_id": "8abaece9-707b-4665-a5fb-186e24cd9e8e",
-      "status": "pending",
-      "notes": "Awaiting college admin review.",
-      "requested_at": "2026-12-12T15:27:22.251Z",
-      "decided_at": null
-    }
-  ],
+  "approvals": [],
   "notifications": [
     {
-      "id": "b0000000-0000-0000-0000-000000000001",
+      "id": "3f4c4b4f-5f5b-4c7a-b752-d0e471bc32ff",
+      "recipient_user_id": "10000000-0000-0000-0000-000000000004",
+      "notification_type": "booking_requested",
+      "title": "New booking request",
+      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is cancelled. Seats: 19 of 20 available.",
+      "data": {
+        "bookingId": "9771e368-9cd8-4eed-952c-3b99a139c1e8",
+        "studentName": "Aarav Khan",
+        "studentEmail": "student.one@routebridge.demo",
+        "studentNumber": "NBC-2026-001",
+        "routeName": "Northbridge Main Corridor",
+        "originName": "Northbridge Residential Gate",
+        "destinationName": "Northbridge College",
+        "pickupStopName": "Northbridge Residential Gate",
+        "departureTime": "07:25",
+        "serviceDate": "2026-12-12",
+        "vehicleName": "CampusLink Shuttle One",
+        "totalSeats": 20,
+        "reservedSeats": 1,
+        "availableSeats": 19
+      },
+      "read_at": "2026-12-13T08:47:05.098Z",
+      "created_at": "2026-12-13T08:45:46.021Z"
+    },
+    {
+      "id": "1119d035-964a-4066-b482-e603ca8a8034",
+      "recipient_user_id": "10000000-0000-0000-0000-000000000014",
+      "notification_type": "booking_requested",
+      "title": "New booking request",
+      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is cancelled. Seats: 19 of 20 available.",
+      "data": {
+        "bookingId": "9771e368-9cd8-4eed-952c-3b99a139c1e8",
+        "studentName": "Aarav Khan",
+        "studentEmail": "student.one@routebridge.demo",
+        "studentNumber": "NBC-2026-001",
+        "routeName": "Northbridge Main Corridor",
+        "originName": "Northbridge Residential Gate",
+        "destinationName": "Northbridge College",
+        "pickupStopName": "Northbridge Residential Gate",
+        "departureTime": "07:25",
+        "serviceDate": "2026-12-12",
+        "vehicleName": "CampusLink Shuttle One",
+        "totalSeats": 20,
+        "reservedSeats": 1,
+        "availableSeats": 19
+      },
+      "read_at": null,
+      "created_at": "2026-12-13T08:45:46.021Z"
+    },
+    {
+      "id": "17b5cd08-27a6-43a0-bd7c-789ae7e22841",
+      "recipient_user_id": "10000000-0000-0000-0000-000000000008",
+      "notification_type": "booking_requested",
+      "title": "New booking request",
+      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is cancelled. Seats: 19 of 20 available.",
+      "data": {
+        "bookingId": "9771e368-9cd8-4eed-952c-3b99a139c1e8",
+        "studentName": "Aarav Khan",
+        "studentEmail": "student.one@routebridge.demo",
+        "studentNumber": "NBC-2026-001",
+        "routeName": "Northbridge Main Corridor",
+        "originName": "Northbridge Residential Gate",
+        "destinationName": "Northbridge College",
+        "pickupStopName": "Northbridge Residential Gate",
+        "departureTime": "07:25",
+        "serviceDate": "2026-12-12",
+        "vehicleName": "CampusLink Shuttle One",
+        "totalSeats": 20,
+        "reservedSeats": 1,
+        "availableSeats": 19
+      },
+      "read_at": null,
+      "created_at": "2026-12-13T08:45:46.021Z"
+    },
+    {
+      "id": "0ba5a4e2-5659-4358-be5c-f3fb2fa517fd",
+      "recipient_user_id": "10000000-0000-0000-0000-000000000001",
+      "notification_type": "booking_cancelled",
+      "title": "Booking cancelled",
+      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is cancelled. Seats: 19 of 20 available.",
+      "data": {
+        "bookingId": "9771e368-9cd8-4eed-952c-3b99a139c1e8",
+        "studentName": "Aarav Khan",
+        "studentEmail": "student.one@routebridge.demo",
+        "studentNumber": "NBC-2026-001",
+        "routeName": "Northbridge Main Corridor",
+        "originName": "Northbridge Residential Gate",
+        "destinationName": "Northbridge College",
+        "pickupStopName": "Northbridge Residential Gate",
+        "departureTime": "07:25",
+        "serviceDate": "2026-12-12",
+        "vehicleName": "CampusLink Shuttle One",
+        "totalSeats": 20,
+        "reservedSeats": 1,
+        "availableSeats": 19
+      },
+      "read_at": null,
+      "created_at": "2026-12-13T08:45:48.426Z"
+    },
+    {
+      "id": "59791dc2-d27a-4706-bce4-84fd77a8a97f",
+      "recipient_user_id": "10000000-0000-0000-0000-000000000003",
+      "notification_type": "booking_cancelled",
+      "title": "Booking cancelled",
+      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is cancelled. Seats: 19 of 20 available.",
+      "data": {
+        "bookingId": "9771e368-9cd8-4eed-952c-3b99a139c1e8",
+        "studentName": "Aarav Khan",
+        "studentEmail": "student.one@routebridge.demo",
+        "studentNumber": "NBC-2026-001",
+        "routeName": "Northbridge Main Corridor",
+        "originName": "Northbridge Residential Gate",
+        "destinationName": "Northbridge College",
+        "pickupStopName": "Northbridge Residential Gate",
+        "departureTime": "07:25",
+        "serviceDate": "2026-12-12",
+        "vehicleName": "CampusLink Shuttle One",
+        "totalSeats": 20,
+        "reservedSeats": 1,
+        "availableSeats": 19
+      },
+      "read_at": null,
+      "created_at": "2026-12-13T08:45:48.426Z"
+    },
+    {
+      "id": "5dbdefb7-4e3b-4459-bef4-729affcdc05c",
+      "recipient_user_id": "10000000-0000-0000-0000-000000000004",
+      "notification_type": "booking_requested",
+      "title": "New booking request",
+      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is boarded. Seats: 19 of 20 available.",
+      "data": {
+        "bookingId": "12f21f82-81ca-4cdc-a16d-46640f8adcde",
+        "studentName": "Aarav Khan",
+        "studentEmail": "student.one@routebridge.demo",
+        "studentNumber": "NBC-2026-001",
+        "routeName": "Northbridge Main Corridor",
+        "originName": "Northbridge Residential Gate",
+        "destinationName": "Northbridge College",
+        "pickupStopName": "Northbridge Residential Gate",
+        "departureTime": "07:25",
+        "serviceDate": "2026-12-12",
+        "vehicleName": "CampusLink Shuttle One",
+        "totalSeats": 20,
+        "reservedSeats": 1,
+        "availableSeats": 19
+      },
+      "read_at": "2026-12-13T08:47:03.435Z",
+      "created_at": "2026-12-13T08:45:53.772Z"
+    },
+    {
+      "id": "4eb88c4b-5644-4aa4-b7f8-67b0d65c41f0",
+      "recipient_user_id": "10000000-0000-0000-0000-000000000014",
+      "notification_type": "booking_requested",
+      "title": "New booking request",
+      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is boarded. Seats: 19 of 20 available.",
+      "data": {
+        "bookingId": "12f21f82-81ca-4cdc-a16d-46640f8adcde",
+        "studentName": "Aarav Khan",
+        "studentEmail": "student.one@routebridge.demo",
+        "studentNumber": "NBC-2026-001",
+        "routeName": "Northbridge Main Corridor",
+        "originName": "Northbridge Residential Gate",
+        "destinationName": "Northbridge College",
+        "pickupStopName": "Northbridge Residential Gate",
+        "departureTime": "07:25",
+        "serviceDate": "2026-12-12",
+        "vehicleName": "CampusLink Shuttle One",
+        "totalSeats": 20,
+        "reservedSeats": 1,
+        "availableSeats": 19
+      },
+      "read_at": null,
+      "created_at": "2026-12-13T08:45:53.772Z"
+    },
+    {
+      "id": "c66a4a04-8967-4870-a4e9-8f6526ed27a2",
+      "recipient_user_id": "10000000-0000-0000-0000-000000000008",
+      "notification_type": "booking_requested",
+      "title": "New booking request",
+      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is boarded. Seats: 19 of 20 available.",
+      "data": {
+        "bookingId": "12f21f82-81ca-4cdc-a16d-46640f8adcde",
+        "studentName": "Aarav Khan",
+        "studentEmail": "student.one@routebridge.demo",
+        "studentNumber": "NBC-2026-001",
+        "routeName": "Northbridge Main Corridor",
+        "originName": "Northbridge Residential Gate",
+        "destinationName": "Northbridge College",
+        "pickupStopName": "Northbridge Residential Gate",
+        "departureTime": "07:25",
+        "serviceDate": "2026-12-12",
+        "vehicleName": "CampusLink Shuttle One",
+        "totalSeats": 20,
+        "reservedSeats": 1,
+        "availableSeats": 19
+      },
+      "read_at": null,
+      "created_at": "2026-12-13T08:45:53.772Z"
+    },
+    {
+      "id": "77279730-837f-45f5-b66a-df73d0f77685",
       "recipient_user_id": "10000000-0000-0000-0000-000000000001",
       "notification_type": "booking_approved",
       "title": "Booking approved",
-      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is approved. Seats: 20 of 20 available.",
+      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is approved. Seats: 19 of 20 available.",
       "data": {
-        "bookingId": "70000000-0000-0000-0000-000000000001",
+        "bookingId": "12f21f82-81ca-4cdc-a16d-46640f8adcde",
         "studentName": "Aarav Khan",
         "studentEmail": "student.one@routebridge.demo",
         "studentNumber": "NBC-2026-001",
@@ -1210,437 +1152,121 @@
         "destinationName": "Northbridge College",
         "pickupStopName": "Northbridge Residential Gate",
         "departureTime": "07:25",
+        "serviceDate": "2026-12-12",
+        "vehicleName": "CampusLink Shuttle One",
         "totalSeats": 20,
-        "reservedSeats": 0,
-        "availableSeats": 20
+        "reservedSeats": 1,
+        "availableSeats": 19
       },
       "read_at": null,
-      "created_at": "2026-12-12T06:05:00.000Z"
+      "created_at": "2026-12-13T08:46:35.636Z"
     },
     {
-      "id": "5d177913-58c7-4eab-9d1a-27b0719a0093",
-      "recipient_user_id": "10000000-0000-0000-0000-000000000012",
-      "notification_type": "student_verification_verified",
-      "title": "Student verification verified",
-      "message": "Your RouteBridge student account has been verified.",
-      "data": {
-        "studentUserId": "10000000-0000-0000-0000-000000000012"
-      },
-      "read_at": null,
-      "created_at": "2026-12-12T14:44:41.985Z"
-    },
-    {
-      "id": "aff93900-4098-4c1c-bf06-a585d57c577f",
-      "recipient_user_id": "10000000-0000-0000-0000-000000000002",
-      "notification_type": "trip_progress_updated",
-      "title": "Trip progress updated",
-      "message": "Your shuttle is 0% through its route.",
-      "data": {
-        "tripId": "60000000-0000-0000-0000-000000000003"
-      },
-      "read_at": null,
-      "created_at": "2026-12-12T15:19:25.445Z"
-    },
-    {
-      "id": "0a6fd61e-499a-4c45-8058-2956bc85212b",
-      "recipient_user_id": "10000000-0000-0000-0000-000000000001",
-      "notification_type": "trip_progress_updated",
-      "title": "Trip progress updated",
-      "message": "Your shuttle is 0% through its route.",
-      "data": {
-        "tripId": "60000000-0000-0000-0000-000000000003"
-      },
-      "read_at": null,
-      "created_at": "2026-12-12T15:19:25.446Z"
-    },
-    {
-      "id": "eb4ce323-3497-428c-a622-00e1da82b59b",
+      "id": "d283d92f-869d-4ba2-b1c7-ee4cb04abd12",
       "recipient_user_id": "10000000-0000-0000-0000-000000000003",
-      "notification_type": "trip_progress_updated",
-      "title": "Trip progress updated",
-      "message": "Your shuttle is 0% through its route.",
-      "data": {
-        "tripId": "60000000-0000-0000-0000-000000000003"
-      },
-      "read_at": null,
-      "created_at": "2026-12-12T15:19:25.446Z"
-    },
-    {
-      "id": "2995aa93-29e9-4be0-8bac-247905038bd5",
-      "recipient_user_id": "15ab66ee-3892-49bb-bc0d-f432a33954d4",
-      "notification_type": "student_verification_verified",
-      "title": "Student verification verified",
-      "message": "Your RouteBridge student account has been verified.",
-      "data": {
-        "studentUserId": "15ab66ee-3892-49bb-bc0d-f432a33954d4"
-      },
-      "read_at": null,
-      "created_at": "2026-12-12T15:22:18.824Z"
-    },
-    {
-      "id": "13aa0475-bfa2-4d81-8870-bf486d23c687",
-      "recipient_user_id": "10000000-0000-0000-0000-000000000004",
-      "notification_type": "booking_requested",
-      "title": "New booking request",
-      "message": "Maya Singh's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is cancelled. Seats: 20 of 20 available.",
-      "data": {
-        "bookingId": "c80c4e3c-3a56-4437-9010-79c18ac98668",
-        "studentName": "Maya Singh",
-        "studentEmail": "student.two@routebridge.demo",
-        "studentNumber": "EFI-2026-001",
-        "routeName": "Northbridge Main Corridor",
-        "originName": "Northbridge Residential Gate",
-        "destinationName": "Northbridge College",
-        "pickupStopName": "Northbridge Residential Gate",
-        "departureTime": "07:25",
-        "totalSeats": 20,
-        "reservedSeats": 0,
-        "availableSeats": 20
-      },
-      "read_at": null,
-      "created_at": "2026-12-12T15:26:21.942Z"
-    },
-    {
-      "id": "beb2812e-775b-4569-bfa1-458ec6c32f29",
-      "recipient_user_id": "10000000-0000-0000-0000-000000000014",
-      "notification_type": "booking_requested",
-      "title": "New booking request",
-      "message": "Maya Singh's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is cancelled. Seats: 20 of 20 available.",
-      "data": {
-        "bookingId": "c80c4e3c-3a56-4437-9010-79c18ac98668",
-        "studentName": "Maya Singh",
-        "studentEmail": "student.two@routebridge.demo",
-        "studentNumber": "EFI-2026-001",
-        "routeName": "Northbridge Main Corridor",
-        "originName": "Northbridge Residential Gate",
-        "destinationName": "Northbridge College",
-        "pickupStopName": "Northbridge Residential Gate",
-        "departureTime": "07:25",
-        "totalSeats": 20,
-        "reservedSeats": 0,
-        "availableSeats": 20
-      },
-      "read_at": null,
-      "created_at": "2026-12-12T15:26:21.942Z"
-    },
-    {
-      "id": "999210aa-a0ec-4d43-8107-19d096243fe8",
-      "recipient_user_id": "10000000-0000-0000-0000-000000000008",
-      "notification_type": "booking_requested",
-      "title": "New booking request",
-      "message": "Maya Singh's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is cancelled. Seats: 20 of 20 available.",
-      "data": {
-        "bookingId": "c80c4e3c-3a56-4437-9010-79c18ac98668",
-        "studentName": "Maya Singh",
-        "studentEmail": "student.two@routebridge.demo",
-        "studentNumber": "EFI-2026-001",
-        "routeName": "Northbridge Main Corridor",
-        "originName": "Northbridge Residential Gate",
-        "destinationName": "Northbridge College",
-        "pickupStopName": "Northbridge Residential Gate",
-        "departureTime": "07:25",
-        "totalSeats": 20,
-        "reservedSeats": 0,
-        "availableSeats": 20
-      },
-      "read_at": null,
-      "created_at": "2026-12-12T15:26:21.942Z"
-    },
-    {
-      "id": "a677413e-b502-44fd-ac52-9a48ef59b5e6",
-      "recipient_user_id": "10000000-0000-0000-0000-000000000004",
-      "notification_type": "booking_requested",
-      "title": "New booking request",
-      "message": "Maya Singh's booking for Northbridge Express Corridor from Northbridge Market Stop to Northbridge College at 8:00 AM is approved. Seats: 16 of 18 available.",
-      "data": {
-        "bookingId": "892229b7-e8ff-4db1-9c01-7a4acdc891b3",
-        "studentName": "Maya Singh",
-        "studentEmail": "student.two@routebridge.demo",
-        "studentNumber": "EFI-2026-001",
-        "routeName": "Northbridge Express Corridor",
-        "originName": "Northbridge Market Stop",
-        "destinationName": "Northbridge College",
-        "pickupStopName": "Northbridge College Gate",
-        "departureTime": "08:00",
-        "totalSeats": 18,
-        "reservedSeats": 2,
-        "availableSeats": 16
-      },
-      "read_at": null,
-      "created_at": "2026-12-12T15:27:08.889Z"
-    },
-    {
-      "id": "b1efc7c0-1b6b-417d-89b5-0c2192298040",
-      "recipient_user_id": "10000000-0000-0000-0000-000000000014",
-      "notification_type": "booking_requested",
-      "title": "New booking request",
-      "message": "Maya Singh's booking for Northbridge Express Corridor from Northbridge Market Stop to Northbridge College at 8:00 AM is approved. Seats: 16 of 18 available.",
-      "data": {
-        "bookingId": "892229b7-e8ff-4db1-9c01-7a4acdc891b3",
-        "studentName": "Maya Singh",
-        "studentEmail": "student.two@routebridge.demo",
-        "studentNumber": "EFI-2026-001",
-        "routeName": "Northbridge Express Corridor",
-        "originName": "Northbridge Market Stop",
-        "destinationName": "Northbridge College",
-        "pickupStopName": "Northbridge College Gate",
-        "departureTime": "08:00",
-        "totalSeats": 18,
-        "reservedSeats": 2,
-        "availableSeats": 16
-      },
-      "read_at": null,
-      "created_at": "2026-12-12T15:27:08.889Z"
-    },
-    {
-      "id": "345a742f-1066-4c4e-b9db-8aa82d50f6db",
-      "recipient_user_id": "10000000-0000-0000-0000-000000000008",
-      "notification_type": "booking_requested",
-      "title": "New booking request",
-      "message": "Maya Singh's booking for Northbridge Express Corridor from Northbridge Market Stop to Northbridge College at 8:00 AM is approved. Seats: 16 of 18 available.",
-      "data": {
-        "bookingId": "892229b7-e8ff-4db1-9c01-7a4acdc891b3",
-        "studentName": "Maya Singh",
-        "studentEmail": "student.two@routebridge.demo",
-        "studentNumber": "EFI-2026-001",
-        "routeName": "Northbridge Express Corridor",
-        "originName": "Northbridge Market Stop",
-        "destinationName": "Northbridge College",
-        "pickupStopName": "Northbridge College Gate",
-        "departureTime": "08:00",
-        "totalSeats": 18,
-        "reservedSeats": 2,
-        "availableSeats": 16
-      },
-      "read_at": null,
-      "created_at": "2026-12-12T15:27:08.889Z"
-    },
-    {
-      "id": "622b7a9c-fa28-44d4-808c-88a233f86b55",
-      "recipient_user_id": "10000000-0000-0000-0000-000000000004",
-      "notification_type": "partnership_updated",
-      "title": "Partnership updated",
-      "message": "The college partnership is now active.",
-      "data": {},
-      "read_at": null,
-      "created_at": "2026-12-12T15:28:18.216Z"
-    },
-    {
-      "id": "99a4935b-a071-481d-a1a8-b6abe214f8fe",
-      "recipient_user_id": "10000000-0000-0000-0000-000000000014",
-      "notification_type": "partnership_updated",
-      "title": "Partnership updated",
-      "message": "The college partnership is now active.",
-      "data": {},
-      "read_at": null,
-      "created_at": "2026-12-12T15:28:18.216Z"
-    },
-    {
-      "id": "62cbc80b-f3d9-4f58-809c-270dc9d00eb1",
-      "recipient_user_id": "10000000-0000-0000-0000-000000000002",
       "notification_type": "booking_approved",
       "title": "Booking approved",
-      "message": "Maya Singh's booking for Northbridge Express Corridor from Northbridge Market Stop to Northbridge College at 8:00 AM is approved. Seats: 16 of 18 available.",
+      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is approved. Seats: 19 of 20 available.",
       "data": {
-        "bookingId": "892229b7-e8ff-4db1-9c01-7a4acdc891b3",
-        "studentName": "Maya Singh",
-        "studentEmail": "student.two@routebridge.demo",
-        "studentNumber": "EFI-2026-001",
-        "routeName": "Northbridge Express Corridor",
-        "originName": "Northbridge Market Stop",
+        "bookingId": "12f21f82-81ca-4cdc-a16d-46640f8adcde",
+        "studentName": "Aarav Khan",
+        "studentEmail": "student.one@routebridge.demo",
+        "studentNumber": "NBC-2026-001",
+        "routeName": "Northbridge Main Corridor",
+        "originName": "Northbridge Residential Gate",
         "destinationName": "Northbridge College",
-        "pickupStopName": "Northbridge College Gate",
-        "departureTime": "08:00",
-        "totalSeats": 18,
-        "reservedSeats": 2,
-        "availableSeats": 16
+        "pickupStopName": "Northbridge Residential Gate",
+        "departureTime": "07:25",
+        "serviceDate": "2026-12-12",
+        "vehicleName": "CampusLink Shuttle One",
+        "totalSeats": 20,
+        "reservedSeats": 1,
+        "availableSeats": 19
       },
       "read_at": null,
-      "created_at": "2026-12-12T15:33:35.105Z"
+      "created_at": "2026-12-13T08:46:35.637Z"
     },
     {
-      "id": "637e9ce7-97ef-4cf1-b0e2-8577569f0945",
+      "id": "59b34c4a-0baa-4929-b337-0e61c192189f",
+      "recipient_user_id": "10000000-0000-0000-0000-000000000001",
+      "notification_type": "booking_boarded",
+      "title": "Student boarded",
+      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is boarded. Seats: 19 of 20 available.",
+      "data": {
+        "bookingId": "12f21f82-81ca-4cdc-a16d-46640f8adcde",
+        "studentName": "Aarav Khan",
+        "studentEmail": "student.one@routebridge.demo",
+        "studentNumber": "NBC-2026-001",
+        "routeName": "Northbridge Main Corridor",
+        "originName": "Northbridge Residential Gate",
+        "destinationName": "Northbridge College",
+        "pickupStopName": "Northbridge Residential Gate",
+        "departureTime": "07:25",
+        "totalSeats": 20,
+        "reservedSeats": 1,
+        "availableSeats": 19
+      },
+      "read_at": null,
+      "created_at": "2026-12-13T08:48:05.808Z"
+    },
+    {
+      "id": "da6ad059-d1ce-412e-ac98-7fc7ced7e719",
+      "recipient_user_id": "10000000-0000-0000-0000-000000000003",
+      "notification_type": "booking_boarded",
+      "title": "Student boarded",
+      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is boarded. Seats: 19 of 20 available.",
+      "data": {
+        "bookingId": "12f21f82-81ca-4cdc-a16d-46640f8adcde",
+        "studentName": "Aarav Khan",
+        "studentEmail": "student.one@routebridge.demo",
+        "studentNumber": "NBC-2026-001",
+        "routeName": "Northbridge Main Corridor",
+        "originName": "Northbridge Residential Gate",
+        "destinationName": "Northbridge College",
+        "pickupStopName": "Northbridge Residential Gate",
+        "departureTime": "07:25",
+        "totalSeats": 20,
+        "reservedSeats": 1,
+        "availableSeats": 19
+      },
+      "read_at": null,
+      "created_at": "2026-12-13T08:48:05.808Z"
+    },
+    {
+      "id": "92496402-4fdb-4837-8ac5-57bea31ebefa",
       "recipient_user_id": "10000000-0000-0000-0000-000000000001",
       "notification_type": "booking_completed",
       "title": "Trip completed",
-      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is completed. Seats: 20 of 20 available.",
+      "message": "Your booking status is now completed.",
       "data": {
-        "bookingId": "70000000-0000-0000-0000-000000000001",
-        "studentName": "Aarav Khan",
-        "studentEmail": "student.one@routebridge.demo",
-        "studentNumber": "NBC-2026-001",
-        "routeName": "Northbridge Main Corridor",
-        "originName": "Northbridge Residential Gate",
-        "destinationName": "Northbridge College",
-        "pickupStopName": "Northbridge Residential Gate",
-        "departureTime": "07:25",
-        "totalSeats": 20,
-        "reservedSeats": 0,
-        "availableSeats": 20
+        "bookingId": "12f21f82-81ca-4cdc-a16d-46640f8adcde"
       },
       "read_at": null,
-      "created_at": "2026-12-12T15:34:25.763Z"
+      "created_at": "2026-12-13T08:48:07.569Z"
     },
     {
-      "id": "5d42dcbf-1cf5-445e-b878-77b739df64ee",
+      "id": "55d1ec5b-4598-4b57-af00-86cdc11089e3",
       "recipient_user_id": "10000000-0000-0000-0000-000000000003",
       "notification_type": "booking_completed",
       "title": "Trip completed",
-      "message": "Aarav Khan's booking for Northbridge Main Corridor from Northbridge Residential Gate to Northbridge College at 7:25 AM is completed. Seats: 20 of 20 available.",
+      "message": "Your booking status is now completed.",
       "data": {
-        "bookingId": "70000000-0000-0000-0000-000000000001",
-        "studentName": "Aarav Khan",
-        "studentEmail": "student.one@routebridge.demo",
-        "studentNumber": "NBC-2026-001",
-        "routeName": "Northbridge Main Corridor",
-        "originName": "Northbridge Residential Gate",
-        "destinationName": "Northbridge College",
-        "pickupStopName": "Northbridge Residential Gate",
-        "departureTime": "07:25",
-        "totalSeats": 20,
-        "reservedSeats": 0,
-        "availableSeats": 20
+        "bookingId": "12f21f82-81ca-4cdc-a16d-46640f8adcde"
       },
       "read_at": null,
-      "created_at": "2026-12-12T15:34:25.763Z"
-    },
-    {
-      "id": "952675d0-8a58-4c6b-b3c6-6ef4c189ec7d",
-      "recipient_user_id": "10000000-0000-0000-0000-000000000004",
-      "notification_type": "booking_requested",
-      "title": "New booking request",
-      "message": "Muhammad Waqas (muhammadwaqas.dev99@gmail.com) requested Northbridge Express Corridor from Northbridge Market Stop to Northbridge College. Pickup: Northbridge Market Stop. Departure: 8:00 AM. Seats: 15 of 18 available.",
-      "data": {
-        "bookingId": "7a1bad83-7815-43fd-926e-21f594851736",
-        "studentName": "Muhammad Waqas",
-        "studentEmail": "muhammadwaqas.dev99@gmail.com",
-        "studentNumber": "NBC-2026-011",
-        "routeName": "Northbridge Express Corridor",
-        "originName": "Northbridge Market Stop",
-        "destinationName": "Northbridge College",
-        "pickupStopName": "Northbridge Market Stop",
-        "departureTime": "8:00 AM",
-        "serviceDate": "2026-12-12",
-        "vehicleName": "CampusLink Shuttle Two",
-        "totalSeats": 18,
-        "reservedSeats": 3,
-        "availableSeats": 15
-      },
-      "read_at": null,
-      "created_at": "2026-12-12T21:41:03.468Z"
-    },
-    {
-      "id": "c3f3d711-fe54-4e24-8778-4a2d08e9007e",
-      "recipient_user_id": "10000000-0000-0000-0000-000000000014",
-      "notification_type": "booking_requested",
-      "title": "New booking request",
-      "message": "Muhammad Waqas (muhammadwaqas.dev99@gmail.com) requested Northbridge Express Corridor from Northbridge Market Stop to Northbridge College. Pickup: Northbridge Market Stop. Departure: 8:00 AM. Seats: 15 of 18 available.",
-      "data": {
-        "bookingId": "7a1bad83-7815-43fd-926e-21f594851736",
-        "studentName": "Muhammad Waqas",
-        "studentEmail": "muhammadwaqas.dev99@gmail.com",
-        "studentNumber": "NBC-2026-011",
-        "routeName": "Northbridge Express Corridor",
-        "originName": "Northbridge Market Stop",
-        "destinationName": "Northbridge College",
-        "pickupStopName": "Northbridge Market Stop",
-        "departureTime": "8:00 AM",
-        "serviceDate": "2026-12-12",
-        "vehicleName": "CampusLink Shuttle Two",
-        "totalSeats": 18,
-        "reservedSeats": 3,
-        "availableSeats": 15
-      },
-      "read_at": null,
-      "created_at": "2026-12-12T21:41:03.468Z"
-    },
-    {
-      "id": "3b7c92f0-88ba-4fc6-8b6a-5309450b8569",
-      "recipient_user_id": "10000000-0000-0000-0000-000000000008",
-      "notification_type": "booking_requested",
-      "title": "New booking request",
-      "message": "Muhammad Waqas (muhammadwaqas.dev99@gmail.com) requested Northbridge Express Corridor from Northbridge Market Stop to Northbridge College. Pickup: Northbridge Market Stop. Departure: 8:00 AM. Seats: 15 of 18 available.",
-      "data": {
-        "bookingId": "7a1bad83-7815-43fd-926e-21f594851736",
-        "studentName": "Muhammad Waqas",
-        "studentEmail": "muhammadwaqas.dev99@gmail.com",
-        "studentNumber": "NBC-2026-011",
-        "routeName": "Northbridge Express Corridor",
-        "originName": "Northbridge Market Stop",
-        "destinationName": "Northbridge College",
-        "pickupStopName": "Northbridge Market Stop",
-        "departureTime": "8:00 AM",
-        "serviceDate": "2026-12-12",
-        "vehicleName": "CampusLink Shuttle Two",
-        "totalSeats": 18,
-        "reservedSeats": 3,
-        "availableSeats": 15
-      },
-      "read_at": null,
-      "created_at": "2026-12-12T21:41:03.468Z"
+      "created_at": "2026-12-13T08:48:07.569Z"
     }
   ],
-  "incidents": [
-    {
-      "id": "c0000000-0000-0000-0000-000000000001",
-      "reported_by_user_id": "10000000-0000-0000-0000-000000000006",
-      "trip_id": "60000000-0000-0000-0000-000000000001",
-      "booking_id": null,
-      "incident_type": "delay",
-      "severity": "low",
-      "description": "Demo trip delayed by five minutes at Central Library Stop.",
-      "status": "open",
-      "created_at": "2026-12-12T07:40:00.000Z"
-    }
-  ],
+  "incidents": [],
   "trip_progress": [
     {
-      "trip_id": "60000000-0000-0000-0000-000000000001",
-      "current_stop_id": "51000000-0000-0000-0000-000000000002",
-      "progress_percent": 50,
-      "simulated_latitude": 24.855,
-      "simulated_longitude": 66.996,
-      "delay_minutes": 5
-    },
-    {
-      "trip_id": "60000000-0000-0000-0000-000000000003",
-      "current_stop_id": "53000000-0000-0000-0000-000000000001",
+      "trip_id": "60000000-0000-0000-0000-000000000002",
+      "current_stop_id": "52000000-0000-0000-0000-000000000001",
       "progress_percent": 0,
       "simulated_latitude": null,
       "simulated_longitude": null,
       "delay_minutes": 0
     }
   ],
-  "audit_logs": [
-    {
-      "id": "d0000000-0000-0000-0000-000000000001",
-      "actor_id": "10000000-0000-0000-0000-000000000007",
-      "action": "seed_demo_data",
-      "entity_type": "system",
-      "entity_id": null,
-      "metadata": {
-        "scope": "local-demo",
-        "routeCount": 6
-      },
-      "created_at": "2026-12-12T05:00:00.000Z"
-    },
-    {
-      "id": "20fed8c8-12ee-4c2d-87fb-c13d03e1b73c",
-      "actor_id": "10000000-0000-0000-0000-000000000004",
-      "action": "student_verified",
-      "entity_type": "student",
-      "entity_id": "10000000-0000-0000-0000-000000000012",
-      "metadata": {},
-      "created_at": "2026-12-12T14:44:41.987Z"
-    },
-    {
-      "id": "f65961ad-dc37-4ae0-a0f6-8b1acc5bc574",
-      "actor_id": "10000000-0000-0000-0000-000000000004",
-      "action": "student_verified",
-      "entity_type": "student",
-      "entity_id": "15ab66ee-3892-49bb-bc0d-f432a33954d4",
-      "metadata": {},
-      "created_at": "2026-12-12T15:22:18.827Z"
-    }
-  ]
+  "audit_logs": []
 }
