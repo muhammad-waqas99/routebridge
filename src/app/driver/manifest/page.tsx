@@ -55,6 +55,11 @@ export default async function DriverManifestPage({
           <div className="actions">
             <span className="badge info">{manifest.length} passengers</span>
             {trip ? (
+              trip.status === 'scheduled' ? (
+                <DriverActionForm action="start" tripId={trip.tripId} label="Start trip" />
+              ) : null
+            ) : null}
+            {trip ? (
               <Link className="btn btn-secondary btn-small" href={`/driver/active?tripId=${trip.tripId}`}>
                 Open active trip
               </Link>
@@ -88,13 +93,16 @@ export default async function DriverManifestPage({
                   <span className="meta-pill">Drop-off · {entry.dropoffStopName ?? 'College destination'}</span>
                 </div>
                 <div className="actions">
-                  {entry.status === 'approved' ? (
+                  {entry.status === 'approved' && (trip?.status === 'boarding' || trip?.status === 'in_progress') ? (
                     <>
                       <DriverActionForm action="boarded" bookingId={entry.bookingId} label="Confirm boarded" />
                       <DriverActionForm action="no_show" bookingId={entry.bookingId} label="No-show" variant="danger" />
                     </>
                   ) : null}
-                  {entry.status === 'boarded' ? (
+                  {entry.status === 'approved' && trip?.status === 'scheduled' ? (
+                    <span className="meta-pill">Start the trip before updating boarding.</span>
+                  ) : null}
+                  {entry.status === 'boarded' && (trip?.status === 'boarding' || trip?.status === 'in_progress' || trip?.status === 'completed') ? (
                     <DriverActionForm action="completed" bookingId={entry.bookingId} label="Mark dropped off" variant="light" />
                   ) : null}
                   {entry.status === 'requested' ? (

@@ -652,5 +652,3 @@ body:has(.mobile-menu[open]){overflow:hidden}
   .auth-card{padding:16px}
   .demo-selected-bar .btn{width:100%}
 }
-
-

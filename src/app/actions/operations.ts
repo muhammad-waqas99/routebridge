@@ -355,5 +355,5 @@ export async function resetDemoDataAction(
   for (const path of ['/admin/system', '/dashboard', '/parent', '/missed-bus', '/routes', '/bookings', '/notifications', '/driver', '/operator', '/admin/college']) {
     revalidatePath(path)
   }
-  return { success: true, message: 'Local demo dataset restored cleanly.' }
+  return { success: true, message: '' }
 }

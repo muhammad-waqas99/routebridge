@@ -49,3 +49,7 @@ temp/
 # local editor files
 .idea/
 .vscode/
+
+# AI Studio artifacts and generated assets
+/.aistudio/
+/public/assets/aistudio/

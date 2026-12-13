@@ -99,6 +99,16 @@ function shortestAngleDiff(from: number, to: number): number {
   return diff;
 }
 
+/**
+ * Creates a detailed high-roof RouteBridge shuttle van inside a showcase stage
+ * featuring:
+ * - Rich deep shuttle-yellow PBR paint & dark graphite trim
+ * - Sculpted curved panoramic windshield with frit border, wipers & illuminated cab interior
+ * - Multi-element LED projector headlights, C-shaped golden DRLs, fog lights & vertical taillights
+ * - Prominent 3D taxi-style RouteBridge roof topper sign + roof wordmark
+ * - Initial 360-degree showcase rotation flanked by left/right 3D roads and 3D bus stops
+ *   that smoothly retract/clear away on scroll as the van drives onto the route.
+ */
 export function mountRealisticVan(
   host: HTMLElement,
   reducedMotion: boolean,
@@ -135,6 +145,7 @@ export function mountRealisticVan(
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(25, initW / initH, 0.1, 80);
 
+  // Studio environment reflections
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
   scene.environment = envRT.texture;
@@ -164,8 +175,10 @@ export function mountRealisticVan(
   scene.add(rimLight);
 
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
+
   const trackDisposables: Array<{ dispose: () => void }> = [];
 
+  // Ground contact shadow directly beneath the van
   const contactShadowTex = makeCanvasTexture(
     256,
     256,
@@ -215,6 +228,7 @@ export function mountRealisticVan(
     scene.add(shadowFloor);
   }
 
+  // ---------- PBR Automotive Materials (Rich #F4C542 Shuttle Yellow + Dark Graphite) ----------
   const paintYellow = new THREE.MeshPhysicalMaterial({
     color: 0xf4c542,
     emissive: 0x3b2904,
@@ -411,6 +425,9 @@ export function mountRealisticVan(
     dashGlowMat
   );
 
+  // =====================================================================
+  // INITIAL 3D SHOWCASE DIORAMA: LEFT & RIGHT 3D ROADS + 3D BUS STOP SHELTERS
+  // =====================================================================
   const introDioramaGroup = new THREE.Group();
   const leftRoadSideGroup = new THREE.Group();
   const rightRoadSideGroup = new THREE.Group();
@@ -419,19 +436,25 @@ export function mountRealisticVan(
   scene.add(introDioramaGroup);
 
   const dioramaFadeMats: Array<{ mat: THREE.Material; baseOpacity: number }> = [];
-  function trackDioramaPart(geo: THREE.BufferGeometry, mat: THREE.Material, baseOpacity = 1) {
+  function trackDioramaPart(
+    geo: THREE.BufferGeometry,
+    mat: THREE.Material,
+    baseOpacity = 1
+  ) {
     trackDisposables.push(geo, mat);
     mat.transparent = true;
     mat.opacity = baseOpacity;
     dioramaFadeMats.push({ mat, baseOpacity });
   }
 
+  // Soft-edged asphalt texture for 3D roads so outer Z ends blend cleanly into #111210
   const roadTex = makeCanvasTexture(
     256,
     512,
     (ctx) => {
       ctx.fillStyle = '#1D1F1B';
       ctx.fillRect(0, 0, 256, 512);
+      // Road shoulder stripes & dashed center lane
       ctx.fillStyle = '#33362F';
       ctx.fillRect(10, 0, 5, 512);
       ctx.fillRect(241, 0, 5, 512);
@@ -439,6 +462,7 @@ export function mountRealisticVan(
       for (let y = 18; y < 512; y += 56) {
         ctx.fillRect(125, y, 6, 30);
       }
+      // Subtle edge fade at top & bottom of road strip
       const gradTop = ctx.createLinearGradient(0, 0, 0, 72);
       gradTop.addColorStop(0, 'rgba(17,18,16,1)');
       gradTop.addColorStop(1, 'rgba(17,18,16,0)');
@@ -478,7 +502,11 @@ export function mountRealisticVan(
   );
   trackDisposables.push(busStopSignTex);
 
-  const plazaMat = new THREE.MeshStandardMaterial({ color: 0x1a1c18, roughness: 0.9, metalness: 0.06 });
+  const plazaMat = new THREE.MeshStandardMaterial({
+    color: 0x1a1c18,
+    roughness: 0.9,
+    metalness: 0.06,
+  });
   const plazaRingMat = new THREE.MeshBasicMaterial({
     color: 0xf4c542,
     transparent: true,
@@ -502,10 +530,26 @@ export function mountRealisticVan(
     const walkX = sideSign * 3.12;
     const shelterX = sideSign * 3.24;
 
-    const roadPlaneMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.88, metalness: 0.04 });
-    const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x262823, roughness: 0.84, metalness: 0.06 });
-    const curbYellowMat = new THREE.MeshStandardMaterial({ color: 0xe6b11e, roughness: 0.45, metalness: 0.1 });
-    const steelMat = new THREE.MeshStandardMaterial({ color: 0x202224, roughness: 0.36, metalness: 0.65 });
+    const roadPlaneMat = new THREE.MeshStandardMaterial({
+      map: roadTex,
+      roughness: 0.88,
+      metalness: 0.04,
+    });
+    const sidewalkMat = new THREE.MeshStandardMaterial({
+      color: 0x262823,
+      roughness: 0.84,
+      metalness: 0.06,
+    });
+    const curbYellowMat = new THREE.MeshStandardMaterial({
+      color: 0xe6b11e,
+      roughness: 0.45,
+      metalness: 0.1,
+    });
+    const steelMat = new THREE.MeshStandardMaterial({
+      color: 0x202224,
+      roughness: 0.36,
+      metalness: 0.65,
+    });
     const shelterGlassMat = new THREE.MeshPhysicalMaterial({
       color: 0x9fb8a8,
       roughness: 0.08,
@@ -562,11 +606,13 @@ export function mountRealisticVan(
       trackDioramaPart(g as THREE.BufferGeometry, m as THREE.Material, op as number)
     );
 
+    // 3D Road strip
     const roadMesh = new THREE.Mesh(roadGeo, roadPlaneMat);
     roadMesh.position.set(roadX, -0.01, -0.1);
     if (!isSoftwareGl) roadMesh.receiveShadow = true;
     targetGroup.add(roadMesh);
 
+    // Raised 3D Sidewalk + Yellow Transit Curb Strip
     const walkMesh = new THREE.Mesh(walkGeo, sidewalkMat);
     walkMesh.position.set(walkX, 0.035, -0.1);
     if (!isSoftwareGl) walkMesh.receiveShadow = true;
@@ -574,6 +620,7 @@ export function mountRealisticVan(
     curbMesh.position.set(roadX - sideSign * 0.88, 0.04, 0);
     targetGroup.add(walkMesh, curbMesh);
 
+    // 3D Bus Stop Shelter (glass wall, steel frame, yellow-trimmed canopy, bench)
     const shelter = new THREE.Group();
     shelter.position.set(shelterX, 0.08, -0.15);
     targetGroup.add(shelter);
@@ -607,6 +654,7 @@ export function mountRealisticVan(
       shelter.add(leg);
     });
 
+    // 3D RouteBridge Bus Stop Sign Totem Pole beside shelter
     const signPole = new THREE.Mesh(signPoleGeo, steelMat);
     signPole.position.set(walkX + sideSign * 0.28, 1.07, 1.38);
     if (!isSoftwareGl) signPole.castShadow = true;
@@ -615,6 +663,7 @@ export function mountRealisticVan(
     signHead.rotation.y = sideSign * -0.25;
     targetGroup.add(signPole, signHead);
 
+    // 3D Street Lamp behind sidewalk
     const lampPost = new THREE.Mesh(lampPostGeo, steelMat);
     lampPost.position.set(walkX - sideSign * 0.28, 1.32, -1.75);
     const lampArm = new THREE.Mesh(lampArmGeo, steelMat);
@@ -627,6 +676,9 @@ export function mountRealisticVan(
   buildSideRoadAndBusStop(leftRoadSideGroup, -1);
   buildSideRoadAndBusStop(rightRoadSideGroup, 1);
 
+  // =====================================================================
+  // 3D ROUTEBRIDGE SHUTTLE VAN HIERARCHY
+  // =====================================================================
   const vanRoot = new THREE.Group();
   const suspensionBody = new THREE.Group();
   vanRoot.add(suspensionBody);
@@ -652,6 +704,7 @@ export function mountRealisticVan(
     return m;
   }
 
+  // 1. LOWER CHASSIS & SCULPTED BODY BELTLINE
   const lowerProfile = new THREE.Shape();
   lowerProfile.moveTo(-2.74, 0.36);
   lowerProfile.lineTo(-1.94, 0.36);
@@ -679,6 +732,8 @@ export function mountRealisticVan(
   lowerGeo.translate(0.92, 0, 0);
   addPart(lowerGeo, paintYellow, 0, 0, 0);
 
+  // 2. UPPER GREENHOUSE CABIN WITH OPEN FRONT WINDSHIELD FRAME, REAL A-PILLARS & CROWNED ROOF
+  // Passenger & cargo greenhouse starts behind front door B-pillar (z = +0.52) so front cabin is genuinely open behind glass
   const upperRearProfile = new THREE.Shape();
   upperRearProfile.moveTo(-2.68, 1.22);
   upperRearProfile.lineTo(0.54, 1.22);
@@ -709,6 +764,7 @@ export function mountRealisticVan(
   upperRearGeo.computeVertexNormals();
   addPart(upperRearGeo, paintYellow, 0, 0, 0);
 
+  // Front Cab Roof Header Canopy (z = +0.52 forward to +0.96, connecting cleanly into A-pillars & roof crown)
   const cabRoofProfile = new THREE.Shape();
   cabRoofProfile.moveTo(0.48, 2.23);
   cabRoofProfile.lineTo(1.01, 2.21);
@@ -728,6 +784,7 @@ export function mountRealisticVan(
   cabRoofGeo.translate(0.75, 0, 0);
   addPart(cabRoofGeo, paintYellow, 0, 0, 0);
 
+  // Sculpted Front Door Top Window Header Rails, B-Pillar Uprights & Sloped A-Pillars (Left & Right)
   [-1, 1].forEach((side) => {
     const pillarShape = new THREE.Shape();
     pillarShape.moveTo(1.56, 1.22);
@@ -761,11 +818,22 @@ export function mountRealisticVan(
     addPart(pillarGeo, paintYellow, 0, 0, 0);
   });
 
-  const roofCapGeo = new THREE.CylinderGeometry(0.84, 0.84, 3.38, 24, 1, false, -Math.PI * 0.25, Math.PI * 0.5);
+  // Crowned Roof Panel spanning smoothly across top (arched upward in +Y along X)
+  const roofCapGeo = new THREE.CylinderGeometry(
+    0.84,
+    0.84,
+    3.38,
+    24,
+    1,
+    false,
+    -Math.PI * 0.25,
+    Math.PI * 0.5
+  );
   roofCapGeo.rotateX(-Math.PI / 2);
   roofCapGeo.scale(1.28, 0.14, 1.0);
   addPart(roofCapGeo, paintYellowAccent, 0, 2.332, -0.84);
 
+  // Underbody frame + recessed dark inner wheel wells
   addPart(new THREE.BoxGeometry(1.56, 0.16, 4.9), chassisUnder, 0, 0.34, -0.02);
   [-1, 1].forEach((side) => {
     [1.72, -1.48].forEach((wz) => {
@@ -775,10 +843,13 @@ export function mountRealisticVan(
     });
   });
 
+  // 3. DETAILED CABIN INTERIOR (Visible inside open cabin behind translucent curved windshield)
   addPart(new THREE.BoxGeometry(1.52, 0.06, 4.2), chassisUnder, 0, 0.54, -0.35, 0, 0, 0, suspensionBody, false);
+  // Sculpted Dashboard + Illuminated Instrument Cluster + Nav Display Screen
   addPart(new THREE.BoxGeometry(1.48, 0.32, 0.42), claddingDark, 0, 1.12, 1.2, -0.15, 0, 0, suspensionBody, false);
   addPart(new THREE.BoxGeometry(0.4, 0.13, 0.05), dashGlowMat, -0.42, 1.29, 1.12, 0.2, 0, 0, suspensionBody, false);
   addPart(new THREE.BoxGeometry(0.26, 0.16, 0.04), dashGlowMat, 0.02, 1.28, 1.16, -0.1, 0, 0, suspensionBody, false);
+  // Steering column + wheel
   addPart(new THREE.CylinderGeometry(0.03, 0.03, 0.3, 10), claddingDark, -0.42, 1.24, 1.02, 0.85, 0, 0, suspensionBody, false);
   addPart(new THREE.TorusGeometry(0.15, 0.022, 10, 22), claddingDark, -0.42, 1.35, 0.9, -0.65, 0, 0, suspensionBody, false);
   [-0.42, 0.42].forEach((sx) => {
@@ -795,6 +866,7 @@ export function mountRealisticVan(
   });
   addPart(new THREE.BoxGeometry(0.22, 0.06, 0.045), claddingDark, 0, 1.98, 1.02, 0, 0, 0, suspensionBody, false);
 
+  // 4. CURVED PANORAMIC WINDSHIELD (Flush between A-pillars, cowl & roof header — zero float or clipping)
   function buildCurvedWindshieldMesh(
     bottomHalfW: number,
     topHalfW: number,
@@ -805,9 +877,9 @@ export function mountRealisticVan(
     const geo = new THREE.PlaneGeometry(2, height, 20, 6);
     const pos = geo.attributes.position;
     for (let i = 0; i < pos.count; i++) {
-      const u = pos.getX(i);
+      const u = pos.getX(i); // -1..1
       const py = pos.getY(i);
-      const v = (py + height * 0.5) / height;
+      const v = (py + height * 0.5) / height; // 0 (bottom) .. 1 (top)
       const halfW = bottomHalfW + (topHalfW - bottomHalfW) * v;
       pos.setX(i, u * halfW);
       pos.setZ(i, zCrown * (1 - u * u) + zOffset);
@@ -816,19 +888,23 @@ export function mountRealisticVan(
     return geo;
   }
 
-  const wsTilt = -Math.atan2(1.49 - 0.98, 2.24 - 1.26);
-  const wsSlopeLen = Math.hypot(1.49 - 0.98, 2.24 - 1.26);
+  // Windshield center along A-pillar plane: bottom (y=1.26, z=1.49) -> top (y=2.24, z=0.98)
+  const wsTilt = -Math.atan2(1.49 - 0.98, 2.24 - 1.26); // ~ -0.480 rad
+  const wsSlopeLen = Math.hypot(1.49 - 0.98, 2.24 - 1.26); // ~ 1.105m
   const wsGroup = new THREE.Group();
   wsGroup.position.set(0, 1.75, 1.235);
   wsGroup.rotation.x = wsTilt;
   suspensionBody.add(wsGroup);
 
+  // Dark rubber/urethane windshield surround gasket seated flush inside A-pillars
   const wsFrameGeo = buildCurvedWindshieldMesh(0.81, 0.735, wsSlopeLen + 0.04, 0.055, 0);
   addPart(wsFrameGeo, claddingDark, 0, 0, 0, 0, 0, 0, wsGroup, false);
 
+  // Curved smoked panoramic glass panel proud of frame by +0.014m (zero z-fighting)
   const wsGlassGeo = buildCurvedWindshieldMesh(0.755, 0.68, wsSlopeLen - 0.07, 0.055, 0.014);
   addPart(wsGlassGeo, windshieldGlassMat, 0, -0.005, 0, 0, 0, 0, wsGroup, false);
 
+  // Upper sun-visor frit band + subtle diagonal sky sheen on glass
   const wsVisorGeo = buildCurvedWindshieldMesh(0.695, 0.68, 0.12, 0.055, 0.017);
   addPart(wsVisorGeo, claddingDark, 0, wsSlopeLen * 0.5 - 0.095, 0, 0, 0, 0, wsGroup, false);
 
@@ -842,17 +918,20 @@ export function mountRealisticVan(
   addPart(new THREE.BoxGeometry(0.14, 0.72, 0.008), wsGlareMat, -0.32, -0.02, 0.062, 0, 0, 0.34, wsGroup, false);
   addPart(new THREE.BoxGeometry(0.05, 0.68, 0.008), wsGlareMat, -0.14, -0.02, 0.068, 0, 0, 0.34, wsGroup, false);
 
+  // Articulated Dual Windshield Wipers mounted on lower cowl
   [-0.34, 0.26].forEach((wx) => {
     addPart(new THREE.BoxGeometry(0.03, 0.5, 0.025), claddingDark, wx + 0.15, -wsSlopeLen * 0.5 + 0.18, 0.065, 0, 0, -1.12, wsGroup, false);
     addPart(new THREE.CylinderGeometry(0.024, 0.024, 0.036, 10), claddingDark, wx - 0.06, -wsSlopeLen * 0.5 + 0.07, 0.06, Math.PI / 2, 0, 0, wsGroup, false);
   });
 
+  // Sculpted Hood Creases, Cowl Intake & Signature LED Grille Light Bar
   addPart(new THREE.BoxGeometry(1.38, 0.032, 0.16), claddingDark, 0, 1.27, 1.58, 0.12, 0, 0);
   [-0.48, 0.48].forEach((hx) => {
     addPart(new THREE.BoxGeometry(0.032, 0.018, 0.9), paintYellowAccent, hx, 1.22, 2.04, 0.09, 0, 0, suspensionBody, false);
   });
   addPart(new THREE.BoxGeometry(0.3, 0.025, 0.06), graphiteTrimMat, 0, 1.15, 2.48, -0.35, 0, 0);
 
+  // Slatted Blackout Grille + Full-Width Signature DRL Bar + Chrome RouteBridge Crest
   addPart(new THREE.BoxGeometry(1.28, 0.4, 0.09), claddingDark, 0, 0.84, 2.77, -0.06, 0, 0);
   addPart(new THREE.BoxGeometry(1.16, 0.028, 0.095), headlightYellowDrl, 0, 0.99, 2.77, -0.06, 0, 0);
   [-0.08, 0.01, 0.09].forEach((gy) => {
@@ -862,31 +941,38 @@ export function mountRealisticVan(
   addPart(new THREE.CylinderGeometry(0.08, 0.08, 0.068, 24), headlightYellowDrl, 0, 0.84, 2.825, Math.PI / 2, 0, 0);
   addPart(new THREE.BoxGeometry(1.22, 0.04, 0.09), graphiteTrimMat, 0, 0.64, 2.78, -0.06, 0, 0);
 
+  // Sculpted Front Bumper, Chin Lip, Air Intake Mesh & Dual Projector Fog Lights + Multi-Element LED Headlights
   addPart(new THREE.BoxGeometry(1.96, 0.27, 0.25), claddingDark, 0, 0.45, 2.71);
   addPart(new THREE.BoxGeometry(1.1, 0.13, 0.065), chassisUnder, 0, 0.42, 2.815);
   addPart(new THREE.BoxGeometry(1.86, 0.04, 0.24), graphiteTrimMat, 0, 0.32, 2.72);
 
   [-1, 1].forEach((s) => {
     addPart(new THREE.BoxGeometry(0.14, 0.27, 0.48), claddingDark, s * 0.93, 0.45, 2.56);
+    // Chrome-ringed bumper fog projector
     addPart(new THREE.CylinderGeometry(0.075, 0.075, 0.055, 18), chromeTrim, s * 0.72, 0.46, 2.815, Math.PI / 2, 0, 0);
     addPart(new THREE.CylinderGeometry(0.054, 0.054, 0.062, 18), headlightLed, s * 0.72, 0.46, 2.82, Math.PI / 2, 0, 0);
 
+    // Multi-Element LED Headlight Cluster (Dual Projectors + C-Shaped Yellow DRL + Corner Turn Fin)
     const hlGroup = new THREE.Group();
     hlGroup.position.set(s * 0.75, 0.86, 2.66);
     hlGroup.rotation.y = s * 0.22;
     suspensionBody.add(hlGroup);
     addPart(new THREE.BoxGeometry(0.4, 0.24, 0.15), claddingDark, 0, 0, 0, 0, 0, 0, hlGroup);
     addPart(new THREE.BoxGeometry(0.35, 0.18, 0.06), chromeTrim, 0, 0, 0.05, 0, 0, 0, hlGroup);
+    // Outer C-shaped Golden DRL brow + vertical inner leg
     addPart(new THREE.BoxGeometry(0.32, 0.028, 0.075), headlightYellowDrl, 0, 0.082, 0.064, 0, 0, 0, hlGroup);
     addPart(new THREE.BoxGeometry(0.028, 0.15, 0.075), headlightYellowDrl, -s * 0.15, 0.01, 0.064, 0, 0, 0, hlGroup);
+    // Dual LED Projector Lenses with Chrome Rings
     addPart(new THREE.CylinderGeometry(0.054, 0.054, 0.065, 18), chromeTrim, -s * 0.06, 0.005, 0.058, Math.PI / 2, 0, 0, hlGroup);
     addPart(new THREE.CylinderGeometry(0.042, 0.042, 0.072, 18), headlightLed, -s * 0.06, 0.005, 0.06, Math.PI / 2, 0, 0, hlGroup);
     addPart(new THREE.CylinderGeometry(0.048, 0.048, 0.065, 18), chromeTrim, s * 0.045, 0.005, 0.058, Math.PI / 2, 0, 0, hlGroup);
     addPart(new THREE.CylinderGeometry(0.036, 0.036, 0.072, 18), headlightLed, s * 0.045, 0.005, 0.06, Math.PI / 2, 0, 0, hlGroup);
+    // Amber outer turn signal bar + white lower DRL accent
     addPart(new THREE.BoxGeometry(0.072, 0.12, 0.072), amberSignal, s * 0.138, 0.005, 0.062, 0, 0, 0, hlGroup);
     addPart(new THREE.BoxGeometry(0.24, 0.024, 0.072), headlightLed, -s * 0.02, -0.068, 0.064, 0, 0, 0, hlGroup);
   });
 
+  // 5. SIDE PROFILE: FLARED WHEEL ARCHES, CLADDING, FLUSH SLOPED WINDOWS, LIVERY, MIRRORS, SLIDING DOOR
   const liveryTex = makeCanvasTexture(
     512,
     256,
@@ -926,6 +1012,7 @@ export function mountRealisticVan(
   ) {
     const winMidY = (yBottom + yTop) * 0.5;
     const tMid = Math.max(0, Math.min(1, (winMidY - 1.24) / 1.12));
+    // upperRearGeo outer wall sits at x = ±0.91 * (1 - t * 0.1); place frames cleanly flush/proud on exterior
     const wallX = 0.912 * (1 - tMid * 0.1) + xPush;
     const tiltZ = side * 0.08;
 
@@ -937,7 +1024,10 @@ export function mountRealisticVan(
     frameShape.closePath();
 
     const frameDepth = solidBacking ? 0.046 : 0.022;
-    const frameGeo = new THREE.ExtrudeGeometry(frameShape, { depth: frameDepth, bevelEnabled: false });
+    const frameGeo = new THREE.ExtrudeGeometry(frameShape, {
+      depth: frameDepth,
+      bevelEnabled: false,
+    });
     frameGeo.rotateY(-Math.PI / 2);
     frameGeo.translate(frameDepth * 0.5, 0, 0);
     const frameCenterOffset = solidBacking ? -0.008 : 0.004;
@@ -951,11 +1041,15 @@ export function mountRealisticVan(
     glassShape.lineTo(zRear + inset, yTop - winMidY - inset);
     glassShape.closePath();
 
-    const glassGeo = new THREE.ExtrudeGeometry(glassShape, { depth: 0.014, bevelEnabled: false });
+    const glassGeo = new THREE.ExtrudeGeometry(glassShape, {
+      depth: 0.014,
+      bevelEnabled: false,
+    });
     glassGeo.rotateY(-Math.PI / 2);
     glassGeo.translate(0.007, 0, 0);
     addPart(glassGeo, glassTinted, side * (wallX + 0.013), winMidY, 0, 0, 0, tiltZ, parent, false);
 
+    // Subtle specular reflection stripe across each side window for instant glass readability
     const zMid = (zRear + (zBottomFront + zTopFront) * 0.5) * 0.5;
     const spanH = yTop - yBottom - inset * 2.4;
     if (spanH > 0.25) {
@@ -991,13 +1085,16 @@ export function mountRealisticVan(
       addPart(new THREE.BoxGeometry(0.025, 0.035, 0.12), amberSignal, side * 1.0, 0.45, mz);
     });
 
+    // Driver & Co-Driver Front Door Windows (full opening from beltline to header, tucked cleanly behind A-pillar)
     addFlushSideWindow(side, 1.38, 0.94, 0.58, 1.30, 2.18, suspensionBody, -0.012, true);
+    // Crisp B-pillar upright + front door beltline weatherstrip
     addPart(new THREE.BoxGeometry(0.045, 0.98, 0.075), claddingDark, side * 0.875, 1.76, 0.56, 0, 0, side * 0.08, suspensionBody, false);
     addPart(new THREE.BoxGeometry(0.042, 0.036, 0.88), graphiteTrimMat, side * 0.905, 1.295, 1.02, 0, 0, 0, suspensionBody, false);
 
     addPart(new THREE.BoxGeometry(0.018, 0.72, 0.015), claddingDark, xBody, 0.88, 0.45);
     addPart(new THREE.BoxGeometry(0.04, 0.055, 0.18), claddingDark, side * 0.99, 1.12, 0.6);
 
+    // Dual-Arm Wing Mirrors with LED Turn Strip
     const mGroup = new THREE.Group();
     mGroup.position.set(side * 1.0, 1.46, 1.34);
     suspensionBody.add(mGroup);
@@ -1010,6 +1107,7 @@ export function mountRealisticVan(
     addPart(new THREE.BoxGeometry(0.1, 0.025, 0.174), graphiteTrimMat, side * 0.21, 0.175, -0.02, 0, 0, 0, mGroup);
 
     if (side > 0) {
+      // Right side: Sliding passenger door + flush passenger windows (middle & rear seat rows)
       addPart(new THREE.BoxGeometry(0.025, 0.025, 1.65), chromeTrim, side * 0.985, 1.24, -0.55);
       addPart(new THREE.BoxGeometry(0.13, 0.04, 1.06), alloyMat, side * 1.01, 0.3, -0.22);
       addPart(new THREE.BoxGeometry(0.036, 0.72, 1.1), paintYellow, side * 0.98, 0.88, -0.2, 0, 0, 0, slidingDoorGroup);
@@ -1017,10 +1115,12 @@ export function mountRealisticVan(
       addFlushSideWindow(side, 0.36, 0.36, -0.74, 1.34, 2.12, slidingDoorGroup, 0.014);
       addPart(new THREE.BoxGeometry(0.04, 0.055, 0.18), claddingDark, side * 0.998, 1.12, 0.2, 0, 0, 0, slidingDoorGroup);
 
+      // Two rear passenger seat window bays (separated by C/D pillar trim)
       addFlushSideWindow(side, -0.88, -0.88, -1.62, 1.34, 2.12, suspensionBody, 0);
       addFlushSideWindow(side, -1.72, -1.72, -2.44, 1.34, 2.12, suspensionBody, 0);
       addPart(new THREE.BoxGeometry(0.04, 0.036, 1.64), graphiteTrimMat, side * 0.955, 1.26, -1.68);
     } else {
+      // Left side: Three distinct rear passenger seat windows matching right-side seating rows
       addFlushSideWindow(side, 0.42, 0.42, -0.82, 1.34, 2.12, suspensionBody, 0);
       addFlushSideWindow(side, -0.94, -0.94, -1.64, 1.34, 2.12, suspensionBody, 0);
       addFlushSideWindow(side, -1.74, -1.74, -2.44, 1.34, 2.12, suspensionBody, 0);
@@ -1039,6 +1139,7 @@ export function mountRealisticVan(
     trackDisposables.push(liveryPlane.material);
   });
 
+  // 6. ATTACHED ROUTEBRIDGE ROOF BRANDING (Flush Curved Roof Graphic + Integrated Front Roof Header — Zero Clipping)
   const roofSignTex = makeCanvasTexture(
     1024,
     192,
@@ -1081,6 +1182,7 @@ export function mountRealisticVan(
   });
   trackDisposables.push(roofSignFaceMat);
 
+  // Integrated Aerodynamic Front Roof Destination Header (seated cleanly onto roof crown at z = +0.68)
   const topperGroup = new THREE.Group();
   topperGroup.position.set(0, 2.415, 0.68);
   suspensionBody.add(topperGroup);
@@ -1108,6 +1210,7 @@ export function mountRealisticVan(
   signHousingGeo.translate(-0.64, 0.035, 0);
   addPart(signHousingGeo, graphiteTrimMat, 0, 0, 0, 0, 0, 0, topperGroup);
 
+  // Exact housing wall slope = atan2(0.145 - 0.105, 0.26) = 0.1526 rad; place both faces proud of bevel (+0.014)
   const housingSlope = Math.atan2(0.145 - 0.105, 0.26);
   const frontFacePivot = new THREE.Group();
   frontFacePivot.position.set(0, 0.168, 0.15);
@@ -1126,6 +1229,7 @@ export function mountRealisticVan(
   rearFacePivot.add(rearSignFace);
   trackDisposables.push(rearSignFace.geometry);
 
+  // Flush Roof-Surface "RouteBridge" Graphic conforming cleanly to the curved roof crown
   const roofDeckTex = makeCanvasTexture(
     1024,
     384,
@@ -1172,10 +1276,11 @@ export function mountRealisticVan(
   });
   trackDisposables.push(roofDeckMat);
 
+  // Curved roof decal matching roofCapGeo ellipse (rx=1.0752, ry=0.1176) seated +0.012m proud across the roof crown
   const roofDeckGeo = new THREE.PlaneGeometry(2.14, 1.24, 8, 16);
   const rdPos = roofDeckGeo.attributes.position;
   for (let i = 0; i < rdPos.count; i++) {
-    const localY = rdPos.getY(i);
+    const localY = rdPos.getY(i); // maps to transverse X across roof (-0.62 .. +0.62)
     const sag = Math.sqrt(Math.max(0, 1 - Math.pow(localY / 1.0752, 2))) * 0.1176;
     rdPos.setZ(i, sag);
   }
@@ -1191,6 +1296,7 @@ export function mountRealisticVan(
   roofDeckGroup.add(roofDeckPlate);
   trackDisposables.push(roofDeckGeo);
 
+  // Compact Rear HVAC Climate Pod & Aerodynamic Rear Roof Spoiler + Roof Rails
   const hvacGroup = new THREE.Group();
   hvacGroup.position.set(0, 2.4, -2.14);
   suspensionBody.add(hvacGroup);
@@ -1198,6 +1304,7 @@ export function mountRealisticVan(
   addPart(new THREE.BoxGeometry(0.74, 0.06, 0.48), hvacWhite, 0, 0.095, -0.02, 0, 0, 0, hvacGroup);
   addPart(new THREE.BoxGeometry(0.86, 0.026, 0.56), graphiteTrimMat, 0, 0.015, 0, 0, 0, 0, hvacGroup);
 
+  // Rear Roof Spoiler Wing Flush at Trailing Roof Edge
   addPart(new THREE.BoxGeometry(1.48, 0.07, 0.26), graphiteTrimMat, 0, 2.38, -2.6, -0.14, 0, 0);
   addPart(new THREE.BoxGeometry(1.44, 0.036, 0.14), paintYellowAccent, 0, 2.415, -2.63, -0.14, 0, 0);
 
@@ -1229,6 +1336,7 @@ export function mountRealisticVan(
     trackDisposables.push(beamMesh.geometry);
   });
 
+  // 7. REAR FASCIA: TWIN BARN DOORS, WINDOWS, VERTICAL LED TAIL-LIGHTS, STEP BUMPER
   addPart(new THREE.BoxGeometry(0.018, 1.72, 0.02), claddingDark, 0, 1.38, -2.79);
   [-0.86, 0.86].forEach((hx) => {
     [0.85, 1.85].forEach((hy) => {
@@ -1256,6 +1364,7 @@ export function mountRealisticVan(
   addPart(new THREE.BoxGeometry(1.78, 0.038, 0.06), graphiteTrimMat, 0, 0.54, -2.84);
   addPart(new THREE.BoxGeometry(0.36, 0.04, 0.04), graphiteTrimMat, 0, 1.38, -2.79);
 
+  // 3D Mounted License Plates ("RB 01") Front & Rear with Dark Bezels & Rear Plate Lamp
   const plateTex = makeCanvasTexture(
     256,
     84,
@@ -1282,12 +1391,14 @@ export function mountRealisticVan(
   const plateMat = new THREE.MeshBasicMaterial({ map: plateTex });
   trackDisposables.push(plateMat);
 
+  // Front Number Plate + Dark Surround
   addPart(new THREE.BoxGeometry(0.60, 0.21, 0.028), claddingDark, 0, 0.47, 2.845, 0, 0, 0, suspensionBody, false);
   const frontPlateMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.54, 0.175), plateMat);
   frontPlateMesh.position.set(0, 0.47, 2.861);
   suspensionBody.add(frontPlateMesh);
   trackDisposables.push(frontPlateMesh.geometry);
 
+  // Rear Number Plate on Left Rear Door + Molded Bracket + Top Illumination Brow
   addPart(new THREE.BoxGeometry(0.66, 0.24, 0.032), claddingDark, -0.38, 0.96, -2.812, 0, 0, 0, suspensionBody, false);
   addPart(new THREE.BoxGeometry(0.46, 0.036, 0.044), graphiteTrimMat, -0.38, 1.095, -2.818, 0, 0, 0, suspensionBody, false);
   addPart(new THREE.BoxGeometry(0.34, 0.014, 0.02), headlightLed, -0.38, 1.074, -2.825, 0, 0, 0, suspensionBody, false);
@@ -1297,6 +1408,7 @@ export function mountRealisticVan(
   suspensionBody.add(rearPlateMesh);
   trackDisposables.push(rearPlateMesh.geometry);
 
+  // 8. REALISTIC MULTI-PART WHEELS, BRAKE DISCS, CALIPERS & ALLOY RIMS
   const tirePts = [
     new THREE.Vector2(0.24, -0.115),
     new THREE.Vector2(0.35, -0.125),
@@ -1383,6 +1495,7 @@ export function mountRealisticVan(
 
   scene.add(vanRoot);
 
+  // ---------- Camera Fit & Resize + WebGL Context Guard ----------
   let disposed = false;
   let readyNotified = false;
   let curCamIntro = 0;
@@ -1391,13 +1504,16 @@ export function mountRealisticVan(
     const w = host.clientWidth || initW;
     const h = host.clientHeight || initH;
     const isPortrait = w / h < 1.1;
+    const easedIntro = introVal * introVal * (3 - 2 * introVal);
     camera.aspect = w / h;
     camera.fov = isPortrait ? 33 : 28.5;
 
-    const cx = 0 + (-5.25 - 0) * introVal;
-    const cy = (isPortrait ? 3.85 : 3.35) + (4.65 - (isPortrait ? 3.85 : 3.35)) * introVal;
-    const cz = (isPortrait ? 13.8 : 12.1) + (8.9 - (isPortrait ? 13.8 : 12.1)) * introVal;
-    const ly = 1.14 + (1.24 - 1.14) * introVal;
+    // Centered showroom camera framing BOTH left/right 3D roads + bus stops + large spinning van,
+    // smoothly transitioning into an elevated 3/4 road-driving chase angle so the roof branding is unmistakable.
+    const cx = 0 + (-5.25 - 0) * easedIntro;
+    const cy = (isPortrait ? 3.85 : 3.35) + (4.65 - (isPortrait ? 3.85 : 3.35)) * easedIntro;
+    const cz = (isPortrait ? 13.8 : 12.1) + (8.9 - (isPortrait ? 13.8 : 12.1)) * easedIntro;
+    const ly = 1.14 + (1.24 - 1.14) * easedIntro;
 
     camera.position.set(cx, cy, cz);
     camera.lookAt(0, ly, 0);
@@ -1431,6 +1547,7 @@ export function mountRealisticVan(
     renderer.compile(scene, camera);
   }
 
+  // ---------- Smooth 360° Turntable + Scroll Route Kinematics ----------
   let state: VanRenderState = {
     velocity: 0,
     heading: 0,
@@ -1465,6 +1582,7 @@ export function mountRealisticVan(
     curCamIntro += (targetIntro - curCamIntro) * camDamp;
     applyCameraPose(curCamIntro);
 
+    // Smoothly clear away 3D side roads, curbs & 3D bus stops as scrolling begins
     const clearFrac = THREE.MathUtils.clamp(curCamIntro * 1.35, 0, 1);
     const easedClear = clearFrac * clearFrac * (3 - 2 * clearFrac);
     const dioramaVis = 1 - easedClear;
@@ -1482,6 +1600,9 @@ export function mountRealisticVan(
       centerPadGroup.position.y = -easedClear * 0.35;
     }
 
+    // Continuous slow 360-degree showcase spin on opening screen;
+    // smoothly blends via shortest-arc yaw into road driving on scroll!
+    // Camera at (-5.25, 4.65, 8.9) gives vertical-down screen alignment at yaw = -atan2(5.25, 8.9)
     const baseRoadYaw = -Math.atan2(5.25, 8.9);
     const isInitialShowcase = targetIntro < 0.06;
     const driveHeadingYaw = baseRoadYaw + state.heading * 0.78;
@@ -1598,3 +1719,6 @@ export function mountRealisticVan(
     },
   };
 }
+
+
+

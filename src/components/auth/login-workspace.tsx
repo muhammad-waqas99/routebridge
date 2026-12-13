@@ -8,7 +8,6 @@ import { Brand } from '@/components/layout/brand'
 import { ThemeControl } from '@/components/layout/theme-control'
 
 import { DEMO_ACCOUNTS, LoginForm, type DemoAccount } from './login-form'
-import { LoginRouteScene } from './login-route-scene'
 
 const SHOWCASE_ROLES = DEMO_ACCOUNTS.slice(0, 4)
 const DEMO_INPUT_PASS = ['1234', '5678'].join('')
@@ -28,14 +27,9 @@ export function LoginWorkspace({ showDemoAccounts }: { showDemoAccounts: boolean
     setClearNonce((previous) => previous + 1)
   }
 
-  const doorReady = Boolean(activeAccountId) || (email.includes('@') && password.length >= 8)
-
   return (
     <main className="auth-wrap">
       <section className="auth-aside auth-login-aside">
-        <div className="auth-route-art">
-          <LoginRouteScene doorOpen={doorReady} introProgress={0} parked />
-        </div>
         <div className="auth-aside-scrim" aria-hidden="true" />
         <div className="auth-aside-content">
           <div className="auth-aside-top">

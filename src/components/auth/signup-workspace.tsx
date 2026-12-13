@@ -7,7 +7,6 @@ import { AppIcon } from '@/components/layout/app-icon'
 import { Brand } from '@/components/layout/brand'
 import { ThemeControl } from '@/components/layout/theme-control'
 
-import { LoginRouteScene } from './login-route-scene'
 import { SignupForm, type CollegeOption, type SignupDraft } from './signup-form'
 
 export function SignupWorkspace({ colleges }: { colleges: CollegeOption[] }) {
@@ -29,9 +28,6 @@ export function SignupWorkspace({ colleges }: { colleges: CollegeOption[] }) {
   return (
     <main className="auth-wrap">
       <section className="auth-aside auth-login-aside">
-        <div className="auth-route-art">
-          <LoginRouteScene doorOpen={accountReady && enrollmentReady} introProgress={0} parked />
-        </div>
         <div className="auth-aside-scrim" aria-hidden="true" />
         <div className="auth-aside-content">
           <div className="auth-aside-top">

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "leaflet/dist/leaflet.css";
 import "./globals.css";
+import "@/components/showcase/showcase.css";
 
 export const metadata: Metadata = {
   title: "RouteBridge",

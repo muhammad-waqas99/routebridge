@@ -12,7 +12,7 @@ export function ResetDemoDataForm() {
 
   return (
     <div className="actions">
-      {!confirming ? (
+      {!confirming || state.success ? (
         <button className="btn btn-danger" onClick={() => setConfirming(true)} type="button">
           Reset local demo data
         </button>
@@ -26,7 +26,7 @@ export function ResetDemoDataForm() {
           </button>
         </form>
       )}
-      {state.message ? (
+      {state.message && !state.success ? (
         <p className={`notice ${state.success ? 'success' : 'warning'}`} role="status">
           {state.message}
         </p>
