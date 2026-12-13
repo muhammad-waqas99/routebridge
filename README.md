@@ -8,7 +8,6 @@
 When the bus is missed, the journey should not stop.
 </p>
 
-<img src="./public/routebridge-shuttle.png" alt="RouteBridge 3D shuttle van" width="720" />
 
 <p>
 A role-based college transportation coordination platform for verified students, colleges, operators, drivers and parents.
