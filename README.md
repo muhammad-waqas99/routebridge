@@ -458,11 +458,7 @@ HackOdisha 6.0
 
 </div>
 
-## License
 
-No production license has been defined for this prototype yet. Contact the creator before reusing the project commercially.
-
----
 
 <div align="center">
 
