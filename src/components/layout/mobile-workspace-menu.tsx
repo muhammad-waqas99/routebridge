@@ -1,11 +1,12 @@
+
 'use client'
 
-import Image from 'next/image'
-import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 
-import { AppIcon } from './app-icon'
 import type { NavigationItem } from './app-shell'
+import { AppIcon } from './app-icon'
 
 type MobileWorkspaceMenuProps = {
   items: NavigationItem[]
@@ -15,57 +16,172 @@ type MobileWorkspaceMenuProps = {
   unreadCount: number
 }
 
-export function MobileWorkspaceMenu({ items, roleLabel, fullName, activePath, unreadCount }: MobileWorkspaceMenuProps) {
-  const [isOpen, setIsOpen] = useState(false)
+function getInitials(name: string) {
+  return name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join('')
+}
+
+export function MobileWorkspaceMenu({
+  items,
+  roleLabel,
+  fullName,
+  activePath,
+  unreadCount,
+}: MobileWorkspaceMenuProps) {
+  const [open, setOpen] = useState(false)
+  const pathname = usePathname()
 
   useEffect(() => {
-    if (!isOpen) return
+    setOpen(false)
+  }, [pathname])
 
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsOpen(false)
+  useEffect(() => {
+    if (!open) return
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
     }
 
-    document.addEventListener('keydown', closeOnEscape)
+    document.addEventListener('keydown', onKeyDown)
     document.body.style.overflow = 'hidden'
 
     return () => {
-      document.removeEventListener('keydown', closeOnEscape)
+      document.removeEventListener('keydown', onKeyDown)
       document.body.style.overflow = ''
     }
-  }, [isOpen])
+  }, [open])
 
   return (
-    <div className={`mobile-workspace-menu ${isOpen ? 'is-open' : ''}`}>
+    <>
       <button
-        aria-expanded={isOpen}
-        aria-label={isOpen ? 'Close workspace navigation' : 'Open workspace navigation'}
-        className="mobile-nav-button"
-        onClick={() => setIsOpen((open) => !open)}
         type="button"
+        aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
+        aria-expanded={open}
+        aria-controls="mobile-workspace-drawer"
+        onClick={() => setOpen((value) => !value)}
+        className="rb-menu-trigger"
       >
-        <span className={isOpen ? 'mobile-menu-logo' : 'mobile-menu-open-icon'}>
-          {isOpen ? <Image src="/routebridge-logo.svg" alt="RouteBridge" width={34} height={34} priority /> : <AppIcon name="menu" size={18} />}
+        <span
+          className={`rb-menu-lines ${open ? 'is-open' : ''}`}
+          aria-hidden="true"
+        >
+          <span />
+          <span />
+          <span />
         </span>
       </button>
 
-      {isOpen ? <button aria-label="Close workspace navigation" className="mobile-menu-backdrop" onClick={() => setIsOpen(false)} type="button" /> : null}
+      {open && (
+        <div className="rb-mobile-nav-layer">
 
-      <aside aria-label={`${roleLabel} mobile navigation`} className={`mobile-menu-panel ${isOpen ? 'is-open' : ''}`}>
-        <div className="mobile-menu-heading">
-          <span className="eyebrow">WORKSPACE</span>
-          <strong>{roleLabel}</strong>
-          <span>{fullName}</span>
+          <button
+            type="button"
+            aria-label="Close navigation menu"
+            className="rb-mobile-nav-backdrop"
+            onClick={() => setOpen(false)}
+          />
+
+          <aside
+            id="mobile-workspace-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${roleLabel} navigation`}
+            className="rb-mobile-drawer"
+          >
+
+            <div className="rb-mobile-drawer-head">
+              <div className="min-w-0">
+                <p className="rb-mobile-overline">WORKSPACE</p>
+                <p className="rb-mobile-role">{roleLabel}</p>
+              </div>
+
+              <button
+                type="button"
+                aria-label="Close navigation menu"
+                onClick={() => setOpen(false)}
+                className="rb-mobile-close"
+              >
+                <span aria-hidden="true" className="text-xl leading-none">
+                  ×
+                </span>
+              </button>
+            </div>
+
+            <div className="rb-mobile-user">
+              <span className="rb-mobile-avatar">
+                {getInitials(fullName)}
+              </span>
+
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold">
+                  {fullName}
+                </p>
+                <p className="mt-0.5 text-xs opacity-60">
+                  {roleLabel}
+                </p>
+              </div>
+            </div>
+
+            <nav
+              className="rb-mobile-nav-list"
+              aria-label={`${roleLabel} menu`}
+            >
+              <p className="rb-mobile-overline px-3 pb-2">
+                MENU
+              </p>
+
+              {items.map((item) => {
+                const isActive = activePath === item.href
+                const showCount =
+                  item.href === '/notifications' && unreadCount > 0
+
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setOpen(false)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`rb-mobile-nav-link ${
+                      isActive ? 'is-active' : ''
+                    }`}
+                  >
+                    <AppIcon name={item.icon} size={18} />
+
+                    <span className="min-w-0 flex-1">
+                      {item.label}
+                    </span>
+
+                    {showCount && (
+                      <span className="rb-mobile-count">
+                        {unreadCount}
+                      </span>
+                    )}
+
+                    {isActive && (
+                      <span className="rb-mobile-active-dot" />
+                    )}
+                  </Link>
+                )
+              })}
+            </nav>
+
+            <div className="rb-mobile-drawer-foot">
+              <div className="flex items-start gap-2">
+                <AppIcon name="shield" size={15} />
+
+                <p>
+                  Verified transport network. Approved routes and eligible requests only.
+                </p>
+              </div>
+            </div>
+
+          </aside>
         </div>
-        <nav className="mobile-menu-list">
-          {items.map((item) => (
-            <Link className={`nav-item ${activePath === item.href ? 'active' : ''}`} href={item.href} key={item.href} onClick={() => setIsOpen(false)}>
-              <AppIcon name={item.icon} />
-              <span>{item.label}</span>
-              {item.href === '/notifications' && unreadCount > 0 ? <span className="nav-unread-count">{unreadCount}</span> : null}
-            </Link>
-          ))}
-        </nav>
-      </aside>
-    </div>
+      )}
+    </>
   )
 }
