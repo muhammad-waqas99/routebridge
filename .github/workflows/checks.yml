@@ -33,6 +33,32 @@ jobs:
           PGPASSWORD: routebridge-ci
           PGDATABASE: routebridge_test
         run: node tests/postgres.mjs
+  supabase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start isolated Supabase with RouteBridge migrations
+        working-directory: ${{ runner.temp }}
+        run: |
+          supabase init --yes
+          mkdir -p supabase/migrations
+          cp "$GITHUB_WORKSPACE"/supabase/migrations/*.sql supabase/migrations/
+          supabase start -x studio,analytics,vector,edge-runtime,imgproxy,realtime,inbucket,storage-api > /dev/null
+      - name: Verify Auth, PostgREST, approvals and driver manifests
+        run: node tests/supabase.mjs
+      - name: Stop disposable stack
+        if: always()
+        working-directory: ${{ runner.temp }}
+        run: supabase stop --no-backup
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 20
