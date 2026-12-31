@@ -9,6 +9,7 @@ import { createClient } from '@/lib/supabase/server'
 import { AppIcon } from './app-icon'
 import { Brand } from './brand'
 import { MobileWorkspaceMenu } from './mobile-workspace-menu'
+import { getServiceClock } from '@/lib/serviceClock'
 import { ThemeControl } from './theme-control'
 
 export type NavigationItem = {
@@ -103,6 +104,7 @@ function getInitials(name: string) {
 }
 
 export async function AppShell({ profile, activePath, title, description, children, navigation }: AppShellProps) {
+  const clock = getServiceClock()
   const items = navigation ?? navigationByRole[profile.role]
   const roleLabel = roleLabels[profile.role]
   let unreadCount = 0
@@ -117,14 +119,14 @@ return (
   <div className="rb-app-shell flex min-h-screen">
 
     {/* SIDEBAR */}
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-[250px] flex-col overflow-y-auto border-r border-white/10 bg-[#191a18] text-white lg:flex">
+    <aside className="workspace-sidebar fixed inset-y-0 left-0 z-40 hidden w-[250px] flex-col overflow-y-auto border-r border-white/10 bg-[#191a18] text-white lg:flex">
 
       <div className="flex h-[76px] items-center border-b border-white/10 px-6">
         <Brand href={items[0]?.href ?? '/'} />
       </div>
 
       <div className="mx-4 mt-6 rounded-xl border border-white/10 bg-white/[0.04] p-4">
-        <p className="text-[10px] font-semibold uppercase tracking-[1.5px] text-white/40">
+        <p className="text-[10px] font-semibold uppercase tracking-[1.5px] text-white/60">
           Workspace
         </p>
 
@@ -138,7 +140,7 @@ return (
       </div>
 
       <div className="px-5 pb-3 pt-8">
-        <p className="text-[10px] font-semibold uppercase tracking-[1.5px] text-white/35">
+        <p className="text-[10px] font-semibold uppercase tracking-[1.5px] text-white/60">
           Menu
         </p>
       </div>
@@ -154,6 +156,7 @@ return (
             <Link
               key={item.href}
               href={item.href}
+              aria-current={isActive ? 'page' : undefined}
               className={`group flex min-h-[43px] items-center gap-3 rounded-lg px-3 text-[13px] font-medium transition-all ${
                 isActive
                   ? 'bg-[#f7c943] text-[#191a18] shadow-sm'
@@ -201,7 +204,7 @@ return (
             <p className="truncate text-xs font-semibold text-white">
               {profile.full_name}
             </p>
-            <p className="mt-1 text-[11px] text-white/45">
+            <p className="mt-1 text-[11px] text-white/60">
               {roleLabel}
             </p>
           </div>
@@ -295,6 +298,7 @@ return (
               {title}
             </h1>
 
+            {clock.simulated && <p className="eyebrow">Demo time · {clock.time} PKT</p>}
             {description && (
               <p className="rb-page-description mt-2 max-w-2xl text-[13px] leading-relaxed">
                 {description}

@@ -6,11 +6,10 @@ import { isLocalDataMode } from '@/lib/dataMode'
 import { createLocalClient } from '@/lib/local/client'
 
 export async function createClient(): Promise<SupabaseClient> {
+  const cookieStore = await cookies()
   if (isLocalDataMode()) {
     return createLocalClient() as unknown as SupabaseClient
   }
-
-  const cookieStore = await cookies()
 
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

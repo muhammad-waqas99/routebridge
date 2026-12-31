@@ -342,13 +342,9 @@ npm install
 
 ### Configure environment variables
 
-Create a `.env.local` file in the project root:
+Development defaults to the single-process local JSON demo. A temporary secret is generated when none is configured. For a morning walkthrough, set `ROUTEBRIDGE_DEMO_TIME=07:15` in `.env.local` and restart. Remove the override to use the current time in Karachi.
 
-```env
-ROUTEBRIDGE_SESSION_SECRET=replace-with-a-long-random-secret
-```
-
-The local JSON demo mode does not require Supabase for the main demo flow.
+Production requires an explicit `ROUTEBRIDGE_DATA_MODE`. For a shared deployment use `supabase` and supply `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` at build and runtime. Apply migrations to staging and verify roles with real Supabase Auth first. Keep local demo credentials and test fixtures out of shared deployments.
 
 ### Start development server
 
@@ -377,24 +373,40 @@ http://localhost:3005
 ### Verify the project
 
 ```bash
+npm test
 npm run lint
-npx tsc --noEmit
 npm run build
+npx tsc --noEmit
+npx playwright install chromium
+npm run test:browser
 ```
 
-### Run the production build
+Use Node 24. The browser tests run a disposable standalone copy on loopback port 3197. Rebuild after source changes. With Chrome installed you can skip the Chromium download and set `$env:PLAYWRIGHT_CHANNEL="chrome"` in PowerShell. The database CI job creates an empty PostgreSQL instance with a minimal Auth stub. Only run `tests/postgres-auth.sql` on an empty disposable database.
 
-Because the project uses standalone output:
+For PostgreSQL concurrency checks, start a fresh disposable local PostgreSQL 17 cluster, create an empty database named `routebridge_test`, then supply `PGHOST=127.0.0.1`, `PGDATABASE=routebridge_test`, `PGUSER`, `PGPORT` and `PGPASSWORD` in the test environment. Run `node tests/postgres.mjs`. It creates cluster roles and an Auth stub, applies migrations, loads fixtures, changes the test clock and exercises two independent connections. Discard the cluster afterwards. Never run this against a shared database or Supabase project.
+
+The browser suite checks the eight workspaces with three viewport sizes and three theme settings. It runs axe on light and dark phone and desktop views. Automated checks cover a subset of accessibility requirements.
+
+### Run the standalone build as a private demo
+
+After building, copy the static assets and start a single local process. This generates a new secret for each run. Quick login is only shown in local mode without a custom demo password. Setting `ROUTEBRIDGE_DEMO_PASSWORD` hides quick login and changes the password used for future resets. Use at least eight characters. Existing accounts retain their previous password until a reset.
 
 ```powershell
 $env:PORT="3000"
-$env:HOSTNAME="0.0.0.0"
+$env:HOSTNAME="127.0.0.1"
+$env:ROUTEBRIDGE_DATA_MODE="local"
+$env:ROUTEBRIDGE_SESSION_SECRET=node -p "require('node:crypto').randomBytes(32).toString('hex')"
+$env:ROUTEBRIDGE_DEMO_TIME="07:15"
+Copy-Item .next/static .next/standalone/.next/ -Recurse -Force
+Copy-Item public .next/standalone/ -Recurse -Force
 node .next/standalone/server.js
 ```
 
 ## Demo Data
 
-The hackathon prototype uses local JSON data for demonstration.
+The hackathon prototype uses local JSON data for demonstration. **Reset local demo data** replaces the entire running demo database with seed data, including accounts, approvals, bookings, incidents, notifications and audit history. Back up any data you want to retain first.
+
+After a reset at 07:15, sign in as the student and report a missed Eastfield Partner Connector at Eastfield Main Gate. Try Northbridge Express Corridor, Eastfield Campus Link or the emergency shuttle. Approve through the college workspace, then check the assigned driver and linked parent. The route line and stops remain visible if street tiles fail to load.
 
 Demo data contains:
 

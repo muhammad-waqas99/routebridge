@@ -1,5 +1,5 @@
 import { createClient } from './server'
-import { isLocalDataMode } from '../dataMode'
+import { canReserveTrip, getServiceClock } from '../serviceClock'
 
 type RouteRow = {
   id: string
@@ -90,10 +90,6 @@ function getRelation<T>(relation: T | T[] | null) {
   return Array.isArray(relation) ? relation[0] ?? null : relation
 }
 
-function getToday() {
-  return new Date().toISOString().slice(0, 10)
-}
-
 function formatRouteListItem(
   route: RouteRow,
   stops: StopRow[],
@@ -144,6 +140,7 @@ export async function getStudentRoutes() {
     .from('routes')
     .select('id, name, college_id, operator_id, origin_name, destination_name, estimated_duration_minutes, fare, geometry')
     .eq('college_id', student.college_id)
+    .eq('is_emergency', false)
     .eq('status', 'active')
     .order('name')
 
@@ -170,6 +167,7 @@ export async function getStudentRoutes() {
     return { routes: [], error: null }
   }
 
+  const clock = getServiceClock()
   const tripsQuery = supabase
     .from('trips')
     .select('id, route_id, service_date, departure_time, status, seat_capacity(total_seats, available_seats, reserved_seats, boarded_seats)')
@@ -182,7 +180,7 @@ export async function getStudentRoutes() {
       .select('id, route_id, name, sequence_number, latitude, longitude, scheduled_arrival_time')
       .in('route_id', routeIds)
       .order('sequence_number'),
-    (isLocalDataMode() ? tripsQuery : tripsQuery.eq('service_date', getToday())).order('service_date').order('departure_time'),
+    tripsQuery.eq('service_date', clock.date).order('departure_time'),
   ])
 
   if (stopsError || tripsError) {
@@ -190,9 +188,10 @@ export async function getStudentRoutes() {
     return { routes: [], error: 'Routes could not be loaded right now.' }
   }
 
+  const upcomingTrips = ((trips ?? []) as TripRow[]).filter((trip) => canReserveTrip(trip, clock))
   return {
     routes: (routes as RouteRow[]).map((route) =>
-      formatRouteListItem(route, (stops ?? []) as StopRow[], (trips ?? []) as TripRow[], college, operatorById.get(route.operator_id) ?? null),
+      formatRouteListItem(route, (stops ?? []) as StopRow[], upcomingTrips, college, operatorById.get(route.operator_id) ?? null),
     ),
     error: null,
   }
@@ -221,6 +220,7 @@ export async function getStudentRoute(routeId: string) {
     .select('id, name, college_id, operator_id, origin_name, destination_name, estimated_duration_minutes, fare, geometry')
     .eq('id', routeId)
     .eq('college_id', student.college_id)
+    .eq('is_emergency', false)
     .eq('status', 'active')
     .maybeSingle()
 
@@ -228,6 +228,7 @@ export async function getStudentRoute(routeId: string) {
     return { route: null, error: 'This route is not available for your college.' }
   }
 
+  const clock = getServiceClock()
   const tripsQuery = supabase
     .from('trips')
     .select('id, route_id, service_date, departure_time, status, vehicles(name, registration_number), seat_capacity(total_seats, available_seats, reserved_seats, boarded_seats)')
@@ -240,7 +241,7 @@ export async function getStudentRoute(routeId: string) {
       .select('id, route_id, name, sequence_number, latitude, longitude, scheduled_arrival_time')
       .eq('route_id', routeId)
       .order('sequence_number'),
-    (isLocalDataMode() ? tripsQuery : tripsQuery.eq('service_date', getToday())).order('service_date').order('departure_time'),
+    tripsQuery.eq('service_date', clock.date).order('departure_time'),
     supabase.from('colleges').select('name, code').eq('id', student.college_id).maybeSingle(),
     supabase.from('operators').select('name').eq('id', route.operator_id).maybeSingle(),
   ])
@@ -252,7 +253,7 @@ export async function getStudentRoute(routeId: string) {
 
   const typedRoute = route as RouteRow
   const typedStops = (stops ?? []) as StopRow[]
-  const typedTrips = (trips ?? []) as TripRow[]
+  const typedTrips = ((trips ?? []) as TripRow[]).filter((trip) => canReserveTrip(trip, clock))
 
   return {
     route: {

@@ -8,11 +8,15 @@ const initialState: DemoResetState = { success: false, message: '' }
 
 export function ResetDemoDataForm() {
   const [confirming, setConfirming] = useState(false)
-  const [state, formAction, pending] = useActionState(resetDemoDataAction, initialState)
+  const [state, formAction, pending] = useActionState(async (previous: DemoResetState, data: FormData) => {
+    const result = await resetDemoDataAction(previous, data)
+    if (result.success) setConfirming(false)
+    return result
+  }, initialState)
 
   return (
     <div className="actions">
-      {!confirming || state.success ? (
+      {!confirming ? (
         <button className="btn btn-danger" onClick={() => setConfirming(true)} type="button">
           Reset local demo data
         </button>
@@ -26,7 +30,7 @@ export function ResetDemoDataForm() {
           </button>
         </form>
       )}
-      {state.message && !state.success ? (
+      {state.message && (!confirming || !state.success) ? (
         <p className={`notice ${state.success ? 'success' : 'warning'}`} role="status">
           {state.message}
         </p>

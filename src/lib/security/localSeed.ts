@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { hashPassword } from './password'
+import { getServiceClock } from '../serviceClock'
 
 export type SeedDatabase = Record<string, any> & {
   meta: {
@@ -9,6 +10,8 @@ export type SeedDatabase = Record<string, any> & {
     mapArea: string
   }
 }
+
+export const emergencyRouteId = '50000000-0000-0000-0000-000000000006'
 
 export const SEEDED_USER_IDS = new Set([
   '10000000-0000-0000-0000-000000000001',
@@ -41,7 +44,7 @@ export function resolveSeedPassword(): string {
 
 export async function buildCleanSeedDatabase(preserveUserVersion?: { userId: string; sessionVersion: number }): Promise<SeedDatabase> {
   const passwordHash = await hashPassword(resolveSeedPassword())
-  const today = new Date().toISOString().slice(0, 10)
+  const today = getServiceClock().date
   const now = new Date().toISOString()
 
   const seededUsers = [
@@ -142,6 +145,7 @@ export async function buildCleanSeedDatabase(preserveUserVersion?: { userId: str
       { id: '50000000-0000-0000-0000-000000000001', college_id: '20000000-0000-0000-0000-000000000001', operator_id: '30000000-0000-0000-0000-000000000001', name: 'Northbridge Main Corridor', origin_name: 'Northbridge Residential Gate', destination_name: 'Northbridge College', estimated_duration_minutes: 28, fare: 80, status: 'active', geometry: [[24.85, 66.99], [24.8525, 66.9925], [24.855, 66.996], [24.8575, 66.998], [24.86, 67]] },
       { id: '50000000-0000-0000-0000-000000000002', college_id: '20000000-0000-0000-0000-000000000001', operator_id: '30000000-0000-0000-0000-000000000001', name: 'Northbridge Express Corridor', origin_name: 'Northbridge Market Stop', destination_name: 'Northbridge College', estimated_duration_minutes: 20, fare: 100, status: 'active', geometry: [[24.852, 66.998], [24.854, 66.999], [24.856, 67.001], [24.858, 67.0015], [24.86, 67]] },
       { id: '50000000-0000-0000-0000-000000000003', college_id: '20000000-0000-0000-0000-000000000001', operator_id: '30000000-0000-0000-0000-000000000002', name: 'Eastfield Partner Connector', origin_name: 'Eastfield Main Gate', destination_name: 'Northbridge College', estimated_duration_minutes: 32, fare: 120, status: 'active', geometry: [[24.87, 67.015], [24.868, 67.009], [24.865, 67.006], [24.862, 67.003], [24.86, 67]] },
+      { id: '50000000-0000-0000-0000-000000000007', college_id: '20000000-0000-0000-0000-000000000002', operator_id: '30000000-0000-0000-0000-000000000002', name: 'Eastfield Campus Link', origin_name: 'Eastfield Main Gate', destination_name: 'Northbridge College', estimated_duration_minutes: 32, fare: 120, status: 'active', geometry: [[24.87, 67.015], [24.868, 67.009], [24.865, 67.006], [24.862, 67.003], [24.86, 67]] },
       { id: '50000000-0000-0000-0000-000000000004', college_id: '20000000-0000-0000-0000-000000000002', operator_id: '30000000-0000-0000-0000-000000000002', name: 'Eastfield Main Corridor', origin_name: 'Eastfield Residential Gate', destination_name: 'Eastfield Institute', estimated_duration_minutes: 25, fare: 80, status: 'active', geometry: [[24.88, 67.02], [24.8775, 67.0185], [24.875, 67.017], [24.8725, 67.016], [24.87, 67.015]] },
       { id: '50000000-0000-0000-0000-000000000005', college_id: '20000000-0000-0000-0000-000000000001', operator_id: '30000000-0000-0000-0000-000000000001', name: 'Northbridge West Feeder', origin_name: 'Northbridge West Gate', destination_name: 'Northbridge College', estimated_duration_minutes: 30, fare: 90, status: 'active', geometry: [[24.865, 66.985], [24.864, 66.989], [24.862, 66.993], [24.86, 67]] },
       { id: '50000000-0000-0000-0000-000000000006', college_id: '20000000-0000-0000-0000-000000000001', operator_id: '30000000-0000-0000-0000-000000000001', name: 'Northbridge Emergency Shuttle', origin_name: 'Civic Center Stop', destination_name: 'Northbridge College', estimated_duration_minutes: 16, fare: 150, status: 'active', geometry: [[24.857, 67.002], [24.858, 67.0015], [24.859, 67.0008], [24.86, 67]] },
@@ -154,8 +158,11 @@ export async function buildCleanSeedDatabase(preserveUserVersion?: { userId: str
       { id: '52000000-0000-0000-0000-000000000002', route_id: '50000000-0000-0000-0000-000000000002', name: 'Civic Center Stop', sequence_number: 2, latitude: 24.857, longitude: 67.002, scheduled_arrival_time: '08:08' },
       { id: '52000000-0000-0000-0000-000000000003', route_id: '50000000-0000-0000-0000-000000000002', name: 'Northbridge College Gate', sequence_number: 3, latitude: 24.86, longitude: 67, scheduled_arrival_time: '08:20' },
       { id: '53000000-0000-0000-0000-000000000001', route_id: '50000000-0000-0000-0000-000000000003', name: 'Eastfield Main Gate', sequence_number: 1, latitude: 24.87, longitude: 67.015, scheduled_arrival_time: '07:10' },
+      { id: '57000000-0000-0000-0000-000000000001', route_id: '50000000-0000-0000-0000-000000000007', name: 'Eastfield Main Gate', sequence_number: 1, latitude: 24.87, longitude: 67.015, scheduled_arrival_time: '08:10' },
       { id: '53000000-0000-0000-0000-000000000002', route_id: '50000000-0000-0000-0000-000000000003', name: 'Eastfield Junction', sequence_number: 2, latitude: 24.868, longitude: 67.009, scheduled_arrival_time: '07:20' },
+      { id: '57000000-0000-0000-0000-000000000002', route_id: '50000000-0000-0000-0000-000000000007', name: 'Eastfield Junction', sequence_number: 2, latitude: 24.868, longitude: 67.009, scheduled_arrival_time: '08:20' },
       { id: '53000000-0000-0000-0000-000000000003', route_id: '50000000-0000-0000-0000-000000000003', name: 'Northbridge College Gate', sequence_number: 3, latitude: 24.86, longitude: 67, scheduled_arrival_time: '07:42' },
+      { id: '57000000-0000-0000-0000-000000000003', route_id: '50000000-0000-0000-0000-000000000007', name: 'Northbridge College Gate', sequence_number: 3, latitude: 24.86, longitude: 67, scheduled_arrival_time: '08:42' },
       { id: '54000000-0000-0000-0000-000000000001', route_id: '50000000-0000-0000-0000-000000000004', name: 'Eastfield Residential Gate', sequence_number: 1, latitude: 24.88, longitude: 67.02, scheduled_arrival_time: '07:30' },
       { id: '54000000-0000-0000-0000-000000000002', route_id: '50000000-0000-0000-0000-000000000004', name: 'Eastfield Junction', sequence_number: 2, latitude: 24.875, longitude: 67.017, scheduled_arrival_time: '07:40' },
       { id: '54000000-0000-0000-0000-000000000003', route_id: '50000000-0000-0000-0000-000000000004', name: 'Eastfield Institute Gate', sequence_number: 3, latitude: 24.87, longitude: 67.015, scheduled_arrival_time: '07:55' },
@@ -169,6 +176,7 @@ export async function buildCleanSeedDatabase(preserveUserVersion?: { userId: str
       { id: '60000000-0000-0000-0000-000000000001', route_id: '50000000-0000-0000-0000-000000000001', vehicle_id: '31000000-0000-0000-0000-000000000001', driver_user_id: '10000000-0000-0000-0000-000000000006', service_date: today, departure_time: '07:25', status: 'scheduled', started_at: null, completed_at: null },
       { id: '60000000-0000-0000-0000-000000000002', route_id: '50000000-0000-0000-0000-000000000002', vehicle_id: '31000000-0000-0000-0000-000000000002', driver_user_id: '10000000-0000-0000-0000-000000000006', service_date: today, departure_time: '08:00', status: 'scheduled', started_at: null, completed_at: null },
       { id: '60000000-0000-0000-0000-000000000003', route_id: '50000000-0000-0000-0000-000000000003', vehicle_id: '31000000-0000-0000-0000-000000000003', driver_user_id: '10000000-0000-0000-0000-000000000016', service_date: today, departure_time: '07:10', status: 'scheduled', started_at: null, completed_at: null },
+      { id: '60000000-0000-0000-0000-000000000007', route_id: '50000000-0000-0000-0000-000000000007', vehicle_id: '31000000-0000-0000-0000-000000000003', driver_user_id: '10000000-0000-0000-0000-000000000016', service_date: today, departure_time: '08:10', status: 'scheduled', started_at: null, completed_at: null },
       { id: '60000000-0000-0000-0000-000000000004', route_id: '50000000-0000-0000-0000-000000000004', vehicle_id: '31000000-0000-0000-0000-000000000003', driver_user_id: '10000000-0000-0000-0000-000000000016', service_date: today, departure_time: '07:30', status: 'scheduled', started_at: null, completed_at: null },
       { id: '60000000-0000-0000-0000-000000000006', route_id: '50000000-0000-0000-0000-000000000006', vehicle_id: '31000000-0000-0000-0000-000000000002', driver_user_id: '10000000-0000-0000-0000-000000000006', service_date: today, departure_time: '08:25', status: 'scheduled', started_at: null, completed_at: null },
     ],

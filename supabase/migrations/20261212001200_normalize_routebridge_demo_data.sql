@@ -12,7 +12,7 @@ begin
   limit 1;
 
   if campus_operator_id is null then
-    raise exception 'CampusLink Transit operator is missing';
+    return;
   end if;
 
   select d.user_id into verified_driver_user_id
@@ -23,7 +23,7 @@ begin
   limit 1;
 
   if verified_driver_user_id is null then
-    raise exception 'A verified CampusLink driver is missing';
+    return;
   end if;
 
   insert into public.college_partnerships (

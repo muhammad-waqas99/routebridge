@@ -34,12 +34,15 @@ function isCoordinate(value: unknown): value is Coordinate {
 
 function RouteMapCanvas({ routePath, mappedStops }: { routePath: Coordinate[]; mappedStops: Array<RouteMapStop & { latitude: number; longitude: number }> }) {
   const mapHostRef = useRef<HTMLDivElement | null>(null)
+  const statusRef = useRef<HTMLDivElement | null>(null)
   const routePathKey = routePath.map(([latitude, longitude]) => `${latitude}:${longitude}`).join('|')
   const stopsKey = mappedStops.map((stop) => `${stop.id}:${stop.latitude}:${stop.longitude}`).join('|')
 
   useEffect(() => {
     const host = mapHostRef.current
-    if (!host || !routePath.length) return
+    const status = statusRef.current
+    if (!host || !status || !routePath.length) return
+    status.textContent = ''
 
     let map: LeafletMap | null = null
     let frameId = 0
@@ -51,6 +54,8 @@ function RouteMapCanvas({ routePath, mappedStops }: { routePath: Coordinate[]; m
 
       tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      }).on('tileerror', () => {
+        status.textContent = 'Street map unavailable. Route and stops are still shown.'
       }).addTo(map)
 
       leafletPolyline(routePath, { color: '#F4C542', weight: 5 }).addTo(map)
@@ -65,6 +70,11 @@ function RouteMapCanvas({ routePath, mappedStops }: { routePath: Coordinate[]; m
       }).addTo(map).bindPopup('Scheduled shuttle start')
 
       mappedStops.forEach((stop) => {
+        const popup = document.createElement('div')
+        const title = document.createElement('strong')
+        title.textContent = stop.name
+        popup.append(title, document.createElement('br'), 'Stop ' + stop.sequenceNumber,
+          document.createElement('br'), 'Arrival: ' + formatTime(stop.scheduledArrivalTime))
         leafletMarker([stop.latitude, stop.longitude], {
           icon: divIcon({
             className: 'route-stop-marker',
@@ -74,7 +84,7 @@ function RouteMapCanvas({ routePath, mappedStops }: { routePath: Coordinate[]; m
           }),
         })
           .addTo(map as LeafletMap)
-          .bindPopup(`<strong>${stop.name}</strong><br />Stop ${stop.sequenceNumber}<br />Arrival: ${formatTime(stop.scheduledArrivalTime)}`)
+          .bindPopup(popup)
       })
 
       frameId = window.requestAnimationFrame(() => {
@@ -86,7 +96,9 @@ function RouteMapCanvas({ routePath, mappedStops }: { routePath: Coordinate[]; m
         }
       })
     } catch {
+      status.textContent = 'Map unavailable. See the scheduled stops below.'
       map?.remove()
+      map = null
       host.replaceChildren()
     }
 
@@ -97,7 +109,12 @@ function RouteMapCanvas({ routePath, mappedStops }: { routePath: Coordinate[]; m
     }
   }, [mappedStops, routePath, routePathKey, stopsKey])
 
-  return <div className="rb-leaflet" ref={mapHostRef} />
+  return (
+    <>
+      <div className="rb-leaflet" ref={mapHostRef} />
+      <div role="status" className="absolute inset-x-2 bottom-6 z-[500] rounded bg-white p-2 text-center text-sm text-black empty:hidden" ref={statusRef} />
+    </>
+  )
 }
 
 export function RouteMap({ stops, geometry }: RouteMapProps) {

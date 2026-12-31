@@ -13,5 +13,5 @@ export default async function NotificationsPage() {
   const { profile } = await requireRole(['student', 'parent_guardian', 'operator', 'driver', 'college_admin', 'partner_admin', 'public_transport_admin', 'super_admin'])
   const notificationsResult = await getNotifications(await createClient())
 
-  return <AppShell profile={profile} activePath="/notifications" title="Notifications" description="Role-relevant updates for approvals, trips, incidents and transport changes."><NotificationList notifications={notificationsResult.notifications} /></AppShell>
+  return <AppShell profile={profile} activePath="/notifications" title="Notifications" description="Role-relevant updates for approvals, trips, incidents and transport changes."><NotificationList showHeader={false} notifications={notificationsResult.notifications} /></AppShell>
 }

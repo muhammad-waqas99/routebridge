@@ -47,41 +47,35 @@ export function CustomSelect({
   const selectedIndex = options.findIndex((option) => option.value === selectedValue)
 
   useEffect(() => {
-    function handlePointerDown(event: PointerEvent) {
-      if (!rootRef.current?.contains(event.target as Node)) {
-        setOpen(false)
-      }
+    if (!open) return
+    const root = rootRef.current
+    function closeOutside(event: PointerEvent) {
+      if (!root?.contains(event.target as Node)) setOpen(false)
     }
+    document.addEventListener('pointerdown', closeOutside)
+    return () => document.removeEventListener('pointerdown', closeOutside)
+  }, [open])
 
-    function handleKeyDown(event: KeyboardEvent) {
-      if (!open) return
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        setOpen(false)
-        buttonRef.current?.focus()
-        return
-      }
-      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-        event.preventDefault()
-        const direction = event.key === 'ArrowDown' ? 1 : -1
-        const nextIndex = selectedIndex < 0
-          ? direction > 0 ? 0 : options.length - 1
-          : (selectedIndex + direction + options.length) % options.length
-        const nextOption = options[nextIndex]
-        if (nextOption) {
-          if (value === undefined) setInternalValue(nextOption.value)
-          onValueChange?.(nextOption.value)
-        }
-      }
+  useEffect(() => {
+    const form = buttonRef.current?.form
+    function reset() {
+      if (value === undefined) setInternalValue(defaultValue)
+      setOpen(false)
     }
+    form?.addEventListener('reset', reset)
+    return () => form?.removeEventListener('reset', reset)
+  }, [defaultValue, value])
 
-    document.addEventListener('pointerdown', handlePointerDown)
-    document.addEventListener('keydown', handleKeyDown)
-    return () => {
-      document.removeEventListener('pointerdown', handlePointerDown)
-      document.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [onValueChange, open, options, selectedIndex, value])
+  const openingIndex = useRef(0)
+
+  function showOptions(index: number) {
+    openingIndex.current = index
+    setOpen(true)
+  }
+
+  useEffect(() => {
+    if (open) rootRef.current?.querySelectorAll<HTMLButtonElement>('[role="option"]')[openingIndex.current]?.focus()
+  }, [open])
 
   function selectValue(nextValue: string) {
     if (value === undefined) setInternalValue(nextValue)
@@ -91,21 +85,50 @@ export function CustomSelect({
   }
 
   return (
-    <div className="custom-select" ref={rootRef}>
+    <div
+      className="custom-select"
+      ref={rootRef}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
+      }}
+      onKeyDown={(event) => {
+        if (!open) return
+        if (event.key === 'Escape') {
+          event.preventDefault()
+          event.stopPropagation()
+          setOpen(false)
+          buttonRef.current?.focus()
+          return
+        }
+        const items = event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="option"]')
+        if (!items.length) return
+        const index = Array.from(items).findIndex(item => item === document.activeElement)
+        const positions: Record<string, number> = {
+          ArrowDown: (index + 1) % items.length,
+          ArrowUp: (index - 1 + items.length) % items.length,
+          Home: 0,
+          End: items.length - 1,
+        }
+        if (Object.hasOwn(positions, event.key)) {
+          event.preventDefault()
+          items[positions[event.key]].focus()
+        }
+      }}
+    >
       <input name={name} required={required} type="hidden" value={selectedValue} />
       <button
-        aria-controls={menuId}
+        aria-controls={open ? menuId : undefined}
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-label={selectedOption?.label ?? placeholder}
         className={`select custom-select-trigger ${className}`.trim()}
         disabled={disabled}
         id={selectId}
-        onClick={() => setOpen((current) => !current)}
+        onClick={() => open ? setOpen(false) : showOptions(Math.max(0, selectedIndex))}
         onKeyDown={(event) => {
-          if (event.key === 'Enter' || event.key === ' ') {
+          if (!open && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
             event.preventDefault()
-            setOpen(true)
+            showOptions(selectedIndex >= 0 ? selectedIndex : event.key === 'ArrowDown' ? 0 : options.length - 1)
           }
         }}
         ref={buttonRef}
@@ -125,6 +148,7 @@ export function CustomSelect({
               key={option.value}
               onClick={() => selectValue(option.value)}
               role="option"
+              tabIndex={-1}
               type="button"
             >
               <span>{option.label}</span>

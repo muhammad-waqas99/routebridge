@@ -1,6 +1,7 @@
 import { createClient } from './server'
 import { getStudentBookings } from './bookings'
 import { createRecommendationsForRequest, getRecommendationsForRequest, type Recommendation } from './recommendations'
+import { getServiceClock } from '../serviceClock'
 import { isLocalDataMode } from '../dataMode'
 
 type RouteRow = {
@@ -51,10 +52,6 @@ export type MissedBusRequestSummary = {
   recommendations: Recommendation[]
 }
 
-function getToday() {
-  return new Date().toISOString().slice(0, 10)
-}
-
 export async function getMissedBusOptions() {
   const supabase = await createClient()
   const { data: userData, error: userError } = await supabase.auth.getUser()
@@ -77,6 +74,7 @@ export async function getMissedBusOptions() {
     .from('routes')
     .select('id, name, origin_name, destination_name')
     .eq('college_id', student.college_id)
+    .eq('is_emergency', false)
     .eq('status', 'active')
 
   if (routesError) {
@@ -96,17 +94,24 @@ export async function getMissedBusOptions() {
         .order('departure_time')
     : null
 
+  const activeRequests = supabase
+    .from('missed_bus_requests')
+    .select('id, original_trip_id, pickup_stop_id, status, reason, requested_at')
+    .eq('student_user_id', userData.user.id)
+    .in('status', ['open', 'matching'])
+    .order('requested_at', { ascending: false })
+    .limit(1)
+
+  if (!isLocalDataMode()) {
+    const { error } = await supabase.rpc('expire_my_missed_requests')
+    if (error) return { trips: [], request: null, recommendations: [], error: 'Could not refresh missed-bus requests.' }
+  }
+
   const [{ data: trips, error: tripsError }, { data: requests, error: requestError }] = await Promise.all([
     tripsQuery
-      ? (isLocalDataMode() ? tripsQuery : tripsQuery.eq('service_date', getToday()))
+      ? tripsQuery.eq('service_date', getServiceClock().date)
       : Promise.resolve({ data: [], error: null }),
-    supabase
-      .from('missed_bus_requests')
-      .select('id, original_trip_id, pickup_stop_id, status, reason, requested_at')
-      .eq('student_user_id', userData.user.id)
-      .in('status', ['open', 'matching', 'resolved'])
-      .order('requested_at', { ascending: false })
-      .limit(1),
+    activeRequests,
   ])
 
   if (tripsError || requestError) {
@@ -147,15 +152,11 @@ export async function getMissedBusOptions() {
       }
     : null
   let recommendationResult = requestSummary
-    ? await getRecommendationsForRequest(supabase, requestSummary.id)
+    ? await getRecommendationsForRequest(supabase, requestSummary)
     : { recommendations: [], error: null }
 
   if (requestSummary && requestSummary.status === 'open' && !recommendationResult.error && !recommendationResult.recommendations.length) {
-    const retryResult = await createRecommendationsForRequest(supabase, {
-      requestId: requestSummary.id,
-      originalTripId: requestSummary.tripId,
-      collegeId: student.college_id,
-    })
+    const retryResult = await createRecommendationsForRequest(supabase, requestSummary)
 
     if (retryResult.error) {
       return {
@@ -166,7 +167,7 @@ export async function getMissedBusOptions() {
       }
     }
 
-    recommendationResult = await getRecommendationsForRequest(supabase, requestSummary.id)
+    recommendationResult = await getRecommendationsForRequest(supabase, requestSummary)
   }
 
   if (recommendationResult.error) {

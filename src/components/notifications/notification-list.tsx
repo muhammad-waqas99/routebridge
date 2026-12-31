@@ -1,3 +1,4 @@
+import { OperationForm } from '@/components/ui/operation-form'
 import { markNotificationReadAction } from '@/app/actions/operations'
 import type { NotificationItem } from '@/lib/supabase/operations'
 import { formatDateTime } from '@/lib/formatters'
@@ -17,15 +18,22 @@ function getNotificationDetails(data: Record<string, unknown>) {
   return null
 }
 
-export function NotificationList({ notifications }: { notifications: NotificationItem[] }) {
+type NotificationListProps = {
+  notifications: NotificationItem[]
+  showHeader?: boolean
+}
+
+export function NotificationList({ notifications, showHeader = true }: NotificationListProps) {
   return (
     <section className="panel panel-pad">
-      <div className="panel-head">
-        <div>
-          <h2 className="panel-title">Notifications</h2>
-          <p className="panel-sub">Updates relevant to this account.</p>
+      {showHeader && (
+        <div className="panel-head">
+          <div>
+            <h2 className="panel-title">Notifications</h2>
+            <p className="panel-sub">Updates relevant to this account.</p>
+          </div>
         </div>
-      </div>
+      )}
       <div className="timeline-list">
         {notifications.length ? notifications.map((notification) => (
           <article className="timeline-row notification-card" key={notification.id}>
@@ -39,10 +47,10 @@ export function NotificationList({ notifications }: { notifications: Notificatio
             <div className="notification-actions">
               <span className="badge">{notification.readAt ? 'Read' : 'Unread'}</span>
               {!notification.readAt ? (
-                <form action={markNotificationReadAction}>
+                <OperationForm action={markNotificationReadAction}>
                   <input name="notificationId" type="hidden" value={notification.id} />
                   <button aria-label="Mark notification as read" className="btn btn-quiet btn-small icon-only-button" title="Mark as read" type="submit"><AppIcon name="check" size={15} /></button>
-                </form>
+                </OperationForm>
               ) : null}
             </div>
           </article>

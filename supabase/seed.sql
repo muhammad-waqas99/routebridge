@@ -1,5 +1,7 @@
 begin;
 
+set local timezone = 'Asia/Karachi';
+
 insert into auth.users (
   id,
   aud,
@@ -108,13 +110,31 @@ values
   ('55000000-0000-0000-0000-000000000003', '50000000-0000-0000-0000-000000000005', 'Northbridge College Gate', 3, 24.8600, 67.0000, '08:05')
 on conflict (id) do nothing;
 
+update public.users set college_id = '20000000-0000-0000-0000-000000000001'
+where id = '10000000-0000-0000-0000-000000000004' and college_id is null;
+update public.users set college_id = '20000000-0000-0000-0000-000000000002'
+where id = '10000000-0000-0000-0000-000000000005' and college_id is null;
+update public.operators set owner_user_id = '10000000-0000-0000-0000-000000000008'
+where id = '30000000-0000-0000-0000-000000000001' and owner_user_id is null;
+
+insert into public.routes (id, college_id, operator_id, name, origin_name, destination_name, estimated_duration_minutes, fare, status, is_emergency)
+values ('50000000-0000-0000-0000-000000000006', '20000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-000000000001', 'Northbridge Emergency Shuttle', 'Civic Center Stop', 'Northbridge College', 16, 150, 'active', true)
+on conflict (id) do nothing;
+
+insert into public.stops (id, route_id, name, sequence_number, latitude, longitude, scheduled_arrival_time)
+values
+  ('56000000-0000-0000-0000-000000000001', '50000000-0000-0000-0000-000000000006', 'Civic Center Stop', 1, 24.857, 67.002, '08:25'),
+  ('56000000-0000-0000-0000-000000000002', '50000000-0000-0000-0000-000000000006', 'Northbridge College Gate', 2, 24.86, 67, '08:41')
+on conflict (id) do nothing;
+
 insert into public.trips (id, route_id, vehicle_id, driver_user_id, service_date, departure_time, status, started_at)
 values
   ('60000000-0000-0000-0000-000000000001', '50000000-0000-0000-0000-000000000001', '31000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000006', current_date, '07:25', 'in_progress', now()),
   ('60000000-0000-0000-0000-000000000002', '50000000-0000-0000-0000-000000000002', '31000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000006', current_date, '08:00', 'scheduled', null),
   ('60000000-0000-0000-0000-000000000003', '50000000-0000-0000-0000-000000000003', '31000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000006', current_date, '07:10', 'scheduled', null),
   ('60000000-0000-0000-0000-000000000004', '50000000-0000-0000-0000-000000000004', '31000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000006', current_date, '07:30', 'scheduled', null),
-  ('60000000-0000-0000-0000-000000000005', '50000000-0000-0000-0000-000000000005', '31000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000006', current_date, '07:35', 'cancelled', null)
+  ('60000000-0000-0000-0000-000000000005', '50000000-0000-0000-0000-000000000005', '31000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000006', current_date, '07:35', 'cancelled', null),
+  ('60000000-0000-0000-0000-000000000006', '50000000-0000-0000-0000-000000000006', '31000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000006', current_date, '08:25', 'scheduled', null)
 on conflict (id) do nothing;
 
 insert into public.bookings (id, student_user_id, trip_id, pickup_stop_id, dropoff_stop_id, status, approved_at, boarded_at)
@@ -136,7 +156,7 @@ values
 on conflict (id) do nothing;
 
 insert into public.missed_bus_requests (id, student_user_id, original_trip_id, pickup_stop_id, status, reason)
-values ('90000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', '60000000-0000-0000-0000-000000000001', '51000000-0000-0000-0000-000000000001', 'matching', 'Student missed the scheduled shuttle')
+values ('90000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', '60000000-0000-0000-0000-000000000001', '51000000-0000-0000-0000-000000000001', 'expired', 'Student missed the scheduled shuttle')
 on conflict (id) do nothing;
 
 insert into public.alternative_recommendations (id, missed_bus_request_id, recommendation_type, trip_id, public_transport_route_id, score, rank, reason, status)

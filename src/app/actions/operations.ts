@@ -157,8 +157,9 @@ export async function requestPartnershipAction(formData: FormData) {
   await requireRole(['college_admin', 'operator', 'super_admin'])
   const sourceId = uuid.safeParse(formData.get('sourceCollegeId'))
   const partnerId = uuid.safeParse(formData.get('partnerCollegeId'))
-  if (!sourceId.success || !partnerId.success) return
-  await (await createClient()).rpc('request_partnership', { source_id: sourceId.data, partner_id: partnerId.data })
+  if (!sourceId.success || !partnerId.success) return 'Choose both colleges.'
+  const { error } = await (await createClient()).rpc('request_partnership', { source_id: sourceId.data, partner_id: partnerId.data })
+  if (error) return 'Could not request the partnership. Check for an existing request.'
   revalidatePath('/admin/college')
   revalidatePath('/admin/partnerships')
   revalidatePath('/admin/partner')
@@ -170,8 +171,9 @@ export async function decidePartnershipAction(formData: FormData) {
   await requireRole(['college_admin', 'partner_admin', 'operator', 'super_admin'])
   const partnershipId = uuid.safeParse(formData.get('partnershipId'))
   const decision = z.enum(['approve', 'reject', 'suspend', 'expire']).safeParse(formData.get('decision'))
-  if (!partnershipId.success || !decision.success) return
-  await (await createClient()).rpc('decide_partnership', { partnership_id: partnershipId.data, decision: decision.data })
+  if (!partnershipId.success || !decision.success) return 'Select a valid partnership and decision.'
+  const { error } = await (await createClient()).rpc('decide_partnership', { partnership_id: partnershipId.data, decision: decision.data })
+  if (error) return 'Could not update the partnership. Refresh to check its current status.'
   revalidatePath('/admin/college')
   revalidatePath('/admin/partnerships')
   revalidatePath('/admin/partner')
@@ -186,13 +188,13 @@ export async function reviewEmergencyTransportAction(formData: FormData) {
   const approvalId = uuid.safeParse(formData.get('approvalId'))
   const decision = z.enum(['approve', 'reject']).safeParse(formData.get('decision'))
   const notes = z.string().trim().max(500).safeParse(formData.get('notes') ?? '')
-  if (!approvalId.success || !decision.success || !notes.success) return
+  if (!approvalId.success || !decision.success || !notes.success) return 'Choose a decision and keep notes under 501 characters.'
   const { error } = await (await createClient()).rpc('review_emergency_transport', {
     approval_id: approvalId.data,
     decision: decision.data,
     decision_notes: notes.data,
   })
-  if (error) return
+  if (error) return 'Could not save the decision. Check the trip, remaining seats and approval status.'
   revalidatePath('/admin/college')
   revalidatePath('/operator')
   revalidatePath('/missed-bus')
@@ -209,14 +211,15 @@ export async function reportIncidentAction(formData: FormData) {
   const kindParsed = z.string().trim().min(2).max(80).safeParse(formData.get('incidentType'))
   const severityParsed = z.enum(['low', 'medium', 'high', 'critical']).safeParse(formData.get('severity'))
   const descriptionParsed = z.string().trim().min(5).max(1000).safeParse(formData.get('description'))
-  if (!tripParsed.success || !bookingParsed.success || !kindParsed.success || !severityParsed.success || !descriptionParsed.success) return
-  await (await createClient()).rpc('report_incident', {
+  if (!tripParsed.success || !bookingParsed.success || !kindParsed.success || !severityParsed.success || !descriptionParsed.success) return 'Enter an incident type (2–80 characters) and description (5–1000 characters).'
+  const { error } = await (await createClient()).rpc('report_incident', {
     trip_identifier: tripParsed.data,
     booking_identifier: bookingParsed.data,
     incident_kind: kindParsed.data,
     incident_severity: severityParsed.data,
     incident_description: descriptionParsed.data,
   })
+  if (error) return 'Incident could not be submitted. Check the trip or booking and try again.'
   revalidatePath('/bookings')
   revalidatePath('/driver')
   revalidatePath('/operator')
@@ -233,12 +236,13 @@ export async function updateIncidentAction(formData: FormData) {
   const incidentId = uuid.safeParse(formData.get('incidentId'))
   const nextStatus = z.enum(['open', 'investigating', 'resolved', 'closed']).safeParse(formData.get('status'))
   const notes = z.string().trim().max(500).safeParse(formData.get('notes') ?? '')
-  if (!incidentId.success || !nextStatus.success || !notes.success) return
-  await (await createClient()).rpc('update_incident_status', {
+  if (!incidentId.success || !nextStatus.success || !notes.success) return 'Choose an incident status and keep notes under 501 characters.'
+  const { error } = await (await createClient()).rpc('update_incident_status', {
     incident_identifier: incidentId.data,
     next_incident_status: nextStatus.data,
     action_notes: notes.data,
   })
+  if (error) return 'Could not update the incident. Refresh to check its status.'
   revalidatePath('/admin/college')
   revalidatePath('/admin/incidents')
   revalidatePath('/operator')
@@ -255,8 +259,8 @@ export async function updateTripProgressAction(formData: FormData) {
   const delay = z.coerce.number().int().min(0).max(600).safeParse(formData.get('delayMinutes'))
   const lat = formData.get('latitude') ? z.coerce.number().min(-90).max(90).safeParse(formData.get('latitude')) : { success: true as const, data: null }
   const lng = formData.get('longitude') ? z.coerce.number().min(-180).max(180).safeParse(formData.get('longitude')) : { success: true as const, data: null }
-  if (!tripId.success || !stopId.success || !progress.success || !delay.success || !lat.success || !lng.success) return
-  await (await createClient()).rpc('update_trip_progress', {
+  if (!tripId.success || !stopId.success || !progress.success || !delay.success || !lat.success || !lng.success) return 'Check the stop, progress (0–100%) and delay (0–600 minutes).'
+  const { error } = await (await createClient()).rpc('update_trip_progress', {
     trip_identifier: tripId.data,
     stop_identifier: stopId.data,
     progress_value: progress.data,
@@ -264,6 +268,7 @@ export async function updateTripProgressAction(formData: FormData) {
     longitude_value: lng.data,
     delay_value: delay.data,
   })
+  if (error) return 'Could not update progress. Check that the trip is active and try again.'
   revalidatePath('/driver')
   revalidatePath('/driver/active')
   revalidatePath('/dashboard')
@@ -274,8 +279,9 @@ export async function updateTripProgressAction(formData: FormData) {
 export async function markNotificationReadAction(formData: FormData) {
   await requireRole(['student', 'parent_guardian', 'operator', 'driver', 'college_admin', 'partner_admin', 'public_transport_admin', 'super_admin'])
   const notificationId = uuid.safeParse(formData.get('notificationId'))
-  if (!notificationId.success) return
-  await (await createClient()).rpc('mark_notification_read', { notification_id: notificationId.data })
+  if (!notificationId.success) return 'Select a valid notification.'
+  const { error } = await (await createClient()).rpc('mark_notification_read', { notification_id: notificationId.data })
+  if (error) return 'Could not mark the notification as read. Try again.'
   revalidatePath('/notifications')
   revalidatePath('/dashboard')
   revalidatePath('/parent')
@@ -355,5 +361,5 @@ export async function resetDemoDataAction(
   for (const path of ['/admin/system', '/dashboard', '/parent', '/missed-bus', '/routes', '/bookings', '/notifications', '/driver', '/operator', '/admin/college']) {
     revalidatePath(path)
   }
-  return { success: true, message: '' }
+  return { success: true, message: 'Demo data restored.' }
 }

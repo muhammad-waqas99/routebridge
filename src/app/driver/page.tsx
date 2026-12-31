@@ -1,3 +1,4 @@
+import { OperationForm } from '@/components/ui/operation-form'
 import { connection } from 'next/server'
 
 import { DriverActionForm } from '@/components/driver/driver-action-form'
@@ -61,17 +62,17 @@ export default async function DriverPage() {
                     {trip.status === 'boarding' || trip.status === 'in_progress' ? <DriverActionForm action="complete" label="Complete trip" tripId={trip.tripId} variant="light" /> : null}
                   </div>
 
-                  <form action={updateTripProgressAction} className="divider-form">
+                  <OperationForm action={updateTripProgressAction} className="divider-form">
                     <input name="tripId" type="hidden" value={trip.tripId} />
                     <p className="panel-title">Simulated trip progress</p>
                     <div className="form-grid three-fields">
                       <CustomSelect name="stopId" defaultValue={progress?.current_stop_id ?? ''} options={(stopRows ?? []).filter((stop) => stop.route_id === driverTripRows?.find((row) => row.id === trip.tripId)?.route_id).map((stop) => ({ value: stop.id, label: stop.sequence_number + '. ' + stop.name }))} placeholder="Current stop" />
-                      <input className="input" name="progressPercent" defaultValue={progress?.progress_percent ?? 0} min="0" max="100" type="number" />
-                      <input className="input" name="delayMinutes" defaultValue={progress?.delay_minutes ?? 0} min="0" type="number" />
+                      <input className="input" aria-label="Trip progress percent" name="progressPercent" defaultValue={progress?.progress_percent ?? 0} min="0" max="100" type="number" />
+                      <input className="input" aria-label="Delay in minutes" name="delayMinutes" defaultValue={progress?.delay_minutes ?? 0} min="0" type="number" />
                       <button className="btn btn-secondary" type="submit">Update progress</button>
                     </div>
                     <p className="field-hint">Progress {progress?.progress_percent ?? 0}% · Delay {progress?.delay_minutes ?? 0} minutes · Location is simulated only.</p>
-                  </form>
+                  </OperationForm>
 
                   <div className="divider-form">
                     <div className="panel-head">

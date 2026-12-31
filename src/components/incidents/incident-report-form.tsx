@@ -1,9 +1,10 @@
+import { OperationForm } from '@/components/ui/operation-form'
 import { reportIncidentAction } from '@/app/actions/operations'
 import { CustomSelect } from '@/components/ui/custom-select'
 
 export function IncidentReportForm({ tripId, bookingId }: { tripId?: string; bookingId?: string }) {
   return (
-    <form action={reportIncidentAction} className="divider-form">
+    <OperationForm action={reportIncidentAction} className="divider-form">
       {tripId ? <input name="tripId" type="hidden" value={tripId} /> : null}
       {bookingId ? <input name="bookingId" type="hidden" value={bookingId} /> : null}
       <p className="panel-title">Report an incident</p>
@@ -22,6 +23,6 @@ export function IncidentReportForm({ tripId, bookingId }: { tripId?: string; boo
         <input className="input" name="description" placeholder="What happened?" required />
       </div>
       <button className="btn btn-danger" type="submit">Report incident</button>
-    </form>
+    </OperationForm>
   )
 }

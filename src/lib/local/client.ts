@@ -1,6 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { cookies, headers } from 'next/headers'
+import { addCollegeNotifications, addNotification, addStudentNotifications } from './notifications'
+import { allowsPartnerRoute } from './partnershipRules'
+import { handlePartnership } from './partnership'
+import { canReserveTrip, getServiceClock } from '../serviceClock'
 
 import { buildCleanSeedDatabase } from '@/lib/security/localSeed'
 import { hashPassword, verifyPassword } from '@/lib/security/password'
@@ -11,7 +15,7 @@ import {
   shouldRefreshSession,
   verifySignedSessionToken,
 } from '@/lib/security/session'
-import { appendRow, createLocalId, nowIso, readLocalDatabase, rows, writeLocalDatabase, type LocalDatabase, type LocalRow } from './store'
+import { appendRow, createLocalId, nowIso, rows, withLocalDatabase, writeLocalDatabase, type LocalDatabase, type LocalRow } from './store'
 
 const failure = (message: string) => ({ data: null, error: { message } })
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -103,7 +107,7 @@ class LocalQuery {
   private one = false
   private optional = false
 
-  constructor(private readonly databasePromise: Promise<LocalDatabase>, private readonly table: string) {}
+  constructor(private readonly table: string) {}
   select(selection = '*') { this.selection = selection; return this }
   eq(field: string, value: any) { this.filters.push((database, row) => fieldValue(database, this.table, row, field) === value); return this }
   neq(field: string, value: any) { this.filters.push((database, row) => fieldValue(database, this.table, row, field) !== value); return this }
@@ -115,8 +119,11 @@ class LocalQuery {
   insert(payload: LocalRow | LocalRow[]) { this.operation = 'insert'; this.payload = payload; return this }
   update(payload: LocalRow) { this.operation = 'update'; this.payload = payload; return this }
   upsert(payload: LocalRow | LocalRow[]) { this.operation = 'upsert'; this.payload = payload; return this }
-  async execute() {
-    const database = await this.databasePromise
+  execute() {
+    return withLocalDatabase((database) => this.run(database))
+  }
+
+  private async run(database: LocalDatabase) {
     const tableRows = rows(database, this.table)
     const selected = () => tableRows.filter((row) => this.filters.every((filter) => filter(database, row)))
 
@@ -124,7 +131,12 @@ class LocalQuery {
       const incoming = Array.isArray(this.payload) ? this.payload : [this.payload]
       const output: LocalRow[] = []
       for (const item of incoming) {
-        const row = { id: item.id ?? createLocalId(), created_at: item.created_at ?? nowIso(), ...item }
+        const row: LocalRow = { id: item.id ?? createLocalId(), created_at: item.created_at ?? nowIso(), ...item }
+        if (this.table === 'missed_bus_requests') {
+          if (tableRows.some((existing) => existing.student_user_id === row.student_user_id
+            && ['open', 'matching'].includes(existing.status))) return failure('You already have an active missed-bus request.')
+          row.requested_at ??= row.created_at
+        }
         const index = tableRows.findIndex((existing) => (existing.id ?? existing.user_id) === (row.id ?? row.user_id))
         if (index >= 0 && this.operation === 'upsert') tableRows[index] = { ...tableRows[index], ...row }
         else if (index < 0) tableRows.push(row)
@@ -169,19 +181,6 @@ function authUser(row: LocalRow) {
   }
 }
 
-function addNotification(database: LocalDatabase, recipientUserId: string, type: string, title: string, message: string, data: LocalRow = {}) {
-  appendRow(database, 'notifications', { id: createLocalId(), recipient_user_id: recipientUserId, notification_type: type, title, message, data, read_at: null, created_at: nowIso() })
-}
-
-function addStudentNotifications(database: LocalDatabase, studentUserId: string, type: string, title: string, message: string, data: LocalRow = {}) {
-  addNotification(database, studentUserId, type, title, message, data)
-  rows(database, 'parents').filter((parent) => parent.student_user_id === studentUserId).forEach((parent) => addNotification(database, parent.user_id, type, title, message, data))
-}
-
-function addCollegeNotifications(database: LocalDatabase, collegeId: string | null | undefined, type: string, title: string, message: string, data: LocalRow = {}) {
-  rows(database, 'users').filter((user) => user.role === 'college_admin' && user.is_active && user.college_id === collegeId).forEach((user) => addNotification(database, user.id, type, title, message, data))
-}
-
 function formatLocalTime(value: string | null | undefined) {
   if (!value) return 'time unavailable'
   const [hourValue, minuteValue] = value.split(':').map(Number)
@@ -214,9 +213,14 @@ function getBookingContext(database: LocalDatabase, booking: LocalRow) {
   }
 }
 
+function getEmergencyPickup(database: LocalDatabase, tripId: string) {
+  const trip = rows(database, 'trips').find((item) => item.id === tripId)
+  return rows(database, 'stops').find((stop) => stop.route_id === trip?.route_id && stop.sequence_number === 1)
+}
+
 function getEmergencyContext(database: LocalDatabase, recommendation: LocalRow) {
   const request = rows(database, 'missed_bus_requests').find((item) => item.id === recommendation.missed_bus_request_id)
-  const bookingShape = { student_user_id: request?.student_user_id, trip_id: recommendation.trip_id ?? request?.original_trip_id, pickup_stop_id: request?.pickup_stop_id }
+  const bookingShape = { student_user_id: request?.student_user_id, trip_id: recommendation.trip_id, pickup_stop_id: getEmergencyPickup(database, recommendation.trip_id)?.id }
   return getBookingContext(database, bookingShape)
 }
 
@@ -286,10 +290,10 @@ export async function issueLocalUserSession(userRow: LocalRow, cookieStore?: any
 
 export async function createLocalClient() {
   const cookieStore = await cookies()
-  const databasePromise = readLocalDatabase()
+  const readSnapshot = () => withLocalDatabase(async (database) => database)
   const auth = {
     async getUser() {
-      const database = await databasePromise
+      const database = await readSnapshot()
       const session = resolveSessionUser(database, cookieStore)
       if (!session) {
         return { data: { user: null }, error: { message: 'Not authenticated' } }
@@ -304,7 +308,7 @@ export async function createLocalClient() {
       return { data: { user: authUser(session.row) }, error: null }
     },
     async signInWithPassword(input: { email: string; password: string }) {
-      const database = await databasePromise
+      const database = await readSnapshot()
       const normalizedEmail = input.email.trim().toLowerCase()
       const row = rows(database, 'users').find((item) => item.email.toLowerCase() === normalizedEmail)
       if (!row) return failure('Invalid login credentials')
@@ -314,90 +318,96 @@ export async function createLocalClient() {
       return { data: { user: authUser(row), session: { user: authUser(row) } }, error: null }
     },
     async signUp(input: any) {
-      const database = await databasePromise
-      const metadata = input.options?.data ?? {}
-      const normalizedEmail = String(input.email ?? '').trim().toLowerCase()
-      const studentNumber = String(metadata.studentNumber ?? '').trim()
-      const collegeId = String(metadata.collegeId ?? '')
+      return withLocalDatabase(async (database) => {
+        const metadata = input.options?.data ?? {}
+        const normalizedEmail = String(input.email ?? '').trim().toLowerCase()
+        const studentNumber = String(metadata.studentNumber ?? '').trim()
+        const collegeId = String(metadata.collegeId ?? '')
 
-      if (!normalizedEmail || !String(input.password ?? '') || String(input.password).length < 8) {
-        return failure('Valid email and password (8+ characters) are required')
-      }
-      if (rows(database, 'users').some((item) => item.email.toLowerCase() === normalizedEmail)) {
-        return failure('Email already registered')
-      }
-      const verifiedCollege = rows(database, 'colleges').find(
-        (college) => college.id === collegeId && college.verification_status === 'verified',
-      )
-      if (!verifiedCollege) {
-        return failure('Select a verified college')
-      }
-      if (
-        rows(database, 'students').some(
-          (student) =>
-            student.college_id === collegeId &&
-            String(student.student_number ?? '').trim().toLowerCase() === studentNumber.toLowerCase(),
+        if (!normalizedEmail || !String(input.password ?? '') || String(input.password).length < 8) {
+          return failure('Valid email and password (8+ characters) are required')
+        }
+        if (rows(database, 'users').some((item) => item.email.toLowerCase() === normalizedEmail)) {
+          return failure('Email already registered')
+        }
+        const verifiedCollege = rows(database, 'colleges').find(
+          (college) => college.id === collegeId && college.verification_status === 'verified',
         )
-      ) {
-        return failure('This student number is already registered for the selected college')
-      }
+        if (!verifiedCollege) {
+          return failure('Select a verified college')
+        }
+        if (
+          rows(database, 'students').some(
+            (student) =>
+              student.college_id === collegeId &&
+              String(student.student_number ?? '').trim().toLowerCase() === studentNumber.toLowerCase(),
+          )
+        ) {
+          return failure('This student number is already registered for the selected college')
+        }
 
-      const id = createLocalId()
-      const passwordHash = await hashPassword(String(input.password))
-      const user = {
-        id,
-        role: 'student',
-        full_name: String(metadata.fullName ?? 'RouteBridge Student').trim() || 'RouteBridge Student',
-        email: normalizedEmail,
-        passwordHash,
-        is_active: true,
-        college_id: collegeId,
-        session_version: 1,
-      }
-      appendRow(database, 'users', user)
-      appendRow(database, 'students', {
-        user_id: id,
-        college_id: collegeId,
-        student_number: studentNumber,
-        verification_status: 'pending',
+        const id = createLocalId()
+        const passwordHash = await hashPassword(String(input.password))
+        const user = {
+          id,
+          role: 'student',
+          full_name: String(metadata.fullName ?? 'RouteBridge Student').trim() || 'RouteBridge Student',
+          email: normalizedEmail,
+          passwordHash,
+          is_active: true,
+          college_id: collegeId,
+          session_version: 1,
+        }
+        appendRow(database, 'users', user)
+        appendRow(database, 'students', {
+          user_id: id,
+          college_id: collegeId,
+          student_number: studentNumber,
+          verification_status: 'pending',
+        })
+        await writeLocalDatabase(database)
+        await issueLocalUserSession(user, cookieStore)
+        return { data: { user: authUser(user), session: { user: authUser(user) } }, error: null }
       })
-      await writeLocalDatabase(database)
-      await issueLocalUserSession(user, cookieStore)
-      return { data: { user: authUser(user), session: { user: authUser(user) } }, error: null }
     },
     async signOut() {
-      const database = await databasePromise
-      const session = resolveSessionUser(database, cookieStore)
-      if (session) {
-        session.row.session_version = (session.row.session_version ?? 1) + 1
-        await writeLocalDatabase(database)
-      }
-      cookieStore.set(SESSION_COOKIE_NAME, '', await getSessionCookieOptions(0))
-      return { error: null }
+      return withLocalDatabase(async (database) => {
+        const session = resolveSessionUser(database, cookieStore)
+        if (session) {
+          session.row.session_version = (session.row.session_version ?? 1) + 1
+          await writeLocalDatabase(database)
+        }
+        cookieStore.set(SESSION_COOKIE_NAME, '', await getSessionCookieOptions(0))
+        return { error: null }
+      })
     },
   }
   return {
     auth,
-    from: (table: string) => new LocalQuery(databasePromise, table),
+    from: (table: string) => new LocalQuery(table),
     rpc: (name: string, args: any = {}) => {
-      const result = runRpc(databasePromise, cookieStore, name, args)
+      const result = withLocalDatabase((database) => runRpc(database, cookieStore, name, args))
       return Object.assign(result, { single: () => result })
     },
   }
 }
 
-function hasActivePartnership(database: LocalDatabase, collegeA: string | null | undefined, collegeB: string | null | undefined) {
-  if (!collegeA || !collegeB) return false
-  return rows(database, 'college_partnerships').some(
-    (item) =>
-      item.status === 'active' &&
-      [item.source_college_id, item.partner_college_id].includes(collegeA) &&
-      [item.source_college_id, item.partner_college_id].includes(collegeB),
-  )
+function hasActivePartnership(database: LocalDatabase, collegeA: string, collegeB: string, routeId: string) {
+  return rows(database, 'college_partnerships').some((item) => allowsPartnerRoute(item, collegeA, collegeB, routeId))
 }
 
-async function runRpc(databasePromise: Promise<LocalDatabase>, cookieStore: any, name: string, args: any) {
-  const database = await databasePromise
+function isEmergencyTripAvailable(database: LocalDatabase, trip: LocalRow, originalTripId: string, student: LocalRow) {
+  const original = rows(database, 'trips').find((row) => row.id === originalTripId)
+  const route = rows(database, 'routes').find((row) => row.id === trip.route_id)
+  return original && route?.is_emergency && trip.id !== original.id && trip.vehicle_id !== original.vehicle_id
+    && canReserveTrip(trip) && route?.status === 'active' && route.college_id === student.college_id
+    && student.verification_status === 'verified' && getEmergencyPickup(database, trip.id)
+    && rows(database, 'vehicles').some((row) => row.id === trip.vehicle_id && row.status === 'active')
+    && rows(database, 'drivers').some((row) => row.user_id === trip.driver_user_id && row.verification_status === 'verified')
+    && relationRows(database, 'trips', trip, 'seat_capacity')[0].available_seats > 0
+}
+
+async function runRpc(database: LocalDatabase, cookieStore: any, name: string, args: any) {
   const session = resolveSessionUser(database, cookieStore)
   const currentUser = session?.row ?? null
   if (!currentUser || !currentUser.is_active) {
@@ -405,6 +415,7 @@ async function runRpc(databasePromise: Promise<LocalDatabase>, cookieStore: any,
   }
   const currentUserId = currentUser.id
   const now = nowIso()
+  const clock = getServiceClock()
 
   if (name === 'reset_demo_data') {
     if (currentUser.role !== 'super_admin') return failure('Only the super admin can reset demo data')
@@ -472,17 +483,19 @@ async function runRpc(databasePromise: Promise<LocalDatabase>, cookieStore: any,
     )
     if (!student) return failure('Only verified students can view fallback candidates')
     const data = rows(database, 'trips')
-      .filter((trip) => trip.id !== args.excluded_trip_id && ['scheduled', 'boarding', 'in_progress'].includes(trip.status))
+      .filter((trip) => trip.id !== args.excluded_trip_id && canReserveTrip(trip, clock))
       .flatMap((trip) => {
         const route = rows(database, 'routes').find((item) => item.id === trip.route_id && item.status === 'active')
         if (!route) return []
         const same = route.college_id === student.college_id
-        const linked = !same && hasActivePartnership(database, student.college_id, route.college_id)
+        const linked = !same && hasActivePartnership(database, student.college_id, route.college_id, route.id)
         if (!same && !linked) return []
+        const emergency = route.is_emergency
+        if (emergency && !isEmergencyTripAvailable(database, trip, args.excluded_trip_id, student)) return []
         const capacity = relationRows(database, 'trips', trip, 'seat_capacity')[0]
         return [{
           trip_id: trip.id,
-          recommendation_type: same ? 'same_college' : 'partner_college',
+          recommendation_type: emergency ? 'emergency_transport' : same ? 'same_college' : 'partner_college',
           route_name: route.name,
           origin_name: route.origin_name,
           destination_name: route.destination_name,
@@ -493,6 +506,25 @@ async function runRpc(databasePromise: Promise<LocalDatabase>, cookieStore: any,
         }]
       })
     return { data, error: null }
+  }
+
+  if (name === 'close_missed_request') {
+    const request = rows(database, 'missed_bus_requests').find((item) =>
+      item.id === args.request_id && item.student_user_id === currentUserId)
+    if (!request || currentUser.role !== 'student') return failure('Request not found')
+    if (request.status === 'cancelled') return { data: true, error: null }
+    const hasBooking = rows(database, 'bookings').some((booking) =>
+      booking.missed_bus_request_id === request.id && ['requested', 'waitlisted', 'approved', 'boarded'].includes(booking.status))
+    const offerIds = new Set(rows(database, 'alternative_recommendations')
+      .filter((offer) => offer.missed_bus_request_id === request.id).map((offer) => offer.id))
+    const hasApproval = rows(database, 'approvals').some((approval) =>
+      approval.entity_type === 'emergency_transport' && approval.status === 'pending' && offerIds.has(approval.entity_id))
+    if (hasBooking || hasApproval || !['open', 'matching'].includes(request.status)) return { data: false, error: null }
+
+    request.status = 'cancelled'
+    request.updated_at = nowIso()
+    await writeLocalDatabase(database)
+    return { data: true, error: null }
   }
 
   if (name === 'request_booking') {
@@ -510,10 +542,14 @@ async function runRpc(databasePromise: Promise<LocalDatabase>, cookieStore: any,
     const missedRequest = rows(database, 'missed_bus_requests').find(
       (item) => item.id === recommendation.missed_bus_request_id && item.student_user_id === currentUserId,
     )
-    if (!missedRequest) return failure('Recommendation is outside your request scope')
+    if (!missedRequest || !['open', 'matching'].includes(missedRequest.status)) return failure('Recommendation is outside your request scope')
 
     if (recommendation.recommendation_type === 'emergency_transport') {
-      const emergencyTripId = recommendation.trip_id ?? missedRequest.original_trip_id
+      const emergencyTripId = recommendation.trip_id
+      const emergencyTrip = rows(database, 'trips').find((row) => row.id === emergencyTripId)
+      if (!emergencyTrip || !isEmergencyTripAvailable(database, emergencyTrip, missedRequest.original_trip_id, student)) {
+        return failure('Emergency transport is no longer available')
+      }
       const existingBooking = rows(database, 'bookings').find(
         (item) => item.student_user_id === currentUserId && item.trip_id === emergencyTripId && ['requested', 'approved', 'boarded'].includes(item.status),
       )
@@ -557,12 +593,12 @@ async function runRpc(databasePromise: Promise<LocalDatabase>, cookieStore: any,
     }
 
     const trip = rows(database, 'trips').find(
-      (item) => item.id === recommendation.trip_id && ['scheduled', 'boarding', 'in_progress'].includes(item.status),
+      (item) => item.id === recommendation.trip_id && canReserveTrip(item, clock),
     )
     if (!trip) return failure('The selected trip is no longer active')
 
     const route = rows(database, 'routes').find((item) => item.id === trip.route_id && item.status === 'active')
-    if (!route || (route.college_id !== student.college_id && !hasActivePartnership(database, student.college_id, route.college_id))) {
+    if (!route || route.is_emergency || (route.college_id !== student.college_id && !hasActivePartnership(database, student.college_id, route.college_id, route.id))) {
       return failure('This route is outside your verified college scope')
     }
 
@@ -591,6 +627,7 @@ async function runRpc(databasePromise: Promise<LocalDatabase>, cookieStore: any,
       student_user_id: currentUserId,
       trip_id: trip.id,
       pickup_stop_id: stop.id,
+      missed_bus_request_id: missedRequest.id,
       dropoff_stop_id: null,
       status,
       rejection_reason: null,
@@ -617,11 +654,11 @@ async function runRpc(databasePromise: Promise<LocalDatabase>, cookieStore: any,
     )
     if (!student) return failure('Only verified students can request transport')
     const trip = rows(database, 'trips').find(
-      (item) => item.id === args.p_trip_id && ['scheduled', 'boarding', 'in_progress'].includes(item.status),
+      (item) => item.id === args.p_trip_id && canReserveTrip(item, clock),
     )
     if (!trip) return failure('The selected trip is not active')
     const route = rows(database, 'routes').find((item) => item.id === trip.route_id && item.status === 'active')
-    if (!route || (route.college_id !== student.college_id && !hasActivePartnership(database, student.college_id, route.college_id))) {
+    if (!route || route.is_emergency || (route.college_id !== student.college_id && !hasActivePartnership(database, student.college_id, route.college_id, route.id))) {
       return failure('This route is outside your verified college scope')
     }
     const stop = rows(database, 'stops').find((item) => item.id === args.p_pickup_stop_id && item.route_id === route.id)
@@ -686,11 +723,24 @@ async function runRpc(databasePromise: Promise<LocalDatabase>, cookieStore: any,
       booking.rejection_reason = reason
       booking.approved_at = null
     } else if (args.p_decision === 'approved') {
+      if (!trip || !canReserveTrip(trip, clock) || route?.status !== 'active' || student?.verification_status !== 'verified') {
+        return failure('This departure is no longer available')
+      }
+      if (route.college_id !== student.college_id && !hasActivePartnership(database, student.college_id, route.college_id, route.id)) {
+        return failure('This partnership is no longer active')
+      }
+      const request = rows(database, 'missed_bus_requests').find((row) => row.id === booking.missed_bus_request_id)
+      if (request && !['open', 'matching'].includes(request.status)) return failure('This missed-bus request is closed')
       const capacity = trip ? relationRows(database, 'trips', trip, 'seat_capacity')[0] : null
       // Waitlisted requests do not yet hold a seat; verify capacity before promoting.
       if (booking.status === 'waitlisted' && (!capacity || capacity.available_seats < 1)) {
         const context = getBookingContext(database, booking)
         return { data: { booking_status: 'waitlisted', available_seats: context.availableSeats }, error: null }
+      }
+      if (request) {
+        request.status = 'resolved'
+        request.resolved_booking_id = booking.id
+        request.resolved_at = now
       }
       booking.status = 'approved'
       booking.rejection_reason = null
@@ -784,7 +834,7 @@ async function runRpc(databasePromise: Promise<LocalDatabase>, cookieStore: any,
     )
     if (!driver) return failure('Only verified drivers can view assigned trips')
     const data = rows(database, 'trips')
-      .filter((trip) => trip.driver_user_id === currentUserId)
+      .filter((trip) => trip.driver_user_id === currentUserId && trip.service_date === clock.date)
       .map((trip) => {
         const route = rows(database, 'routes').find((item) => item.id === trip.route_id)
         const vehicle = rows(database, 'vehicles').find((item) => item.id === trip.vehicle_id)
@@ -810,7 +860,7 @@ async function runRpc(databasePromise: Promise<LocalDatabase>, cookieStore: any,
     const trip = rows(database, 'trips').find((item) => item.id === args.p_trip_id && item.driver_user_id === currentUserId)
     if (!trip) return failure('This trip is outside your assigned schedule')
     const data = rows(database, 'bookings')
-      .filter((item) => item.trip_id === trip.id && ['requested', 'approved', 'boarded'].includes(item.status))
+      .filter((item) => item.trip_id === trip.id && ['approved', 'boarded'].includes(item.status))
       .map((item) => {
         const student = rows(database, 'students').find((row) => row.user_id === item.student_user_id)
         const user = rows(database, 'users').find((row) => row.id === item.student_user_id)
@@ -1034,70 +1084,8 @@ async function runRpc(databasePromise: Promise<LocalDatabase>, cookieStore: any,
     return { data: true, error: null }
   }
 
-  if (name === 'request_partnership') {
-    if (!['college_admin', 'super_admin'].includes(currentUser.role)) {
-      return failure('Only a college admin or super admin can request partnerships')
-    }
-    const sourceId = currentUser.role === 'college_admin' ? currentUser.college_id : args.source_id
-    const partnerId = args.partner_id
-    if (!sourceId || !partnerId || sourceId === partnerId) {
-      return failure('Select a valid partner college')
-    }
-    const partnerCollege = rows(database, 'colleges').find(
-      (item) => item.id === partnerId && item.verification_status === 'verified',
-    )
-    if (!partnerCollege) return failure('Partner college must be verified')
-    const duplicate = rows(database, 'college_partnerships').find(
-      (item) =>
-        ['requested', 'pending', 'active'].includes(item.status) &&
-        [item.source_college_id, item.partner_college_id].includes(sourceId) &&
-        [item.source_college_id, item.partner_college_id].includes(partnerId),
-    )
-    if (duplicate) return failure('A partnership between these colleges already exists')
-
-    appendRow(database, 'college_partnerships', {
-      id: createLocalId(),
-      source_college_id: sourceId,
-      partner_college_id: partnerId,
-      status: 'requested',
-      requested_by: currentUserId,
-      approved_by: null,
-      requested_at: now,
-      approved_at: null,
-    })
-    rows(database, 'users')
-      .filter((user) => ['partner_admin', 'college_admin'].includes(user.role) && user.is_active && user.college_id === partnerId)
-      .forEach((user) => addNotification(database, user.id, 'partnership_requested', 'Partnership request', 'A college partnership request needs your review.', {}))
-    await writeLocalDatabase(database)
-    return { data: true, error: null }
-  }
-
-  if (name === 'decide_partnership') {
-    if (!['college_admin', 'partner_admin', 'super_admin'].includes(currentUser.role)) {
-      return failure('Unauthorized partnership decision')
-    }
-    const item = rows(database, 'college_partnerships').find((row) => row.id === args.partnership_id)
-    if (!item) return failure('Partnership not found')
-
-    if (currentUser.role !== 'super_admin') {
-      const involved = [item.source_college_id, item.partner_college_id].includes(currentUser.college_id)
-      if (!involved) return failure('Partnership is outside your college scope')
-      if (['requested', 'pending'].includes(item.status) && ['approve', 'reject'].includes(args.decision)) {
-        if (item.requested_by === currentUserId || currentUser.college_id !== item.partner_college_id) {
-          return failure('Only the receiving partner college can approve or reject this request')
-        }
-      }
-    }
-
-    item.status = args.decision === 'approve' ? 'active' : args.decision
-    item.approved_by = currentUserId
-    item.approved_at = now
-    rows(database, 'users')
-      .filter((user) => ['college_admin', 'partner_admin'].includes(user.role) && user.is_active && [item.source_college_id, item.partner_college_id].includes(user.college_id))
-      .forEach((user) => addNotification(database, user.id, 'partnership_updated', 'Partnership updated', `The college partnership is now ${item.status}.`, {}))
-    appendRow(database, 'audit_logs', { id: createLocalId(), actor_id: currentUserId, action: `partnership_${item.status}`, entity_type: 'college_partnership', entity_id: item.id, metadata: {}, created_at: now })
-    await writeLocalDatabase(database)
-    return { data: item.status, error: null }
+  if (name === 'request_partnership' || name === 'decide_partnership') {
+    return handlePartnership(database, currentUser, name, args)
   }
 
   if (name === 'review_emergency_transport') {
@@ -1116,7 +1104,7 @@ async function runRpc(databasePromise: Promise<LocalDatabase>, cookieStore: any,
     const request = recommendation ? rows(database, 'missed_bus_requests').find((row) => row.id === recommendation.missed_bus_request_id) : null
     if (!recommendation || !request) return failure('Emergency transport details are unavailable')
 
-    const tripId = recommendation.trip_id ?? request.original_trip_id
+    const tripId = recommendation.trip_id
     const trip = rows(database, 'trips').find((row) => row.id === tripId)
     const route = trip ? rows(database, 'routes').find((row) => row.id === trip.route_id) : null
     const student = rows(database, 'students').find((row) => row.user_id === request.student_user_id)
@@ -1129,13 +1117,18 @@ async function runRpc(databasePromise: Promise<LocalDatabase>, cookieStore: any,
       if (!operator || route?.operator_id !== operator.id) return failure('Emergency request is outside your operator scope')
     }
 
-    const pickupStopId = request.pickup_stop_id ?? rows(database, 'stops').find((row) => row.route_id === trip?.route_id)?.id ?? null
+    if (status === 'approved' && (!['open', 'matching'].includes(request.status) || !trip || !student
+      || !isEmergencyTripAvailable(database, trip, request.original_trip_id, student))) {
+      return failure('Emergency transport is no longer available')
+    }
+    const pickupStopId = getEmergencyPickup(database, tripId)?.id
     const existingBooking = rows(database, 'bookings').find(
       (row) => row.student_user_id === request.student_user_id && row.trip_id === tripId && ['requested', 'approved', 'boarded'].includes(row.status),
     )
     const capacity = trip ? relationRows(database, 'trips', trip, 'seat_capacity')[0] : null
 
-    if (status === 'approved' && !existingBooking && (!trip || !pickupStopId || !capacity || capacity.available_seats < 1)) {
+    if (status === 'approved' && existingBooking) return failure('The student already has a booking for this trip')
+    if (status === 'approved' && (!trip || !pickupStopId || !capacity || capacity.available_seats < 1)) {
       return failure('No seat is available for this emergency transport request')
     }
 

@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { connection } from 'next/server'
 
+import { closeMissedBusRequest } from '@/app/actions/missedBus'
+import { OperationForm } from '@/components/ui/operation-form'
 import { AppShell } from '@/components/layout/app-shell'
 import { CancelBookingForm } from '@/components/bookings/cancel-booking-form'
 import { MissedBusForm } from '@/components/missed-bus/missed-bus-form'
@@ -37,6 +39,13 @@ export default async function MissedBusPage() {
             </p>
             {request.reason ? <p className="timeline-desc">Reason: {request.reason}</p> : null}
 
+            {!recommendations.some((option) => option.booking || option.status === 'pending') && (
+              <OperationForm action={closeMissedBusRequest}>
+                <input type="hidden" name="requestId" value={request.id} />
+                <button type="submit" className="btn btn-secondary">Close request</button>
+              </OperationForm>
+            )}
+
             <div className="divider-form">
               <p className="eyebrow">Recommended alternatives</p>
               <div className="grid">
@@ -52,7 +61,7 @@ export default async function MissedBusPage() {
                             {recommendation.trip?.routeName ?? recommendation.publicTransport?.name ?? (recommendation.type === 'emergency_transport' ? 'College emergency transport' : 'College admin help')}
                           </h3>
                         </div>
-                        <span className="badge success capitalize">
+                        <span className={`badge capitalize ${recommendation.status === 'available' ? 'success' : ''}`}>
                           {formatStatus(recommendation.status)}
                         </span>
                       </div>
@@ -75,16 +84,13 @@ export default async function MissedBusPage() {
 
                       <div className="route-footer recommendation-footer">
                         <p className="text-sm muted">{recommendation.reason}</p>
-                        <p className="text-sm">
-                          Match {recommendation.score === null ? 'N/A' : `${Math.round(recommendation.score * 100)}%`}
-                        </p>
                       </div>
 
                       {recommendation.type === 'emergency_transport' && recommendation.booking ? (
                         <div className="notice success emergency-confirmation recommendation-booking-status">
                           <strong>Emergency transport approved · Seat confirmed</strong>
                           <span>Booking {recommendation.booking.bookingCode} · {formatStatus(recommendation.booking.status)}</span>
-                          <span>Pickup: {recommendation.trip?.stops.find((stop) => stop.id === request.pickupStopId)?.name ?? 'Pickup stop confirmed'}</span>
+                          <span>Pickup: {recommendation.booking.pickupStopName}</span>
                           <span>Route: {recommendation.trip?.originName} → {recommendation.trip?.destinationName}</span>
                           <span>Departure: {recommendation.trip ? formatTime(recommendation.trip.departureTime) : 'Time unavailable'}</span>
                           <span>{recommendation.trip?.availableSeats ?? 0} seats remaining of {recommendation.trip?.totalSeats ?? 0}</span>
@@ -105,7 +111,11 @@ export default async function MissedBusPage() {
                         <p className="notice success">Emergency transport request approved by the college admin. Follow the admin&apos;s transport instructions.</p>
                       ) : recommendation.type === 'emergency_transport' && recommendation.status === 'rejected' ? (
                         <p className="notice warning">Emergency transport request was rejected. Contact your college admin for further help.</p>
-                      ) : recommendation.type === 'admin_help' ? null : recommendation.trip || recommendation.type === 'emergency_transport' ? (
+                      ) : recommendation.status === 'pending' ? (
+                        <p className="notice">Waiting for college approval.</p>
+                      ) : recommendation.status === 'unavailable' ? (
+                        <p className="notice warning">This departure is no longer available. Choose another option.</p>
+                      ) : recommendation.trip && recommendation.status === 'available' ? (
                         <RecommendationBookingForm recommendation={recommendation} />
                       ) : null}
                     </article>

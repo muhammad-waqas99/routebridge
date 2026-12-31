@@ -1,7 +1,7 @@
 
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
@@ -25,7 +25,12 @@ function getInitials(name: string) {
     .join('')
 }
 
-export function MobileWorkspaceMenu({
+export function MobileWorkspaceMenu(props: MobileWorkspaceMenuProps) {
+  const pathname = usePathname()
+  return <WorkspaceDrawer key={pathname} {...props} />
+}
+
+function WorkspaceDrawer({
   items,
   roleLabel,
   fullName,
@@ -33,17 +38,27 @@ export function MobileWorkspaceMenu({
   unreadCount,
 }: MobileWorkspaceMenuProps) {
   const [open, setOpen] = useState(false)
-  const pathname = usePathname()
-
-  useEffect(() => {
-    setOpen(false)
-  }, [pathname])
+  const trigger = useRef<HTMLButtonElement>(null)
+  const drawer = useRef<HTMLElement>(null)
 
   useEffect(() => {
     if (!open) return
 
+    const previousOverflow = document.body.style.overflow
+    const menuButton = trigger.current
+    const dialog = drawer.current
+    dialog?.querySelector('button')?.focus()
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setOpen(false)
+      if (event.key !== 'Tab' || !dialog) return
+      const controls = dialog.querySelectorAll<HTMLElement>('button, a[href]')
+      const first = controls[0]
+      const last = controls[controls.length - 1]
+      if (document.activeElement === (event.shiftKey ? first : last)) {
+        event.preventDefault()
+        if (event.shiftKey) last.focus()
+        else first.focus()
+      }
     }
 
     document.addEventListener('keydown', onKeyDown)
@@ -51,17 +66,19 @@ export function MobileWorkspaceMenu({
 
     return () => {
       document.removeEventListener('keydown', onKeyDown)
-      document.body.style.overflow = ''
+      document.body.style.overflow = previousOverflow
+      if (menuButton?.isConnected) menuButton.focus({ preventScroll: true })
     }
   }, [open])
 
   return (
     <>
       <button
+        ref={trigger}
         type="button"
         aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
         aria-expanded={open}
-        aria-controls="mobile-workspace-drawer"
+        aria-controls={open ? 'mobile-workspace-drawer' : undefined}
         onClick={() => setOpen((value) => !value)}
         className="rb-menu-trigger"
       >
@@ -82,10 +99,12 @@ export function MobileWorkspaceMenu({
             type="button"
             aria-label="Close navigation menu"
             className="rb-mobile-nav-backdrop"
+            tabIndex={-1}
             onClick={() => setOpen(false)}
           />
 
           <aside
+            ref={drawer}
             id="mobile-workspace-drawer"
             role="dialog"
             aria-modal="true"

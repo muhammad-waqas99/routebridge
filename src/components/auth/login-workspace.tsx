@@ -7,13 +7,12 @@ import { AppIcon } from '@/components/layout/app-icon'
 import { Brand } from '@/components/layout/brand'
 import { ThemeControl } from '@/components/layout/theme-control'
 
-import { DEMO_ACCOUNTS, LoginForm, type DemoAccount } from './login-form'
+import type { DemoAccount } from './demo-accounts'
+import { LoginForm } from './login-form'
 
-const SHOWCASE_ROLES = DEMO_ACCOUNTS.slice(0, 4)
-const DEMO_INPUT_PASS = ['1234', '5678'].join('')
-
-export function LoginWorkspace({ showDemoAccounts }: { showDemoAccounts: boolean }) {
-  const [previewRole, setPreviewRole] = useState<DemoAccount>(DEMO_ACCOUNTS[0])
+export function LoginWorkspace({ accounts, demoPassword = '' }: { accounts: DemoAccount[]; demoPassword?: string }) {
+  const showcaseRoles = accounts.slice(0, 4)
+  const [previewRole, setPreviewRole] = useState<DemoAccount>(accounts[0])
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [activeAccountId, setActiveAccountId] = useState('')
@@ -23,7 +22,7 @@ export function LoginWorkspace({ showDemoAccounts }: { showDemoAccounts: boolean
     setPreviewRole(account)
     setActiveAccountId(account.id)
     setEmail(account.email)
-    setPassword(DEMO_INPUT_PASS)
+    setPassword(demoPassword)
     setClearNonce((previous) => previous + 1)
   }
 
@@ -48,7 +47,7 @@ export function LoginWorkspace({ showDemoAccounts }: { showDemoAccounts: boolean
             </p>
 
             <div className="auth-role-tabs" role="tablist" aria-label="Role preview">
-              {SHOWCASE_ROLES.map((account) => {
+              {showcaseRoles.map((account) => {
                 const active = previewRole.id === account.id
                 return (
                   <button
@@ -83,7 +82,7 @@ export function LoginWorkspace({ showDemoAccounts }: { showDemoAccounts: boolean
                     </li>
                   ))}
                 </ul>
-                {showDemoAccounts ? (
+                {demoPassword ? (
                   <div className="auth-preview-actions">
                     <button
                       className="auth-preview-fill"
@@ -122,7 +121,7 @@ export function LoginWorkspace({ showDemoAccounts }: { showDemoAccounts: boolean
             <div className="eyebrow">ROUTEBRIDGE ACCESS</div>
             <h2>Sign in to continue</h2>
             <p>
-              {showDemoAccounts
+              {demoPassword
                 ? 'Choose a demo role below or sign in with any RouteBridge account.'
                 : 'Use your verified RouteBridge credentials to open your workspace.'}
             </p>
@@ -137,7 +136,8 @@ export function LoginWorkspace({ showDemoAccounts }: { showDemoAccounts: boolean
             onPasswordChange={setPassword}
             onSelectRole={(account) => setPreviewRole(account)}
             password={password}
-            showDemoAccounts={showDemoAccounts}
+            accounts={accounts}
+            demoPassword={demoPassword}
           />
 
           <p className="auth-card-footer muted">

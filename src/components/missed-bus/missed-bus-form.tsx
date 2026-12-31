@@ -55,9 +55,10 @@ export function MissedBusForm({ trips }: MissedBusFormProps) {
           Pickup stop
         </label>
         <CustomSelect
+          key={selectedTripId}
           id="pickupStopId"
           name="pickupStopId"
-          options={(selectedTrip?.stops ?? []).map((stop) => ({
+          options={(selectedTrip?.stops ?? []).slice(0, -1).map((stop) => ({
             value: stop.id,
             label: `${stop.sequenceNumber}. ${stop.name}`,
           }))}

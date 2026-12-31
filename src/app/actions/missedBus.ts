@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
+import { getServiceClock } from '@/lib/serviceClock'
 
 import { createRecommendationsForRequest } from '@/lib/supabase/recommendations'
 import { requireRole } from '@/lib/supabase/roleAccess'
@@ -12,6 +13,19 @@ const missedBusSchema = z.object({
   pickupStopId: z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i),
   reason: z.string().trim().min(5, 'Please provide a short reason.').max(500, 'Reason must be 500 characters or less.'),
 })
+
+export async function closeMissedBusRequest(formData: FormData) {
+  await requireRole(['student'])
+  const id = missedBusSchema.shape.tripId.safeParse(formData.get('requestId'))
+  if (!id.success) return 'Invalid request. Refresh the page and try again.'
+
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('close_missed_request', { request_id: id.data })
+  if (error) return 'Could not close this request. Refresh the page and try again.'
+  if (!data) return 'Cancel any pending booking or wait for emergency review before closing this request.'
+  revalidatePath('/missed-bus')
+  revalidatePath('/dashboard')
+}
 
 export type MissedBusActionState = {
   success: boolean
@@ -48,9 +62,11 @@ export async function createMissedBusRequest(
     .from('trips')
     .select('id, route_id, status, routes!inner(college_id, status)')
     .eq('id', result.data.tripId)
+    .eq('service_date', getServiceClock().date)
     .in('status', ['scheduled', 'boarding', 'in_progress'])
     .eq('routes.college_id', student.college_id)
     .eq('routes.status', 'active')
+    .eq('routes.is_emergency', false)
     .maybeSingle()
 
   if (!trip) {
@@ -96,9 +112,9 @@ export async function createMissedBusRequest(
   }
 
   const recommendationResult = await createRecommendationsForRequest(supabase, {
-    requestId: request.id,
-    originalTripId: result.data.tripId,
-    collegeId: student.college_id,
+    id: request.id,
+    tripId: result.data.tripId,
+    pickupStopId: result.data.pickupStopId,
   })
 
   revalidatePath('/missed-bus')
