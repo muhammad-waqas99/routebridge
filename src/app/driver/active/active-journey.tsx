@@ -29,6 +29,7 @@ export function ActiveJourney({ stops, geometry, trip, children }: JourneyProps)
   const [expanded, setExpanded] = useState(false)
   const [preview, setPreview] = useState('')
   const [draft, setDraft] = useState(trip.stopId)
+  const pendingStop = useRef('')
   const mapPanel = useRef<HTMLElement>(null)
   const progress = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLOListElement>(null)
@@ -46,10 +47,17 @@ export function ActiveJourney({ stops, geometry, trip, children }: JourneyProps)
     if (item.bottom > bounds.bottom) container.scrollTop += item.bottom - bounds.bottom
   }, [index])
 
+  useEffect(() => {
+    if (!map || !pendingStop.current) return
+    map.focusStop(pendingStop.current)
+    pendingStop.current = ''
+  }, [map])
+
   function focus(id: string) {
     const stop = stops.find((item) => item.id === id)
-    if (stop && stop.latitude !== null && stop.longitude !== null) map?.focusStop(id)
-    else map?.fit()
+    if (!map) pendingStop.current = id
+    else if (stop && stop.latitude !== null && stop.longitude !== null) map.focusStop(id)
+    else map.fit()
     setPreview(id)
   }
 
