@@ -1,7 +1,7 @@
 # RouteBridge
 
 [![Live Demo](https://img.shields.io/badge/Live-Demo-16834A?style=for-the-badge)](https://routebridge.elegantinterior.com.pk/)
-[![Demo Video](https://img.shields.io/badge/Demo-Video-B91C1C?style=for-the-badge&logo=youtube)](https://youtu.be/GDPpFSmHtS0)
+[![Demo Video](https://img.shields.io/badge/Demo-Video-B91C1C?style=for-the-badge&logo=youtube)](https://youtu.be/fspNLiAJo3M)
 
 **College transport after a missed shuttle**
 
@@ -18,7 +18,7 @@ Find another pickup, request a seat and follow the decision through boarding.
 
 A student misses the 07:10 shuttle at Eastfield Main Gate. Another bus leaves at 07:25, but its pickup is too far away. RouteBridge checks which later shuttles serve the same destination, which stops the student could reach and who can approve a seat. The assigned driver sees approved passengers. A linked parent can check what happened.
 
-Start with the [problem and solution](docs/PROBLEM_STATEMENT_AND_SOLUTION.md), [run the demo](#getting-started) or try the [07:15 walkthrough](docs/SCENARIOS.md#1-miss-a-shuttle). The example and screenshot use the local demo. The hosted site and video may show a different revision.
+Start with the [problem and solution](docs/PROBLEM_STATEMENT_AND_SOLUTION.md), [run the demo](#getting-started) or try the [07:15 walkthrough](docs/SCENARIOS.md#1-miss-a-shuttle). The example, video and screenshot use local demo data. The hosted site may show a different revision.
 
 ![Student dashboard after a local reset, showing the next trip, seat count, route map and journey duration comparison](docs/images/student-dashboard.webp)
 
