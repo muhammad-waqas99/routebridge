@@ -1,0 +1,48 @@
+.transit :is(#service-details,#service-notice,#service-list) {scroll-margin-top:90px}
+@media (prefers-reduced-motion:reduce) {
+  .transit .leaflet-pane,.transit .leaflet-pane * {transition:none!important}
+}
+.transit .ow-item,.transit .shift-banner,.pt-waits button,.pt-note {overflow-wrap:anywhere}
+.transit .shift-banner p {max-width:55%}
+.pt-facts {display:grid;grid-template-columns:1.38fr 1fr 1fr 1fr;gap:12px;overflow-wrap:anywhere}
+.pt-facts dt {font-size:13px;color:var(--muted)}
+.pt-facts dd {margin-top:4px;font-size:16px;font-weight:500;line-height:1.25}
+.pt-facts div:last-child dd {text-transform:capitalize}
+.pt-stack {display:grid;gap:var(--gap);min-width:0;grid-template-columns:minmax(0,1fr)}
+.pt-waits {max-height:340px;overflow:auto;scrollbar-width:thin}
+.pt-waits button {display:grid;align-items:center;grid-template-columns:1fr auto;gap:8px;text-align:left;font-size:15px;padding:6px 0}
+.pt-waits button strong {font-weight:480;color:var(--muted)}
+.pt-waits button span {grid-column:1/-1;border-radius:12px;background:var(--surface-soft);height:14px}
+.pt-waits button i {display:block;border-radius:inherit;height:100%;background:repeating-linear-gradient(-45deg,#ffffff52 0 1px,transparent 1px 5px),var(--chart-blue)}
+.pt-waits button[aria-pressed=true] i {background:var(--chart-green)}
+.pt-waits button:hover strong {color:var(--ow-blue)}
+.pt-note {display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.5;color:var(--muted)}
+.pt-note svg {flex:none;margin-top:2px;color:var(--ow-blue)}
+.transit .mr-preview .pt-note {padding:12px 14px;background:var(--surface-soft);border-radius:14px;margin-top:10px}
+.transit .mr-preview .pt-facts {margin:18px 0}
+.transit .mr-preview .mr-footer {margin-top:18px}
+.transit .mr-preview .mr-switch {margin-top:14px}
+.transit .mr-preview .mr-switch h3 {font-size:18px;font-weight:500}
+.transit .finder-stops li {display:flex;align-items:center;gap:6px}
+.transit .finder-stops li button:first-child {min-width:0;flex:1}
+.transit .finder-stops li button+button {width:42px;flex:none;justify-content:center}
+.transit .finder-stops li button+button svg {display:block}
+.transit .finder-stops li button span {min-width:28px;width:auto;padding:0 4px;border-radius:18px}
+.transit .op-fields textarea {resize:vertical;min-height:64px}
+.transit .op-fields .pt-wide {grid-column:1/-1}
+.transit .op-fields:has(textarea) {align-items:start}
+.transit .mr-footer button:not(.btn) {min-height:44px;color:var(--ow-blue)}
+.transit .mr-footer button:not(.btn):hover {text-decoration:underline}
+.transit .op-fields:has(.mr-location)>:first-child {grid-column:auto}
+.transit .mr-editor form>p {margin-top:12px}
+.transit .hub-inbox {min-width:0;overflow-wrap:anywhere}
+@container (max-width:520px) {
+  .transit .pt-facts {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:1100px) {
+  .transit .pt-facts {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:900px) {
+  .transit .pt-stack {display:contents}
+  .transit .pt-waits {order:1}
+}

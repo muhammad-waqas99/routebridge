@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import { connection } from 'next/server'
 
 import { logout } from '@/app/actions/auth'
@@ -31,10 +32,11 @@ export default async function VerificationPendingPage() {
     collegeName = college?.name ?? collegeName
   }
 
+  if (student?.verification_status === 'verified') redirect('/dashboard')
   const isRejected = student?.verification_status === 'rejected'
 
   return (
-    <main className="auth-wrap"><section className="auth-aside"><Brand /><div><div className="eyebrow">STUDENT VERIFICATION</div><h1>Your access is waiting on your college.</h1><p>Once your student information is reviewed, approved routes and booking requests will become available.</p></div></section><section className="auth-content"><div className="auth-theme"><ThemeControl /></div><div className="auth-card">
+    <main className="auth-wrap access-check"><section className="auth-aside"><Brand /><div><div className="eyebrow">STUDENT VERIFICATION</div><h1>Your access is waiting on your college.</h1><p>Once your student information is reviewed, approved routes and booking requests will become available.</p></div></section><section className="auth-content"><div className="auth-theme"><ThemeControl /></div><div className="auth-card">
         <h2>
           {isRejected ? 'Verification needs attention' : 'Verification pending'}
         </h2>
@@ -60,6 +62,7 @@ export default async function VerificationPendingPage() {
           </div>
         </dl>
         <div className="actions">
+          <Link className="btn btn-secondary" prefetch={false} href="/dashboard">Check approval status</Link>
           <form action={logout}>
             <button className="btn btn-primary" type="submit">
               Log out

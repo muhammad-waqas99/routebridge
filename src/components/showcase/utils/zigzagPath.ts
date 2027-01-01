@@ -224,13 +224,13 @@ export function computeIntroVanPose(
   };
 }
 
-export function buildZigzagSvgPath(waypoints: RoadWaypoint[], wrapHeight = 0): string {
+export function buildZigzagSvgPath(waypoints: RoadWaypoint[], wrapHeight: number | null = 0): string {
   if (waypoints.length === 0) return '';
   if (waypoints.length === 1) return `M ${waypoints[0].x.toFixed(1)} ${waypoints[0].y.toFixed(1)}`;
 
   const first = waypoints[0];
   const last = waypoints[waypoints.length - 1];
-  const bottomExitY = Math.max(last.y + 220, wrapHeight + 100);
+  const bottomExitY = Math.max(last.y + 220, (wrapHeight ?? 0) + 100);
 
   const parts: string[] = [`M ${first.x.toFixed(1)} ${first.y.toFixed(1)}`];
 
@@ -247,7 +247,7 @@ export function buildZigzagSvgPath(waypoints: RoadWaypoint[], wrapHeight = 0): s
     parts.push(`L ${curr.x.toFixed(1)} ${curr.y.toFixed(1)}`);
   }
 
-  parts.push(`L ${last.x.toFixed(1)} ${bottomExitY.toFixed(1)}`);
+  if (wrapHeight !== null) parts.push(`L ${last.x.toFixed(1)} ${bottomExitY.toFixed(1)}`);
   return parts.join(' ');
 }
 
@@ -291,12 +291,19 @@ function estimateSegmentLength(prev: RoadWaypoint, curr: RoadWaypoint): {
   };
 }
 
+const segmentCache = new WeakMap<RoadWaypoint[], ReturnType<typeof estimateSegmentLength>[]>()
+
+function measureSegments(waypoints: RoadWaypoint[]) {
+  const cached = segmentCache.get(waypoints)
+  if (cached) return cached
+  const segments = waypoints.slice(1).map((point,index) => estimateSegmentLength(waypoints[index],point))
+  segmentCache.set(waypoints,segments)
+  return segments
+}
+
 export function computeRouteTailRatio(waypoints: RoadWaypoint[], wrapHeight = 0): number {
   if (waypoints.length < 2) return 1;
-  let routeLen = 0;
-  for (let i = 1; i < waypoints.length; i++) {
-    routeLen += estimateSegmentLength(waypoints[i - 1], waypoints[i]).totalLen;
-  }
+  const routeLen = measureSegments(waypoints).reduce((total, segment) => total + segment.totalLen, 0)
   const last = waypoints[waypoints.length - 1];
   const bottomExitY = Math.max(last.y + 220, wrapHeight + 100);
   const tailLen = Math.max(0, bottomExitY - last.y);
@@ -331,9 +338,7 @@ export function sampleZigzagMotion(waypoints: RoadWaypoint[], focusY: number): R
     };
   }
 
-  const segs = Array.from({ length: lastIdx }, (_, idx) =>
-    estimateSegmentLength(waypoints[idx], waypoints[idx + 1])
-  );
+  const segs = measureSegments(waypoints)
   const totalRouteLen = Math.max(
     1,
     segs.reduce((acc, s) => acc + s.totalLen, 0)

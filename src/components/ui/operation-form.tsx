@@ -6,15 +6,16 @@ type OperationFormProps = {
   action: (data: FormData) => Promise<string | undefined>
   children: ReactNode
   className?: string
+  successMessage?: string
 }
 
-export function OperationForm({ action, children, className }: OperationFormProps) {
+export function OperationForm({ action, children, className, successMessage }: OperationFormProps) {
   const form = useRef<HTMLFormElement>(null)
-  const [error, submit, pending] = useActionState(async (_previous: string | undefined, data: FormData) => {
+  const [error, submit, pending] = useActionState(async (_previous: string | undefined | null, data: FormData) => {
     const message = await action(data)
     if (!message) form.current?.reset()
     return message
-  }, undefined)
+  }, null)
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -27,6 +28,7 @@ export function OperationForm({ action, children, className }: OperationFormProp
     <form ref={form} action={submit} onSubmit={handleSubmit} className={className} aria-busy={pending}>
       {children}
       {pending && <span role="status">Saving…</span>}
+      {!pending && error === undefined && successMessage && <span role="status">{successMessage}</span>}
       {!pending && error && <p className="notice warning" role="alert">{error}</p>}
     </form>
   )

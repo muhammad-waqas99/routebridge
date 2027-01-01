@@ -1,0 +1,121 @@
+.rb-showcase {
+  --font-display: 'Outfit Variable', sans-serif;
+  --font-sans: var(--font-display);
+}
+.rb-showcase #intro-brand {
+  inset: 24px auto auto 4%;
+  transform: none;
+  gap: 10px;
+}
+.rb-showcase #intro-brand svg { width: 34px; height: 34px; }
+.rb-showcase .intro-wm { font: 600 24px var(--font-display); }
+.rb-showcase .showcase-app-actions { top: 22px; right: 4%; transition: transform 220ms ease; }
+.rb-showcase .theme-control .theme-trigger { width:42px; height:42px; min-width:0; min-height:0; padding:0; display:flex; justify-content:center; color:var(--fg); background:var(--surface); border:1px solid var(--border-strong); border-radius:50%; }
+.rb-showcase .theme-control .theme-trigger :is(span, svg:last-child) { display:none; }
+.rb-showcase .theme-control .theme-menu { right:0; left:auto; --muted:var(--fg-muted); }
+.rb-showcase .theme-control .theme-option-description { font-size:12px; }
+@media (max-width:740px) {
+  .rb-showcase .theme-control .theme-menu { right:-118px; }
+  .rb-showcase .theme-control .theme-trigger { width:34px; height:34px; }
+}
+@media (max-width:355px) {
+  .rb-showcase #intro-brand .intro-wm { display:none; }
+}
+.rb-showcase .showcase-app-actions .nb { border-radius: 30px; padding: 10px 20px; font: 500 15px var(--font-display); }
+.rb-showcase .station-title, .rb-showcase .station-controls {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 23;
+  text-align: center;
+  will-change:opacity;
+}
+.rb-showcase .station-title { top: 10svh; width: 94%; pointer-events: none; }
+.rb-showcase .station-title h1 {
+  font: 500 clamp(42px, min(7vw, 9svh), 96px)/1.06 var(--font-display);
+  letter-spacing: -.04em;
+  color: var(--fg);
+  margin: 0;
+}
+.rb-showcase .station-title h1 span { color: #f7ae17; }
+.rb-showcase .station-title p { margin: 10px auto; color: var(--fg-muted); font: 400 clamp(15px,1.5vw,20px)/1.45 var(--font-display); }
+.rb-showcase .station-controls { bottom: 4svh; display: flex; gap: 14px; }
+.station-controls button,.station-orbit { display: flex; align-items: center; justify-content:center; border-radius: 60px; }
+.station-orbit { background: var(--surface); border: 1px solid var(--border-strong); }
+.station-controls button { cursor:pointer; background:transparent; color:var(--fg); height:48px; width:48px; border:0; }
+.station-orbit span { min-width:42px; font-size:14px; }
+.station-controls .station-tour { background: #ffc439; color:#161616; gap:16px; padding:0 22px; width:max-content; font:500 16px var(--font-display); }
+.station-controls button:hover { background:var(--fg); color:var(--surface); }
+.rb-showcase .showcase-app-actions[data-on-road] { transform:translateY(50px); }
+@media (min-width:900px) {
+  .rb-showcase .showcase-app-actions[data-on-road] { transform:translateY(-15px); }
+  .rb-showcase .topbar .ctl { position:absolute; left:50%; transform:translateX(-50%); }
+}
+.rb-showcase :is(nav.topbar,#hud,#dots) { will-change:transform,opacity; }
+.rb-showcase :is(nav.topbar,#hud,#dots)[inert] { opacity:.005; }
+.rb-showcase #vfb svg { width:auto; height:48%; max-width:60%; }
+.rb-showcase #vanc { overflow:hidden; }
+.rb-showcase .station-controls { touch-action:manipulation; }
+.rb-showcase .station-controls .station-orbit button { min-width:40px; }
+.rb-showcase .station-controls .station-orbit button:disabled { opacity:.5; }
+@media(max-width:740px) {
+  .rb-showcase .intro-wm { font-size:18px; }
+  .rb-showcase #intro-brand { gap:6px; top:20px; }
+  .rb-showcase #intro-brand svg { height:26px; width:26px; }
+  .rb-showcase .showcase-app-actions { gap:5px; top:16px; }
+  .rb-showcase .showcase-app-actions .nb { padding:8px 11px; font-size:13px; }
+  .rb-showcase .station-title { top:16svh; }
+  .rb-showcase .station-title p { max-width:300px; }
+  .rb-showcase .station-controls { flex-direction:column; align-items:center; bottom:7svh; }
+  .rb-showcase .station-controls button { height:44px; }
+  .rb-showcase #vanc { width:100vw; height:62vw; }
+}
+@media(max-height:570px) {
+  .rb-showcase .station-title { top:15svh; }
+  .rb-showcase .station-title h1 { font-size:32px; }
+  .rb-showcase .station-title p { display:none; }
+  .rb-showcase .station-controls { flex-direction:row; bottom:2svh; }
+  .rb-showcase .station-controls button { height:36px; font-size:13px; }
+  .rb-showcase #vanc { height:64svh; }
+}
+
+.rb-showcase #vanc[data-ready="0"] canvas { visibility:hidden; }
+.rb-showcase #vfb:not([data-on-road]) {
+  background:url('/station-preview.webp') center / contain no-repeat;
+}
+.rb-showcase #vfb:not([data-on-road]) svg { visibility:hidden; }
+.rb-showcase .station-orbit button:last-child { border-left:1px solid var(--border-strong); }
+.rb-showcase .station-orbit button[aria-pressed="true"] { color:#161616; background:#ffca43; }
+.rb-showcase .station-orbit { position:relative; }
+.rb-showcase .station-controls :focus-visible { outline:3px solid var(--fg); outline-offset:3px; }
+.rb-showcase .hero-copy.layout-totem,.rb-showcase .story-mod {
+  border-radius:20px;
+  border-left-width:1px;
+  padding:clamp(20px,2vw,32px);
+}
+.rb-showcase .hero-copy.layout-totem h2,.rb-showcase .story-mod h2 { letter-spacing:-.027em; font-weight:520; }
+.rb-showcase :is(.hero-copy,.story-mod) p { line-height:1.55; }
+.rb-showcase nav.topbar .nb,.rb-showcase #hud button { border-radius:22px; }
+@media(max-width:740px) {
+  .rb-showcase .station-controls { bottom:10svh; }
+  .rb-showcase .station-title { top:18svh; }
+  .rb-showcase .hero-copy.layout-totem,.rb-showcase .story-mod { padding:16px; }
+  .rb-showcase .hero-copy.layout-totem h2,.rb-showcase .story-mod h2 { font-size:22px; }
+}
+@media(max-width:380px) {
+  .rb-showcase .intro-wm { font-size:15px; }
+  .rb-showcase .showcase-app-actions .nb { font-size:12px; padding-inline:8px; }
+  .rb-showcase .station-title h1 { font-size:36px; }
+}
+@media(max-height:570px) {
+  .rb-showcase .station-controls { bottom:2svh; gap:6px; }
+  .rb-showcase .station-title { top:max(64px, 16svh); }
+  .rb-showcase .station-orbit button { width:36px; }
+}
+
+.rb-showcase #vanc canvas.station-background { position:absolute; inset:0; z-index:0; pointer-events:none; }
+@media (max-width:520px) and (max-height:570px) {
+  .rb-showcase .station-controls { flex-wrap:wrap; width:100%; justify-content:center; }
+  .rb-showcase .station-controls .station-tour { padding-inline:12px; gap:6px; }
+  .rb-showcase .station-controls .station-orbit button { min-width:32px; width:32px; }
+}

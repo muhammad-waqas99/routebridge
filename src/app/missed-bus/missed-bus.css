@@ -1,0 +1,160 @@
+.missed-page {overflow-wrap:anywhere}
+.missed-page svg {flex:none}
+.miss-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:var(--gap);align-items:start}
+.miss-panel {background:var(--paper);border:1px solid var(--line);border-radius:var(--rim);padding:var(--pad);min-width:0;scroll-margin-top:92px}
+.missed-page h2 {font-size:clamp(21px,1.7vw,28px);font-weight:500;letter-spacing:-.035em;line-height:1.2}
+.miss-title,.miss-primary,.miss-label,.miss-hint,.miss-hint button,.miss-reasons,.miss-stops-list button,
+.miss-summary,.miss-summary h2,.miss-summary p,.miss-controls,.miss-controls button,.miss-more summary,.miss-offer-head,
+.miss-results,.miss-filters,.miss-metrics span,.missed-page :is(.miss-back,.miss-label a,.miss-empty a) {
+  display:flex;align-items:center;gap:8px
+}
+.miss-title {gap:13px}
+.miss-title i,.miss-offer-head i {
+  display:grid;place-items:center;flex:none;color:white;width:42px;height:42px;border-radius:50%;
+  background:linear-gradient(150deg,#5aa7ff,#125fe6);box-shadow:inset 0 0 0 2px #ffffff3d
+}
+.miss-form {display:grid;grid-template-columns:minmax(0,1fr);gap:21px;margin-top:24px}
+.missed-page label,.miss-label {display:block;font-weight:480;font-size:15px;margin-bottom:8px}
+.miss-label {display:flex;justify-content:space-between}
+.miss-label label {margin:0}
+.miss-label span,.miss-note,.miss-summary p,.miss-offer > p,.miss-more p,.miss-hint,.miss-back {font-size:14px;line-height:1.5;font-weight:400;color:var(--muted)}
+.miss-form .miss-note {margin-top:8px}
+.missed-page .custom-select .custom-select-trigger,.miss-form textarea {
+  background:var(--surface-soft);border:1px solid var(--line);width:100%;color:var(--ink);
+  height:auto;min-height:50px;padding:12px 15px;font:inherit;border-radius:15px;text-transform:none;line-height:1.45
+}
+.missed-page .custom-select-trigger > span:first-child {white-space:normal}
+.missed-page .custom-select .custom-select-option {font-size:15px;min-height:44px}
+.missed-page .custom-select-placeholder,.miss-form textarea::placeholder {color:var(--muted);opacity:1}
+.miss-form textarea {display:block;resize:vertical;min-height:106px;max-height:300px}
+.miss-form textarea:focus-visible {outline:2px solid var(--signal);outline-offset:2px}
+.miss-hint {justify-content:space-between;min-height:34px;margin-top:3px}
+.miss-hint button,.miss-more summary,.miss-label a,.miss-empty a,.miss-return {font-size:14px;font-weight:490;color:var(--signal)}
+.miss-hint button {min-height:34px}
+.miss-reasons,.miss-filters {gap:7px;flex-wrap:wrap}
+.miss-reasons {margin:0 0 12px}
+.miss-reasons button,.miss-filters button,.miss-controls button,.miss-booked .actions button {
+  border-radius:26px;background:var(--paper);border:1px solid var(--line);font-size:14px;
+  color:var(--ink);font-weight:450;min-height:40px;padding:7px 15px
+}
+.miss-reasons button:hover:enabled,.miss-filters button:hover,.miss-controls button:hover:enabled {border-color:var(--muted)}
+.miss-reasons button:disabled {opacity:.63}
+.miss-reasons [aria-pressed=true],.miss-filters [aria-pressed=true],.miss-controls > button {
+  border-color:transparent;background:var(--hub-accent);color:var(--hub-reverse)
+}
+.miss-primary {
+  width:100%;border-radius:32px;padding:12px 16px;min-height:50px;font-size:16px;
+  font-weight:520;justify-content:center;background:var(--brand-yellow);color:#191b21
+}
+.miss-primary:enabled:hover {background:#ffbd27}
+.miss-primary:disabled {background:var(--surface-soft);color:var(--muted)}
+.miss-map .finder-map {height:clamp(224px,29vh,356px);margin:16px 0 20px}
+.miss-map .finder-map {container-type:inline-size}
+.miss-map .leaflet-popup-content {max-width:calc(100cqw - 72px);overflow-wrap:anywhere}
+.miss-map .route-bus-marker {translate:16px 0}
+.miss-map .rb-map-canvas [role=status] {background:var(--paper);color:var(--ink);border-radius:12px}
+.miss-map .preview-heading-row h3 {font-size:17px}
+.miss-map .preview-heading-row > span {white-space:nowrap}
+.miss-stops-list {padding:0;list-style:none;margin:12px 0 0}
+.miss-stops-list button {width:100%;text-align:left;border-radius:14px;padding:9px 12px;min-height:49px;gap:13px;color:var(--ink);position:relative}
+.miss-stops-list button:enabled:hover {background:var(--surface-soft)}
+.miss-stops-list button[aria-pressed=true] {background:color-mix(in srgb,var(--highlight) 10%,var(--paper))}
+.miss-stops-list strong {flex:1;font-weight:460}
+.miss-stops-list small {display:block;color:var(--muted);font-size:13px;font-weight:400}
+.miss-stops-list time {font-size:14px;max-width:35%;text-align:right}
+.miss-stops-list span {
+  display:grid;place-items:center;border:2px solid var(--highlight);border-radius:50%;flex:none;
+  font-size:14px;width:30px;height:30px;background:var(--paper);z-index:1
+}
+.miss-stops-list li:not(:last-child) button:after,.miss-stops-list li:not(:first-child) button:before {
+  content:"";position:absolute;left:27px;top:50%;bottom:0;border-left:1px dashed var(--muted)
+}
+.miss-stops-list li:not(:first-child) button:before {top:0;bottom:50%}
+.miss-stops-list li:last-child span {border-color:var(--chart-green)}
+.miss-stops-list [aria-pressed=true] span {background:var(--brand-yellow);border-color:transparent;color:#191b21}
+.miss-back {width:fit-content;min-height:40px}
+.miss-back:hover,.miss-more summary:hover,.miss-hint button:hover,.miss-return:hover {text-decoration:underline;text-underline-offset:4px}
+.miss-return,.missed-page .miss-label a {display:none}
+.miss-summary,.miss-results {justify-content:space-between;flex-wrap:wrap;gap:14px}
+.miss-summary {padding-block:20px}
+.miss-summary > div:first-child {flex:1 1 310px}
+.miss-summary h2 {flex-wrap:wrap;font-size:20px;margin-bottom:6px}
+.miss-summary h2 svg {color:var(--positive)}
+.miss-summary p + p {margin-top:3px}
+.miss-controls {flex-wrap:wrap}
+.miss-controls button {min-height:44px}
+.miss-controls form[aria-busy=true] {pointer-events:none}
+.miss-more summary {cursor:pointer;list-style:none;min-height:36px;width:fit-content}
+.miss-more summary::-webkit-details-marker {display:none}
+.miss-more[open] summary svg {transform:rotate(180deg)}
+.miss-more p + p {margin-top:6px}
+.miss-results {margin:5px 0}
+.miss-results h2 {font-size:22px}
+.miss-filters button span {margin-left:4px;font-variant-numeric:tabular-nums}
+.miss-offers {grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.miss-offer[hidden] {display:none}
+.miss-offer[data-group=Help] {grid-column:1/-1}
+.miss-booking .miss-note {margin-bottom:14px}
+.miss-offer {display:flex;flex-direction:column;gap:15px}
+.miss-offer-head {font-size:14px;color:var(--muted);text-transform:capitalize;gap:11px}
+.miss-offer-head i {width:38px;height:38px}
+[data-group=Emergency] .miss-offer-head i {color:#272115;background:linear-gradient(145deg,#ffdc6c,#ffb22b)}
+[data-group="Public transit"] .miss-offer-head i {background:linear-gradient(145deg,#37c897,#0a865d)}
+[data-group=Help] .miss-offer-head i {background:var(--hub-accent);color:var(--hub-reverse)}
+.miss-summary .miss-status {font-weight:450;letter-spacing:normal;text-transform:capitalize}
+.miss-offer .miss-status {margin-left:auto}
+.miss-status {font-size:13px;padding:6px 11px;background:var(--surface-soft);border-radius:20px}
+.miss-status:is([data-status=available],[data-status=approved]) {color:var(--positive);background:color-mix(in srgb,var(--positive) 10%,var(--paper))}
+.miss-offer h3 {font-size:clamp(20px,1.6vw,26px);font-weight:500;letter-spacing:-.03em;line-height:1.2}
+.miss-metrics {display:flex;background:var(--surface-soft);padding:14px 0;border-radius:16px}
+.miss-metrics > div {flex:1;min-width:0;font-size:14px;color:var(--muted);padding:0 17px}
+.miss-metrics > div + div {border-left:1px solid var(--line)}
+.miss-metrics strong {display:block;font-size:clamp(20px,1.6vw,26px);font-weight:480;letter-spacing:-.03em;color:var(--ink);margin-top:3px}
+.miss-metrics small {font-size:16px;color:var(--muted)}
+.miss-booking,.miss-booked {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:auto}
+.miss-offer[data-group=Emergency] .miss-primary {background:var(--hub-accent);color:var(--hub-reverse)}
+.miss-offer[data-group=Emergency] .miss-primary:hover {box-shadow:inset 0 0 0 2px var(--highlight)}
+.miss-booked {border-top:1px solid var(--line);padding-top:14px;gap:6px}
+.miss-booked p:first-letter {text-transform:uppercase}
+.miss-booked .actions {margin-top:8px}
+.miss-booked .actions button:hover {border-color:var(--muted);background:var(--surface-soft)}
+.miss-empty {display:grid;gap:14px;justify-items:center;text-align:center;padding-block:56px}
+@media(min-width:961px) {
+  .miss-offers[data-single=true] .miss-offer:not([hidden],[data-group=Help],[data-group="Public transit"]) {
+    grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;column-gap:var(--pad)
+  }
+  .miss-offers[data-single=true] :is(.miss-offer-head,h3,.station-pair,.miss-metrics) {grid-column:1}
+  .miss-offers[data-single=true] :is(.miss-booking,.miss-booked) {grid-column:2;grid-row:1/5;align-self:center;margin:0}
+  .miss-offers[data-single=true] [data-group=Emergency] > .miss-note {grid-column:2;grid-row:1/4;align-self:center}
+  .miss-offers[data-single=true] [data-group=Emergency]:has(> .miss-note) :is(.miss-booking,.miss-booked) {grid-row:4}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .miss-primary,.miss-stops-list button,.miss-reasons button,.miss-filters button {transition:background-color .16s,color .16s,border-color .16s}
+  .miss-offer {animation:finder-enter .18s ease-out}
+}
+@media(max-width:1240px) {
+  .miss-reasons button {padding:6px 10px;font-size:13px}
+  .miss-metrics > div {padding-inline:12px}
+}
+@media(max-width:960px) {
+  .miss-grid:not(.miss-offers) {grid-template-columns:minmax(0,1fr)}
+  .missed-page .miss-label a,.miss-return {display:flex;gap:6px;justify-content:center}
+  .miss-return {align-items:center;margin-top:10px;min-height:40px}
+}
+@media(max-width:760px) {
+  .miss-offers {grid-template-columns:minmax(0,1fr)}
+  .miss-form {gap:16px;margin-top:17px}
+  .miss-form textarea {font-size:16px;min-height:100px}
+  .miss-map .preview-heading-row h3 {font-size:16px}
+  .miss-map .preview-heading-row > span {font-size:13px;gap:5px}
+  .miss-stops-list button {padding-inline:6px;gap:9px;font-size:14px}
+  .miss-stops-list li:not(:last-child) button:after,.miss-stops-list li:not(:first-child) button:before {left:21px}
+  .miss-title i {width:36px;height:36px}
+  .miss-title {gap:9px}
+  .miss-title h2 {font-size:20px}
+  .miss-controls button,.miss-filters button {padding-inline:12px}
+  .miss-filters {gap:6px}
+  .miss-metrics > div {padding-inline:10px;font-size:13px}
+  .miss-metrics span {gap:4px}
+  .miss-offer-head {font-size:13px;gap:8px}
+}

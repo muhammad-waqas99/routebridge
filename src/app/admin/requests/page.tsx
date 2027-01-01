@@ -1,16 +1,29 @@
 import { connection } from 'next/server'
 
-import { BookingRequestPanel } from '@/components/bookings/booking-request-panel'
 import { AppShell } from '@/components/layout/app-shell'
 import { getBookingRequests } from '@/lib/supabase/bookings'
 import { createClient } from '@/lib/supabase/server'
 import { requireRole } from '@/lib/supabase/roleAccess'
+import { getServiceClock } from '@/lib/serviceClock'
+import { getTodayServices } from '../../operator/services'
+import { RequestBoard } from './request-board'
 
 export const instant = false
 
-export default async function BookingRequestsPage() {
+export default async function BookingRequestsPage({ searchParams }: PageProps<'/admin/requests'>) {
   await connection()
   const { profile } = await requireRole(['college_admin', 'operator'])
-  const { requests, error } = await getBookingRequests(await createClient())
-  return <AppShell profile={profile} activePath="/admin/requests" title="Booking requests" description="Review eligibility, route details and available capacity before deciding.">{error ? <div className="notice warning">Booking requests could not be loaded right now.</div> : <BookingRequestPanel requests={requests} />}</AppShell>
+  const db = await createClient()
+  const { requests, error } = await getBookingRequests(db)
+  const college = profile.role === 'college_admin'
+  const clock = getServiceClock()
+  const { bookingId } = await searchParams
+  const selected = typeof bookingId === 'string' ? bookingId : ''
+  const services = await getTodayServices(db, profile.id, clock.date, college)
+  return (
+    <AppShell profile={profile} activePath="/admin/requests" title="Booking requests">
+      <RequestBoard key={selected} selected={selected} requests={requests} clock={clock}
+        services={services} failed={Boolean(error)} college={college} />
+    </AppShell>
+  )
 }

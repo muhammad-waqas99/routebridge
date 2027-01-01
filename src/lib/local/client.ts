@@ -28,6 +28,7 @@ function relationRows(database: LocalDatabase, table: string, row: LocalRow, rel
   if (table === 'students' && relation === 'colleges') return related.filter((item) => item.id === row.college_id)
   if (table === 'routes' && relation === 'colleges') return related.filter((item) => item.id === row.college_id)
   if (table === 'routes' && relation === 'operators') return related.filter((item) => item.id === row.operator_id)
+  if (table === 'routes' && relation === 'trips') return related.filter((item) => item.route_id === row.id)
   if (table === 'routes' && relation === 'stops') return related.filter((item) => item.route_id === row.id)
   if (table === 'drivers' && relation === 'users') return related.filter((item) => item.id === row.user_id)
   if (table === 'trips' && relation === 'routes') return related.filter((item) => item.id === row.route_id)
@@ -85,7 +86,8 @@ function project(database: LocalDatabase, table: string, row: LocalRow, selectio
     const targetTable = cleanRelation === 'pickup_stops' || cleanRelation === 'dropoff_stops' ? 'stops' : cleanRelation
     const nested = field.slice(open + 1, -1)
     const values = relationRows(database, table, row, relation).map((related) => project(database, targetTable, related, nested))
-    result[cleanRelation] = values.length === 1 ? values[0] : values
+    const isRouteList = table === 'routes' && (cleanRelation === 'stops' || cleanRelation === 'trips')
+    result[cleanRelation] = !isRouteList && values.length === 1 ? values[0] : values
   }
   if (table === 'routes' && row.geometry) result.geometry = row.geometry
   return result
@@ -137,7 +139,18 @@ class LocalQuery {
             && ['open', 'matching'].includes(existing.status))) return failure('You already have an active missed-bus request.')
           row.requested_at ??= row.created_at
         }
-        const index = tableRows.findIndex((existing) => (existing.id ?? existing.user_id) === (row.id ?? row.user_id))
+        if (this.table === 'vehicles' && tableRows.some((vehicle) => vehicle.registration_number === row.registration_number))
+          return failure('Registration number already in use')
+        if (['stops', 'public_transport_stops'].includes(this.table) && tableRows.some((stop) => stop.route_id === row.route_id && stop.sequence_number === row.sequence_number))
+          return failure('Stop sequence already in use')
+        if (this.table === 'trips' && tableRows.some((trip) => trip.route_id === row.route_id && trip.service_date === row.service_date &&
+          trip.departure_time.slice(0, 5) === row.departure_time.slice(0, 5)))
+          return failure('Route already scheduled at that time')
+        if (this.table === 'drivers' && tableRows.some((driver) => driver.user_id !== row.user_id && driver.license_number === row.license_number))
+          return failure('License already in use')
+        const index = tableRows.findIndex((existing) => this.table === 'drivers'
+          ? existing.user_id === row.user_id
+          : (existing.id ?? existing.user_id) === (row.id ?? row.user_id))
         if (index >= 0 && this.operation === 'upsert') tableRows[index] = { ...tableRows[index], ...row }
         else if (index < 0) tableRows.push(row)
         output.push(index >= 0 ? tableRows[index] : row)
@@ -149,9 +162,13 @@ class LocalQuery {
 
     const matched = selected()
     if (this.operation === 'update') {
+      const change = this.payload
+      if (this.table === 'public_transport_stops' && !Array.isArray(change) && change.sequence_number != null &&
+        matched.some((row) => tableRows.some((stop) => stop.id !== row.id && stop.route_id === row.route_id &&
+          stop.sequence_number === change.sequence_number))) return failure('Stop sequence already in use')
       matched.forEach((row) => Object.assign(row, this.payload))
       await writeLocalDatabase(database)
-      return { data: null, error: null }
+      if (!this.one) return { data: null, error: null }
     }
 
     let result = [...matched]
@@ -860,7 +877,7 @@ async function runRpc(database: LocalDatabase, cookieStore: any, name: string, a
     const trip = rows(database, 'trips').find((item) => item.id === args.p_trip_id && item.driver_user_id === currentUserId)
     if (!trip) return failure('This trip is outside your assigned schedule')
     const data = rows(database, 'bookings')
-      .filter((item) => item.trip_id === trip.id && ['approved', 'boarded'].includes(item.status))
+      .filter((item) => item.trip_id === trip.id && ['approved', 'boarded', 'completed', 'no_show'].includes(item.status))
       .map((item) => {
         const student = rows(database, 'students').find((row) => row.user_id === item.student_user_id)
         const user = rows(database, 'users').find((row) => row.id === item.student_user_id)
@@ -973,8 +990,20 @@ async function runRpc(database: LocalDatabase, cookieStore: any, name: string, a
       status: 'open',
       created_at: now,
     })
+    appendRow(database, 'audit_logs', {
+      id: createLocalId(), actor_id: currentUserId, action: 'incident_reported', entity_type: 'incident',
+      entity_id: id, metadata: { severity: args.incident_severity }, created_at: now,
+    })
     const route = trip ? rows(database, 'routes').find((item) => item.id === trip.route_id) : null
     addCollegeNotifications(database, route?.college_id, 'incident_reported', 'Incident reported', 'A new transport incident needs review.', { incidentId: id })
+    if (route?.college_id) {
+      const recipients = rows(database, 'users').filter((user) =>
+        user.role === 'partner_admin' && user.is_active && user.college_id === route.college_id)
+      for (const recipient of recipients) {
+        addNotification(database, recipient.id, 'incident_reported', 'Incident reported',
+          'A new incident was reported on ' + route.name + '.', { incidentId: id, routeName: route.name })
+      }
+    }
     if (route?.operator_id) {
       const operator = rows(database, 'operators').find((item) => item.id === route.operator_id)
       if (operator?.owner_user_id) addNotification(database, operator.owner_user_id, 'incident_reported', 'Incident reported', 'A new transport incident needs review.', { incidentId: id })
@@ -1002,6 +1031,16 @@ async function runRpc(database: LocalDatabase, cookieStore: any, name: string, a
       }
     }
     incident.status = args.next_incident_status
+    const note = typeof args.action_notes === 'string' ? args.action_notes.trim() : ''
+    if (note) incident.description += '\nAction: ' + note
+    if (incident.status === 'resolved' || incident.status === 'closed') {
+      incident.resolved_by = currentUserId
+      incident.resolved_at = nowIso()
+    }
+    appendRow(database, 'audit_logs', {
+      id: createLocalId(), actor_id: currentUserId, action: 'incident_' + incident.status, entity_type: 'incident',
+      entity_id: incident.id, metadata: { notes: note }, created_at: now,
+    })
     if (incident.reported_by_user_id) {
       addNotification(database, incident.reported_by_user_id, 'incident_updated', 'Incident updated', `Your reported incident is now ${args.next_incident_status}.`, { incidentId: incident.id })
     }

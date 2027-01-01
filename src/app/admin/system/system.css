@@ -1,0 +1,60 @@
+.system-admin .ow-grid,.system-admin .system-feed,.system-admin .hub-inbox {overflow-wrap:anywhere}
+.system-admin .hub-grid.system-feed {grid-template-columns:repeat(2,minmax(0,1fr))}
+.system-admin .ow-grid :is(h2,.ow-item strong)::first-letter,.system-event span:first-letter {text-transform:uppercase}
+.system-admin .status-board .status-bars:has(button:nth-child(5)) {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
+.system-admin .status-board .status-bars button {font-size:13px;min-height:44px;padding:5px}
+.system-admin .status-board .status-bars strong {font-size:16px}
+@container(max-width:500px) {
+  .system-admin .status-board .status-data:has(.status-bars button:nth-child(5)) {grid-template-columns:minmax(0,1fr)}
+  .system-admin .status-wheel {justify-self:center}
+}
+.system-admin .status-wheel span {font-size:12px}
+.system-admin .op-dispatch {grid-template-columns:minmax(0,.94fr) minmax(390px,1.06fr)}
+.system-admin .shift-banner {min-height:200px}
+.system-admin .shift-banner h3 {overflow-wrap:anywhere}
+.system-admin .access-queues button:first-child svg {color:var(--driver-good)}
+.system-admin .access-queues button:nth-child(2) svg {color:var(--ow-blue)}
+.system-admin .access-queues a svg {color:var(--ow-red)}
+.system-admin .access-queues button[aria-pressed=true] svg {color:inherit}
+.access-share {display:grid;gap:9px}
+.access-share strong {font-weight:480;font-size:26px;letter-spacing:-.03em}
+.access-share .hub-row>span,.system-admin>.hub-row>p,.system-reset p,.system-event small,.audit-references dt {font-size:14px;color:var(--muted)}
+.access-track {height:16px;border-radius:12px;overflow:hidden;background:var(--surface-soft)}
+.access-track i {display:block;height:100%;border-radius:inherit;background:repeating-linear-gradient(115deg,transparent 0 5px,#ffffff55 5px 7px),var(--chart-green)}
+.system-admin .hub-row {flex-wrap:wrap;gap:10px}
+.system-admin :is(#accounts,#events) {scroll-margin-top:95px}
+.system-admin #accounts h2 {font-size:24px;font-weight:480;letter-spacing:-.03em}
+.system-admin .ow-detail .ow-ticket>div:first-child {text-transform:capitalize}
+.system-admin .ow-detail .ow-ticket>div:last-child {text-transform:none}
+.system-admin .ow-form button:disabled {opacity:.55;cursor:default}
+.system-admin .ow-form .custom-select-trigger {width:100%}
+.system-admin .ow-item,.system-event {min-width:0}
+.system-event {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px 15px;background:var(--surface-soft);border:1px solid transparent;border-radius:16px}
+.system-event:hover {border-color:var(--highlight)}
+.system-event>svg:first-child {color:var(--ow-blue)}
+.system-event small {display:block;margin-top:3px}
+.system-admin .system-reset {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px}
+.system-reset>div:first-child {flex:1 1 270px}
+.system-reset p {margin-top:6px;max-width:65ch}
+.system-reset .actions {flex-wrap:wrap}
+.system-reset .btn-danger {background:#a61944;color:white}
+.audit-references {display:grid;gap:14px}
+.audit-ref {display:grid;grid-template-columns:minmax(0,1fr) 42px;gap:6px;align-items:center;padding:14px;background:var(--surface-soft);border-radius:16px}
+.audit-ref button {display:grid;place-items:center;width:42px;height:42px;background:var(--paper);border-radius:50%}
+.audit-ref button:hover {color:var(--ow-blue)}
+.audit-ref dd {margin-top:4px;font-size:14px;user-select:all}
+.audit-ref small {grid-column:1/-1;color:var(--muted)}
+@container(max-width:510px) {
+  .system-admin .status-controls .switch-row {grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row}
+}
+@media(max-width:900px) {
+  .system-admin .hub-grid.system-feed {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:700px) {
+  .system-admin .access-queues button,.system-admin .access-queues a {gap:8px;justify-content:start}
+  .system-admin .access-queues strong {margin-top:auto}
+  .system-admin .shift-banner {min-height:160px}
+  .system-admin .system-reset .actions {width:100%}
+  .system-reset .btn {flex:auto}
+  .system-event {padding:12px;gap:8px}
+}

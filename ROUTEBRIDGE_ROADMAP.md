@@ -1,6 +1,35 @@
 # RouteBridge repair and improvement plan
 
-Audit baseline on 31 December 2026 at `feature/routebridge-ui-redesign`, commit `d32ffe8`, three commits ahead of `main` at review time. This checklist records the original findings. Current work is on `fix/routebridge-demo-stability`. See the verification log for completed checks and partial fixes.
+Audit baseline on 31 December 2026 at `feature/routebridge-ui-redesign`, commit `d32ffe8`, three commits ahead of `main` at review time. This checklist records the original findings. The fixes are on `fix/routebridge-demo-stability`. The interface redesign continues from `8e58390` on `feature/routebridge-experience`. See the verification log for completed checks and partial fixes.
+
+## Interface redesign
+
+The shared [workspace styles](src/app/experience.css) apply to all signed-in pages. Press Ctrl+K or Command+K to find a page for the current role. Dashboard cards select a dataset. The count control switches to percentages and selecting a status highlights its share of the ring. These figures describe the records loaded for the signed-in account.
+
+| Pages | What changed |
+| --- | --- |
+| Home and 17-stop tour | The pickup bay has two shelters, planting, timetable signs and crossings. The shuttle turns slowly through 360° with pause, manual rotation and zoom. Reduced motion disables the automatic turn. The renderer batches repeated parts, caches the stationary platform and stops drawing when paused and settled. A local preview covers loading and WebGL fallback. |
+| Login, signup and account states | The form comes first on phones. Account access, enrollment and verification screens share the new layout and typography. |
+| Student dashboard, routes and route details | Switch routes on the map, look up intermediate stops, sort by departure, duration or fare and filter by available seats. The map represents a schedule. |
+| Missed bus, bookings, profile and notifications | The missed-bus flow uses the new form and card styles. Search booking history and notices, filter by status, or use the student identity card to check enrollment details. |
+| Driver, active trip and manifest | Compare assigned trips and passenger status, follow the current trip and search a manifest by name, booking, pickup or drop-off. |
+| Parent | Inspect recent bookings, missed buses and incidents for the linked student. |
+| College and partner admins | Switch between enrollment, incidents, agreements, trips and routes as appropriate. Search verification, approvals, incidents, routes and partnership lists. |
+| Operator, vehicles and routes | Check fleet, driver and trip status and search vehicle registrations, drivers and routes. |
+| Public transport and administration | Compare services by mode or availability and search services by provider or stop. |
+| System administration and audit | Inspect account roles, colleges and agreements and search audit events by actor or action. |
+
+Search controls on record lists appear with at least two entries. A group filter appears when entries have different group values. The redesigned pages use the existing role permissions and booking rules.
+
+### Page-by-page browser review
+
+Reviewed the home tour and 32 other pages using disposable local accounts. The workspace checks covered 320, 360, 375, 768, 1024 and 1360 CSS pixels. Automated checks covered document overflow and axe WCAG A and AA rules in light and dark mode. Physical devices and hosted Supabase remain unverified.
+
+- Student signup previews the pass while typing. Pending access screens wrap long account identifiers.
+- The desktop sidebar remembers its collapsed state. The mobile drawer restores focus on close. The tour and workspaces share the theme setting.
+- Notification controls move above the message in narrow panels. The parent inbox occupies a separate row.
+- Operator schedules read related trips from the local adapter. Fleet, account and public service forms keep field labels visible.
+- For the 3D tour, check rotation, manual controls, pause, zoom, the first scroll transition and the reduced-motion fallback separately.
 
 ## How to resume
 

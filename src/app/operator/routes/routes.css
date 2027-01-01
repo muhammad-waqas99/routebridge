@@ -1,0 +1,105 @@
+.mr-content,.mr-metrics {display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap)}
+.mr-metrics {grid-template-columns:repeat(3,minmax(0,1fr))}
+.mr-metrics button,.mr-success,.mr-card-base,.mr-navigation,.mr-navigation>button,.mr-map-note,.mr-switch,.mr-switch>button,.mr-footer,.mr-footer button,.mr-trips li {
+  display:flex;align-items:center;gap:10px
+}
+.mr-metrics button {
+  --tone:#1675f7;justify-content:space-between;background:var(--paper);border:1px solid var(--line);
+  border-radius:var(--rim);padding:18px var(--pad);text-align:left;min-width:0
+}
+.mr-metrics button:nth-child(2) {--tone:#059950}
+.mr-metrics button:nth-child(3) {--tone:#e7337c}
+.mr-metrics button[aria-pressed=true] {background:var(--hub-accent);color:var(--hub-reverse)}
+.mr-metrics button:hover {border-color:var(--tone)}
+.mr-metrics strong {font-size:32px;letter-spacing:-.04em;font-weight:470;line-height:1.22}
+.mr-success {border-radius:18px;background:var(--paper);padding:10px 18px;color:var(--positive)}
+.mr-success button {margin-left:auto;padding:8px}
+.managed-routes .finder-tools {display:grid;grid-template-columns:minmax(0,1fr) 166px 192px}
+.managed-routes .finder-tools .search-field {min-width:0;width:100%;min-height:46px}
+.managed-routes .finder-tools input {width:100%;min-width:0}
+.managed-routes .finder-tools .custom-select-trigger {border-radius:26px}
+.managed-routes .finder-tools .custom-select-option {justify-content:space-between}
+.managed-routes .finder-body {grid-template-columns:minmax(310px, .82fr) minmax(0,1.24fr)}
+.managed-routes .finder-results {align-items:start}
+.managed-routes .card-preview {gap:12px;padding-bottom:12px}
+.mr-card-base,.mr-footer {border-top:1px solid var(--line);justify-content:space-between;padding-top:12px}
+.mr-card-base {color:var(--muted);font-size:14px;flex-wrap:wrap}
+.mr-card-base span:first-child {display:flex;align-items:center;gap:6px;text-transform:capitalize}
+.mr-card-base span:first-child:before {content:"";height:7px;width:7px;background:currentColor;border-radius:50%}
+.mr-card-base span[data-active=true] {color:var(--positive)}
+.mr-card-base span:last-child:first-letter {text-transform:uppercase}
+.mr-preview {min-width:0;overflow-wrap:anywhere}
+.mr-preview .preview-heading-row>div {flex:1;min-width:0}
+.mr-preview .finder-map {margin:17px 0 0;height:clamp(230px,30vh,390px)}
+.mr-preview .finder-map[data-expanded=true] {height:58dvh}
+.mr-preview .route-bus-marker {translate:18px 0}
+.mr-preview .route-bus-marker span {transform:none}
+.mr-preview .leaflet-popup-content {max-width:min(215px,50vw);overflow-wrap:anywhere}
+.mr-preview .rb-map-canvas > [role=status] {background:var(--paper);color:var(--ink);font-size:13px;border-radius:12px}
+.mr-map-note {margin:10px 2px 16px;color:var(--muted);font-size:14px;gap:6px}
+.mr-map-note svg,.mr-trips svg,.mr-success svg {flex:none}
+.mr-blank-map {display:grid;justify-items:center;gap:10px;border-radius:18px;background:var(--surface-soft);padding:35px 20px;text-align:center;margin-top:16px}
+.mr-switch,.mr-footer,.mr-navigation {justify-content:space-between;flex-wrap:wrap}
+.mr-switch>button,.mr-navigation>button {color:var(--driver-blue);font-weight:495;font-size:14px;min-height:44px;gap:5px}
+.mr-switch>button:hover,.mr-navigation>button:hover {text-decoration:underline}
+.mr-preview .finder-stops,.mr-trips {max-height:300px;overflow:auto;scrollbar-width:thin;padding:2px;margin:8px 0 12px}
+.mr-preview .finder-stops button {min-height:46px}
+.mr-preview .finder-stops time {white-space:normal;text-align:right}
+.mr-preview .finder-stops button[aria-pressed=true] {background:color-mix(in srgb,var(--chart-blue) 12%,var(--paper))}
+.mr-preview .finder-stops small {display:block;color:var(--muted);font-size:13px}
+.mr-footer span {font-size:18px;font-weight:490}
+.mr-footer .btn {background:var(--brand-yellow);color:#191a18;border-radius:28px;min-height:46px;padding-inline:18px}
+.mr-footer .btn:hover {background:#ffbb18}
+.mr-trips li {min-height:66px;padding:10px 0;border-bottom:1px solid var(--line)}
+.mr-trips li:last-child {border-bottom:none}
+.mr-trips strong {font-weight:480}
+.mr-trips p {font-size:14px;color:var(--muted)}
+.mr-trips .op-status {margin-left:auto}
+.mr-editor .op-fields {margin-top:18px}
+.mr-editor .mr-location {grid-column:1/-1;align-self:stretch}
+.mr-editor .mr-location .finder-map {margin:8px 0 0;height:clamp(165px,25vh,240px)}
+.mr-location .rb-leaflet {cursor:crosshair}
+.mr-editor .op-fields:has(.mr-location)>:first-child {grid-column:1/-1}
+.mr-editor form .btn {width:100%}
+.mr-navigation {display:none}
+@media(max-width:1150px) {
+  .mr-metrics button {padding:15px}
+  .mr-metrics .metric-head {font-size:14px}
+  .mr-metrics strong {font-size:26px}
+  .managed-routes .finder-body {grid-template-columns:minmax(286px,.85fr) minmax(0,1.2fr)}
+  .managed-routes .ride-stats {gap:8px;font-size:13px}
+  .managed-routes .ride-stats span + span {padding-left:8px}
+}
+@media(max-width:900px) {
+  .managed-routes .finder-body {grid-template-columns:minmax(0,1fr)}
+  .mr-content[data-map=false] .mr-preview,.mr-content[data-map=true] :is(.finder-results,.finder-controls,.mr-metrics) {display:none}
+  .mr-navigation {display:flex;margin-bottom:14px}
+}
+@media(max-width:740px) {
+  .managed-routes .hub-heading {gap:12px}
+  .managed-routes .finder-tools {grid-template-columns:minmax(0,1fr) minmax(0,1.18fr)}
+  .managed-routes .finder-tools .custom-select-trigger {padding-inline:10px;font-size:14px;gap:3px}
+  .mr-metrics {gap:8px}
+  .mr-metrics button {padding:14px 8px 11px;flex-direction:column;text-align:center;border-radius:18px;gap:5px}
+  .mr-metrics .metric-head {flex-direction:column;gap:9px;font-size:14px}
+  .mr-metrics .metric-head i {height:32px;width:32px}
+  .mr-metrics strong {margin-top:auto}
+  .mr-preview .choice-pills button {padding-inline:10px}
+  .mr-preview .finder-map {height:clamp(215px,30vh,320px)}
+  .mr-preview .preview-heading-row {gap:6px}
+  .mr-preview .preview-heading-row button {width:39px;height:39px}
+  .mr-trips li {gap:7px;font-size:14px}
+  .mr-trips li svg {display:none}
+}
+@media(max-width:380px) {
+  .mr-metrics .metric-head {font-size:13px}
+  .mr-metrics button {padding-inline:5px}
+  .managed-routes .finder-tools .custom-select-trigger {font-size:13px;padding-inline:7px}
+  .mr-preview .choice-pills button {padding-inline:8px;font-size:13px}
+  .mr-switch {gap:5px}
+  .mr-footer .btn {padding-inline:12px;font-size:14px}
+  .mr-footer span {font-size:16px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .mr-metrics button,.mr-preview .finder-stops button {transition:background-color .18s ease,border-color .18s ease,color .18s ease}
+}

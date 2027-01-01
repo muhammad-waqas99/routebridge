@@ -2,7 +2,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
+import { WorkspaceLinks } from './workspace-links'
 import { usePathname } from 'next/navigation'
 
 import type { NavigationItem } from './app-shell'
@@ -41,6 +41,20 @@ function WorkspaceDrawer({
   const trigger = useRef<HTMLButtonElement>(null)
   const drawer = useRef<HTMLElement>(null)
 
+  function closeDrawer() {
+    const panel = drawer.current
+    if (!panel || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setOpen(false)
+      return
+    }
+    const exit = panel.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-100%)' }], {
+      duration: 170,
+      easing: 'ease-in',
+      fill: 'forwards',
+    })
+    exit.onfinish = () => setOpen(false)
+  }
+
   useEffect(() => {
     if (!open) return
 
@@ -49,7 +63,7 @@ function WorkspaceDrawer({
     const dialog = drawer.current
     dialog?.querySelector('button')?.focus()
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false)
+      if (event.key === 'Escape') closeDrawer()
       if (event.key !== 'Tab' || !dialog) return
       const controls = dialog.querySelectorAll<HTMLElement>('button, a[href]')
       const first = controls[0]
@@ -100,7 +114,7 @@ function WorkspaceDrawer({
             aria-label="Close navigation menu"
             className="rb-mobile-nav-backdrop"
             tabIndex={-1}
-            onClick={() => setOpen(false)}
+            onClick={closeDrawer}
           />
 
           <aside
@@ -121,7 +135,7 @@ function WorkspaceDrawer({
               <button
                 type="button"
                 aria-label="Close navigation menu"
-                onClick={() => setOpen(false)}
+                onClick={closeDrawer}
                 className="rb-mobile-close"
               >
                 <span aria-hidden="true" className="text-xl leading-none">
@@ -153,39 +167,7 @@ function WorkspaceDrawer({
                 MENU
               </p>
 
-              {items.map((item) => {
-                const isActive = activePath === item.href
-                const showCount =
-                  item.href === '/notifications' && unreadCount > 0
-
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setOpen(false)}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={`rb-mobile-nav-link ${
-                      isActive ? 'is-active' : ''
-                    }`}
-                  >
-                    <AppIcon name={item.icon} size={18} />
-
-                    <span className="min-w-0 flex-1">
-                      {item.label}
-                    </span>
-
-                    {showCount && (
-                      <span className="rb-mobile-count">
-                        {unreadCount}
-                      </span>
-                    )}
-
-                    {isActive && (
-                      <span className="rb-mobile-active-dot" />
-                    )}
-                  </Link>
-                )
-              })}
+              <WorkspaceLinks items={items} activePath={activePath} unreadCount={unreadCount} onSelect={() => setOpen(false)} />
             </nav>
 
             <div className="rb-mobile-drawer-foot">

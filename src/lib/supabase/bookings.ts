@@ -60,6 +60,7 @@ export type RequestBookingResult = {
 
 export type BookingRequest = {
   bookingId: string
+  serviceDate: string | null
   bookingCode: string
   studentName: string
   studentEmail: string | null
@@ -218,11 +219,11 @@ export async function getBookingRequests(supabase: SupabaseClient) {
   }>
   const tripIds = [...new Set(rows.map((row) => row.trip_id))]
   const { data: capacityRows } = tripIds.length
-    ? await supabase.from('trips').select('id, seat_capacity(total_seats, reserved_seats, available_seats)').in('id', tripIds)
+    ? await supabase.from('trips').select('id, service_date, seat_capacity(total_seats, reserved_seats, available_seats)').in('id', tripIds)
     : { data: [] }
   const capacityByTripId = new Map((capacityRows ?? []).map((trip) => {
     const capacity = Array.isArray(trip.seat_capacity) ? trip.seat_capacity[0] : trip.seat_capacity
-    return [trip.id, capacity]
+    return [trip.id, { ...capacity, date: trip.service_date }]
   }))
 
   return {
@@ -230,6 +231,7 @@ export async function getBookingRequests(supabase: SupabaseClient) {
       const capacity = capacityByTripId.get(row.trip_id)
       return {
         bookingId: row.booking_id,
+        serviceDate: capacity?.date ?? null,
         bookingCode: row.booking_code,
         studentName: row.student_name,
         studentEmail: row.student_email ?? null,
@@ -309,7 +311,7 @@ export async function getDriverTrips(supabase: SupabaseClient) {
   }
 }
 
-export async function getDriverManifest(supabase: SupabaseClient, tripId: string) {
+export async function getDriverManifest(supabase: SupabaseClient, tripId: string, scope: 'active' | 'all' = 'active') {
   const { data, error } = await supabase.rpc('get_driver_manifest', { p_trip_id: tripId })
   const rows = (data ?? []) as Array<{
     booking_id: string
@@ -322,7 +324,7 @@ export async function getDriverManifest(supabase: SupabaseClient, tripId: string
   }>
 
   return {
-    manifest: rows.map((row) => ({
+    manifest: rows.filter((row) => scope === 'all' || ['approved', 'boarded'].includes(row.booking_status)).map((row) => ({
       bookingId: row.booking_id,
       bookingCode: row.booking_code,
       studentName: row.student_name,

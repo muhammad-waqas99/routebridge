@@ -1,0 +1,24 @@
+.partner-pickers {display:grid;grid-template-columns:minmax(0,1.35fr) minmax(132px,1fr);gap:10px}
+.partner-time,.partner-access {display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.partner-access {padding:11px 12px;background:var(--surface-soft);border-radius:12px}
+.partner-access[data-shared=true] {color:var(--positive);background:color-mix(in srgb,var(--chart-green) 8%,var(--paper))}
+.partner-access svg {flex:none}
+.partner-home .station-pair span:before {background:var(--surface-soft)}
+.partner-home .campus-queue .hub-row {gap:10px}
+.partner-home .campus-queue .ow-link {font-size:15px}
+.partner-home .campus-queue .hub-row .ow-badge {color:var(--tone)}
+.partner-home .partner-report {display:grid;gap:10px;padding:16px;border:1px solid var(--line);border-radius:16px}
+.partner-home .partner-report:hover {border-color:var(--highlight)}
+.partner-report strong {font-weight:500;font-size:17px}
+.partner-report small {color:var(--muted);font-size:14px}
+.partner-home .partner-columns {align-items:start}
+.partner-home .partner-columns .op-report {margin:0}
+.partner-home .partner-columns .op-report .ow-form {margin-top:12px}
+.partner-home .partner-columns .op-report textarea {resize:vertical}
+.partner-home .campus-queue .ow-form p {font-size:15px}
+@container (max-width:420px) {
+  .partner-pickers {grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:550px) {
+  .partner-pickers {grid-template-columns:minmax(0,1fr)}
+}

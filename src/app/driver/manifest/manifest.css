@@ -1,0 +1,117 @@
+.manifest-hub [data-state=approved] {--tone:#2478ef;--label:var(--driver-blue)}
+.manifest-hub [data-state=boarded] {--tone:#10af71;--label:var(--driver-good)}
+.manifest-hub [data-state=completed] {--tone:#9765ed;--label:#6836b9}
+[data-theme=dark] .manifest-hub [data-state=completed] {--label:#d2afff}
+.manifest-hub [data-state=no_show] {--tone:#ec447b;--label:var(--driver-warning)}
+.manifest-hub .manifest-overview {grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.manifest-trip,.boarding-panel {display:flex;flex-direction:column;gap:16px}
+.manifest-trip .shift-banner h2 {
+  font-size:clamp(22px,5cqw,32px);font-weight:510;letter-spacing:-.03em;
+  line-height:1.13;max-width:60%;margin:12px 0 15px
+}
+.manifest-trip .shift-controls {min-height:59px}
+.manifest-total,.manifest-metrics span,.passenger-identity,.passenger-stop,.passenger-actions,.passenger-badge {
+  display:flex;align-items:center;gap:9px
+}
+.manifest-total {align-items:baseline;color:var(--muted);margin:auto 0}
+.manifest-total strong {font-size:clamp(38px,10cqw,54px);color:var(--ink);font-weight:450;letter-spacing:-.045em;line-height:1}
+.manifest-total span {font-size:.65em;color:var(--muted)}
+.manifest-bar {display:flex;overflow:hidden;border-radius:14px;background:var(--surface-soft);height:14px;margin:1px 0 4px}
+.manifest-bar i {background:repeating-linear-gradient(120deg,transparent 0 4px,#fff7 4px 6px),var(--tone)}
+.manifest-metrics {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.manifest-metrics button {
+  text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:10px;
+  border:1px solid transparent;border-radius:16px;background:var(--surface-soft);padding:14px 10px
+}
+.manifest-metrics button:enabled:hover,.manifest-metrics button[aria-pressed=true] {border-color:var(--tone)}
+.manifest-metrics button[aria-pressed=true] {background:color-mix(in srgb,var(--tone) 12%,var(--paper))}
+.manifest-metrics span {gap:6px;font-size:14px}
+.manifest-metrics i,.passenger-badge i {height:9px;width:9px;flex:none;border-radius:50%;background:var(--tone)}
+.manifest-metrics strong {font-size:clamp(24px,5.5cqw,31px);line-height:1.1;letter-spacing:-.035em;font-weight:470}
+.manifest-hub .manifest-metrics button:disabled {opacity:1;color:var(--muted)}
+.manifest-roster h2 span {font-size:14px;font-weight:420;color:var(--muted);letter-spacing:0}
+.roster-reset {color:var(--driver-blue);font-size:14px;min-height:32px;font-weight:480}
+.manifest-tools {display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(0,.7fr) 172px 46px;gap:10px;margin:18px 0}
+.manifest-hub .manifest-tools .custom-select-trigger {min-height:46px;border-radius:25px}
+.manifest-tools .custom-select-option {font-size:14px;min-height:44px}
+.manifest-sort {display:grid;place-items:center;color:var(--ink);border-radius:50%;background:var(--surface-soft);width:46px;height:46px;border:1px solid var(--line)}
+.manifest-sort:hover {border-color:var(--muted)}
+.manifest-sort[aria-pressed=true] {color:var(--hub-reverse);background:var(--hub-accent)}
+.manifest-hub .manifest-roster .manifest-feedback[role=status] {color:var(--driver-good)}
+.manifest-hub .manifest-feedback:empty {display:none}
+.manifest-roster > p {margin-bottom:14px}
+.manifest-person {
+  display:grid;align-items:center;gap:12px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 128px 270px;
+  border-top:1px solid var(--line);padding:17px 0
+}
+.manifest-person:last-child {padding-bottom:0}
+.passenger-identity {text-align:left;gap:12px;font-size:17px;font-weight:500;letter-spacing:-.015em;border-radius:12px}
+.passenger-identity:hover,.passenger-identity[aria-expanded=true] {color:var(--driver-blue)}
+.passenger-identity i {
+  flex:none;display:grid;place-items:center;background:color-mix(in srgb,var(--tone) 12%,var(--paper));
+  color:var(--label);border-radius:50%;width:44px;height:44px;font-size:15px;font-style:normal;font-weight:520
+}
+.passenger-identity svg,.passenger-stop svg {flex:none;color:var(--muted)}
+.passenger-identity[aria-expanded=true] svg {transform:rotate(180deg)}
+.manifest-person small,.passenger-details dt {display:block;font-size:14px;font-weight:400;letter-spacing:0;color:var(--muted);margin-top:3px}
+.passenger-stop {font-size:15px;letter-spacing:-.01em}
+.passenger-badge {gap:7px;justify-self:start;white-space:nowrap;font-size:14px;color:var(--label);font-weight:480}
+.passenger-actions {justify-content:flex-end;flex-wrap:wrap}
+.passenger-actions:empty {display:none}
+.passenger-details {grid-column:1/-1;display:grid;grid-template-columns:1fr 1.4fr 1.4fr;gap:15px;border-radius:16px;padding:15px 18px;background:var(--surface-soft)}
+.passenger-details dt {margin:0 0 4px}
+.passenger-details dd {font-weight:470}
+.manifest-dialog {
+  margin:auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:var(--rim);
+  padding:var(--pad);width:min(420px,calc(100% - 26px));box-shadow:0 12px 60px #0003
+}
+.manifest-dialog::backdrop {background:#08122288;backdrop-filter:blur(4px)}
+.manifest-dialog h2 {font-size:23px;letter-spacing:-.03em;font-weight:500}
+.manifest-dialog p {margin-top:12px}
+.manifest-dialog p + p {font-size:14px;color:var(--muted)}
+.manifest-dialog .passenger-actions {margin-top:22px}
+.manifest-dialog .btn {background:var(--surface-soft);color:var(--ink);font-size:15px;border-radius:30px;min-height:44px;padding:10px 16px}
+.manifest-dialog .btn-danger {background:#b51c44;color:white}
+@container (max-width:490px) {
+  .manifest-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .manifest-metrics button {flex-direction:row;align-items:center;flex-wrap:wrap;gap:6px;padding:12px}
+  .manifest-metrics strong {font-size:22px}
+  .manifest-trip .shift-banner h2 {max-width:74%}
+}
+@container (max-width:865px) {
+  .manifest-person {grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto}
+  .manifest-person .passenger-actions {grid-column:1/-1;justify-content:flex-start}
+}
+@container (max-width:720px) {
+  .manifest-tools {grid-template-columns:minmax(0,1fr) minmax(0,1fr) 46px}
+  .manifest-tools .search-field {grid-column:1/-1}
+  .manifest-person {grid-template-columns:minmax(0,1fr) auto}
+  .passenger-stop {grid-column:1/-1;grid-row:2}
+  .passenger-stop small {display:inline;margin-left:7px}
+  .passenger-identity {gap:8px}
+  .passenger-details {grid-template-columns:1fr}
+}
+@container (max-width:460px) {
+  .manifest-person {gap:10px}
+  .passenger-identity {font-size:16px;grid-column:1/-1}
+  .passenger-identity svg {margin-left:auto}
+  .passenger-badge {grid-row:3}
+  .passenger-identity small,.passenger-stop small {font-size:13px}
+  .manifest-person .passenger-actions {gap:8px}
+  .manifest-person .passenger-actions .btn {flex:auto;padding:9px 11px}
+  .manifest-tools {gap:8px;grid-template-columns:minmax(0,1fr) 46px}
+  .manifest-tools .search-field {grid-column:1}
+  .manifest-sort {grid-area:1/2}
+  .manifest-tools .custom-select {grid-column:1/-1}
+  .manifest-tools .search-field input {font-size:16px}
+}
+@container (max-width:350px) {
+  .manifest-metrics button {flex-direction:column;align-items:start;padding:10px}
+  .manifest-metrics span {font-size:13px}
+  .manifest-person .passenger-actions .btn {font-size:14px}
+  .manifest-trip .shift-controls {gap:4px 10px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .manifest-bar i {transition:width .25s ease}
+  .manifest-metrics button,.passenger-identity svg {transition:transform .18s,border-color .18s,background .18s}
+}

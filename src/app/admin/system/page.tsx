@@ -1,44 +1,82 @@
-import { isLocalDataMode } from '@/lib/dataMode'
-import { OperationForm } from '@/components/ui/operation-form'
+import { ArrowUpRight, History, ShieldAlert } from 'lucide-react'
+import Link from 'next/link'
 import { connection } from 'next/server'
-
-import { updateAccountStatus, updateIncidentAction } from '@/app/actions/operations'
 import { ResetDemoDataForm } from '@/components/admin/reset-demo-data-form'
-import { IncidentReportForm } from '@/components/incidents/incident-report-form'
-import { IncidentDetails } from '@/components/incidents/incident-details'
 import { AppShell } from '@/components/layout/app-shell'
 import { NotificationList } from '@/components/notifications/notification-list'
-import { CustomSelect } from '@/components/ui/custom-select'
-import { getAnalytics, getIncidents, getNotifications } from '@/lib/supabase/operations'
-import { createClient } from '@/lib/supabase/server'
-import { requireRole } from '@/lib/supabase/roleAccess'
+import { isLocalDataMode } from '@/lib/dataMode'
 import { formatDateTime } from '@/lib/formatters'
+import { getServiceClock } from '@/lib/serviceClock'
+import { getAnalytics, getIncidents, getNotifications } from '@/lib/supabase/operations'
+import { requireRole } from '@/lib/supabase/roleAccess'
+import { createClient } from '@/lib/supabase/server'
+import { NetworkMetrics } from '../../operator/transport-panels'
+import { OperatorWorkspace } from '../../operator/workspace'
+import { getAudit } from '../audit/records'
+import { getDirectory } from './directory'
+import { SystemDirectory } from './system-directory'
+import './system.css'
 
 export const instant = false
 
-export default async function SuperAdminPage() {
+export default async function SuperAdminPage({ searchParams }: PageProps<'/admin/system'>) {
   await connection()
   const { profile } = await requireRole(['super_admin'])
-  const supabase = await createClient()
-  const [{ data: users }, { data: colleges }, { data: operators }, { data: partnerships }, { data: auditLogs }, incidentsResult, notificationsResult, analyticsResult] = await Promise.all([
-    supabase.from('users').select('id, full_name, email, role, is_active, college_id').order('role').order('full_name'),
-    supabase.from('colleges').select('id, name, code, verification_status').order('name'),
-    supabase.from('operators').select('id, name, verification_status, owner_user_id').order('name'),
-    supabase.from('college_partnerships').select('id, source_college_id, partner_college_id, status').order('created_at', { ascending: false }),
-    supabase.from('audit_logs').select('id, actor_id, action, entity_type, entity_id, metadata, created_at').order('created_at', { ascending: false }).limit(100),
-    getIncidents(supabase),
-    getNotifications(supabase),
-    getAnalytics(supabase),
+  const db = await createClient()
+  const [directory, events, reports, updates, metrics, { accountId }] = await Promise.all([
+    getDirectory(db), getAudit(db, 4), getIncidents(db), getNotifications(db), getAnalytics(db), searchParams,
   ])
+  const selected = typeof accountId === 'string' ? accountId : ''
+  const open = reports.incidents.filter((item) => ['open', 'investigating'].includes(item.status))
   return (
-    <AppShell profile={profile} activePath="/admin/system" title="Super admin dashboard" description="Review platform entities, account access, partnerships, incidents, analytics and audit activity.">
-      {isLocalDataMode() && <section className="panel panel-pad"><div className="panel-head"><div><h2 className="panel-title">Demo controls</h2><p className="panel-sub">Reset replaces all local accounts, routes, bookings, incidents and notifications with demo records.</p></div><ResetDemoDataForm /></div></section>}
-      {analyticsResult.analytics ? <section className="grid stats-grid">{Object.entries(analyticsResult.analytics).map(([label, value]) => <div className="panel stat" key={label}><div className="stat-top"><span className="stat-label">{label.replaceAll(/([A-Z])/g, ' $1')}</span><span className="stat-icon">●</span></div><div className="stat-value">{value}</div><div className="stat-foot">System overview</div></div>)}</section> : null}
-      <section className="panel panel-pad"><div className="panel-head"><div><h2 className="panel-title">Controlled accounts</h2><p className="panel-sub">Role access and account status.</p></div></div><div className="grid">{(users ?? []).map((account) => <article className="driver-action" key={account.id}><span><strong>{account.full_name}</strong><small>{account.email} · {account.role}</small></span><form action={updateAccountStatus} className="actions"><input name="userId" type="hidden" value={account.id} /><CustomSelect name="isActive" defaultValue={String(account.is_active)} className="compact-select" options={[{ value: 'true', label: 'Active' }, { value: 'false', label: 'Inactive' }]} /><button className="btn btn-secondary btn-small" type="submit">Update</button></form></article>)}</div></section>
-      <section className="panel panel-pad"><div className="panel-head"><div><h2 className="panel-title">Verified entities</h2><p className="panel-sub">Colleges, operators and partnerships in the demo zone.</p></div></div><div className="grid three"><div><h3 className="panel-title">Colleges</h3>{(colleges ?? []).map((college) => <div className="keyval" key={college.id}><span>{college.name}</span><b>{college.verification_status}</b></div>)}</div><div><h3 className="panel-title">Operators</h3>{(operators ?? []).map((operator) => <div className="keyval" key={operator.id}><span>{operator.name}</span><b>{operator.verification_status}</b></div>)}</div><div><h3 className="panel-title">Partnerships</h3>{(partnerships ?? []).map((partnership) => { const sourceCollege = colleges?.find((college) => college.id === partnership.source_college_id); const partnerCollege = colleges?.find((college) => college.id === partnership.partner_college_id); return <div className="keyval" key={partnership.id}><span>{partnership.status}</span><b>{sourceCollege?.name ?? 'Source'} → {partnerCollege?.name ?? 'Partner'}</b></div> })}</div></div></section>
-      <section className="panel panel-pad"><div className="panel-head"><div><h2 className="panel-title">Incident control</h2><p className="panel-sub">Review platform-wide transport incidents.</p></div></div><div className="grid">{incidentsResult.incidents.map((incident) => <article className="route-card" key={incident.id}><IncidentDetails incident={incident} /><OperationForm action={updateIncidentAction} className="actions"><input name="incidentId" type="hidden" value={incident.id} /><CustomSelect name="status" defaultValue={incident.status} className="compact-select" options={[{ value: 'investigating', label: 'Investigating' }, { value: 'resolved', label: 'Resolved' }, { value: 'closed', label: 'Closed' }]} /><button className="btn btn-secondary btn-small" type="submit">Update</button></OperationForm></article>)}</div><IncidentReportForm /></section>
-      <section className="panel panel-pad"><div className="panel-head"><div><h2 className="panel-title">Audit activity</h2><p className="panel-sub">Recent actions across RouteBridge.</p></div><span className="badge info">{auditLogs?.length ?? 0} records</span></div><div className="timeline-list">{(auditLogs ?? []).map((log) => { const actor = users?.find((item) => item.id === log.actor_id); return <div className="timeline-row" key={log.id}><span className="timeline-mark">✓</span><div className="timeline-copy"><div className="timeline-title">{log.action.replaceAll('_', ' ')}</div><div className="timeline-desc">{actor?.full_name ?? 'System'}{actor?.email ? ` · ${actor.email}` : ''} · {log.entity_type.replaceAll('_', ' ')}</div></div><span className="timeline-time">{formatDateTime(log.created_at)}</span></div> })}</div></section>
-      <NotificationList notifications={notificationsResult.notifications} />
+    <AppShell profile={profile} activePath="/admin/system" title="System overview">
+      <OperatorWorkspace title="System overview" clock={getServiceClock()} className="system-admin"
+        actions={<div className="op-buttons"><Link href="/admin/audit"><History size={17} />Audit activity</Link></div>}>
+        <SystemDirectory key={selected} initial={selected} directory={directory} viewer={profile.id}
+          incidents={reports.error ? null : open.length} />
+        {metrics.analytics ? <NetworkMetrics analytics={metrics.analytics} /> : <p role="alert">Transport metrics unavailable.</p>}
+        <div className="hub-grid system-feed">
+          <section className="hub-panel ow-list">
+            <div className="hub-row">
+              <h2>Incident control</h2>
+              <Link href="/admin/incidents">All reports <ArrowUpRight size={16} /></Link>
+            </div>
+            {reports.error ? <p role="alert">Could not load incidents.</p> : !open.length ? <p>No outstanding reports.</p> :
+              open.slice(0, 3).map((item) => (
+                <Link className="system-event" key={item.id} href={'/admin/incidents?incidentId=' + item.id}>
+                  <ShieldAlert size={18} />
+                  <span>{item.incidentType}<small>{item.routeName ?? 'General report'} · {formatDateTime(item.createdAt)}</small></span>
+                  <span className="ow-badge" data-tone={item.severity}>{item.severity}</span>
+                </Link>
+              ))}
+            <Link className="ow-link" href="/admin/incidents?compose=1">Report an incident <ArrowUpRight size={16} /></Link>
+          </section>
+          <section className="hub-panel ow-list">
+            <div className="hub-row">
+              <h2>Recent activity</h2>
+              <Link href="/admin/audit">View all <ArrowUpRight size={16} /></Link>
+            </div>
+            {!events ? <p role="alert">Activity unavailable.</p> : !events.length ? <p>No recorded activity yet.</p> :
+              events.map((event) => (
+                <Link key={event.id} className="system-event" href={'/admin/audit?eventId=' + event.id}>
+                  <History size={18} /><span>{event.action}<small>{event.actor} · {formatDateTime(event.time)}</small></span>
+                  <ArrowUpRight size={16} />
+                </Link>
+              ))}
+          </section>
+        </div>
+        <section className="hub-panel op-queue hub-inbox">
+          <div className="hub-row"><h2>Recent notifications</h2>
+            <Link href="/notifications">View all <ArrowUpRight size={16} /></Link>
+          </div>
+          {updates.error ? <p role="alert">Notifications unavailable.</p> :
+            <NotificationList notifications={updates.notifications} preview showHeader={false} />}
+        </section>
+        {isLocalDataMode() && <section className="hub-panel system-reset">
+          <div><h2>Demo controls</h2><p>Reset replaces local accounts, trips, bookings, incidents, notifications and audit history with demo data.</p></div>
+          <ResetDemoDataForm />
+        </section>}
+      </OperatorWorkspace>
     </AppShell>
   )
 }

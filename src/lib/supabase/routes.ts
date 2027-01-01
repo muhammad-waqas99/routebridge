@@ -55,15 +55,6 @@ export type RouteListItem = {
   fare: number | null
   collegeName: string
   operatorName: string
-  stopCount: number
-  nextDeparture: string | null
-  availableSeats: number | null
-  geometry: Array<[number, number]>
-}
-
-export type RouteDetails = RouteListItem & {
-  collegeCode: string
-  geometry: Array<[number, number]>
   stops: Array<{
     id: string
     name: string
@@ -72,6 +63,16 @@ export type RouteDetails = RouteListItem & {
     longitude: number | null
     scheduledArrivalTime: string | null
   }>
+  stopCount: number
+  nextDeparture: string | null
+  availableSeats: number | null
+  totalSeats: number | null
+  geometry: Array<[number, number]>
+}
+
+export type RouteDetails = RouteListItem & {
+  collegeCode: string
+  geometry: Array<[number, number]>
   trips: Array<{
     id: string
     serviceDate: string
@@ -101,6 +102,7 @@ function formatRouteListItem(
     .filter((trip) => trip.route_id === route.id)
     .sort((first, second) => `${first.service_date}T${first.departure_time}`.localeCompare(`${second.service_date}T${second.departure_time}`))[0]
   const seats = getRelation(nextTrip?.seat_capacity ?? null)
+  const routeStops = stops.filter(stop => stop.route_id === route.id).sort((a, b) => a.sequence_number - b.sequence_number)
 
   return {
     id: route.id,
@@ -112,9 +114,18 @@ function formatRouteListItem(
     geometry: route.geometry ?? [],
     collegeName: college?.name ?? 'Verified college',
     operatorName: operator?.name ?? 'Verified operator',
-    stopCount: stops.filter((stop) => stop.route_id === route.id).length,
+    stops: routeStops.map((stop) => ({
+      id: stop.id,
+      name: stop.name,
+      sequenceNumber: stop.sequence_number,
+      latitude: stop.latitude,
+      longitude: stop.longitude,
+      scheduledArrivalTime: stop.scheduled_arrival_time,
+    })),
+    stopCount: routeStops.length,
     nextDeparture: nextTrip?.departure_time ?? null,
     availableSeats: seats?.available_seats ?? null,
+    totalSeats: seats?.total_seats ?? null,
   }
 }
 
@@ -259,14 +270,6 @@ export async function getStudentRoute(routeId: string) {
     route: {
       ...formatRouteListItem(typedRoute, typedStops, typedTrips, college, operator),
       collegeCode: college?.code ?? '',
-      stops: typedStops.map((stop) => ({
-        id: stop.id,
-        name: stop.name,
-        sequenceNumber: stop.sequence_number,
-        latitude: stop.latitude,
-        longitude: stop.longitude,
-        scheduledArrivalTime: stop.scheduled_arrival_time,
-      })),
       trips: typedTrips.map((trip) => {
         const vehicle = getRelation(trip.vehicles)
         const seats = getRelation(trip.seat_capacity)

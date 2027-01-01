@@ -1,39 +1,40 @@
+import { ArrowUpRight, BusFront, CalendarDays, Clock3, UsersRound } from 'lucide-react'
 import Link from 'next/link'
 import { connection } from 'next/server'
 
 import { DriverActionForm } from '@/components/driver/driver-action-form'
+import { TripSwitcher } from '@/components/driver/trip-switcher'
 import { IncidentReportForm } from '@/components/incidents/incident-report-form'
 import { AppShell } from '@/components/layout/app-shell'
-import { RouteMapLoader } from '@/components/maps/route-map-loader'
-import { getDriverTrips } from '@/lib/supabase/bookings'
-import { createClient } from '@/lib/supabase/server'
-import { requireRole } from '@/lib/supabase/roleAccess'
 import { formatDate, formatTime } from '@/lib/formatters'
+import { getServiceClock } from '@/lib/serviceClock'
+import { getDriverManifest, getDriverTrips, type DriverTrip } from '@/lib/supabase/bookings'
+import { requireRole } from '@/lib/supabase/roleAccess'
+import { createClient } from '@/lib/supabase/server'
+import { RefreshDashboard } from '../../dashboard/student-activity'
+import { isRunning } from '../assignments'
+import { ActiveJourney } from './active-journey'
+import '../../student-shell.css'
+import '../../dashboard/dashboard.css'
+import '../../routes/finder.css'
+import '../driver.css'
+import './active.css'
 
 export const instant = false
 
-export default async function ActiveDriverTripPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ tripId?: string }>
-}) {
-  await connection()
-  const { profile } = await requireRole(['driver'])
-  const { tripId } = await searchParams
-  const supabase = await createClient()
-  const { trips, error } = await getDriverTrips(supabase)
-  const trip =
-    (tripId ? trips.find((item) => item.tripId === tripId) : undefined) ??
-    trips.find((item) => item.status === 'in_progress' || item.status === 'boarding') ??
-    trips[0]
-  const { data: tripRecord } = trip ? await supabase.from('trips').select('route_id').eq('id', trip.tripId).maybeSingle() : { data: null }
-  const [{ data: routeRecord }, { data: stopRecords }] = tripRecord?.route_id
-    ? await Promise.all([
-        supabase.from('routes').select('geometry').eq('id', tripRecord.route_id).maybeSingle(),
-        supabase.from('stops').select('id, name, sequence_number, latitude, longitude, scheduled_arrival_time').eq('route_id', tripRecord.route_id).order('sequence_number'),
-      ])
-    : [{ data: null }, { data: [] }]
-  const mapStops = (stopRecords ?? []).map((stop) => ({
+async function TripDetails({ trip, db }: { trip: DriverTrip; db: Awaited<ReturnType<typeof createClient>> }) {
+  const [record, progress, passengers] = await Promise.all([
+    db.from('trips').select('route_id').eq('id', trip.tripId).maybeSingle(),
+    db.from('trip_progress').select('current_stop_id, progress_percent, delay_minutes').eq('trip_id', trip.tripId).maybeSingle(),
+    getDriverManifest(db, trip.tripId),
+  ])
+  const routeId = record.data?.route_id
+  const [route, schedule] = routeId ? await Promise.all([
+    db.from('routes').select('geometry').eq('id', routeId).maybeSingle(),
+    db.from('stops').select('id, name, sequence_number, latitude, longitude, scheduled_arrival_time')
+      .eq('route_id', routeId).order('sequence_number'),
+  ]) : [null, null]
+  const stops = (schedule?.data ?? []).map((stop) => ({
     id: stop.id,
     name: stop.name,
     sequenceNumber: stop.sequence_number,
@@ -41,81 +42,87 @@ export default async function ActiveDriverTripPage({
     longitude: stop.longitude,
     scheduledArrivalTime: stop.scheduled_arrival_time,
   }))
+  const assignment = {
+    ...trip,
+    percent: progress.data?.progress_percent ?? 0,
+    delay: progress.data?.delay_minutes ?? 0,
+    stopId: progress.data?.current_stop_id ?? '',
+    progressFailed: Boolean(progress.error || !routeId || schedule?.error),
+    stops: stops.map((stop) => ({ id: stop.id, name: stop.name, time: stop.scheduledArrivalTime })),
+  }
+  const boarded = passengers.manifest.filter((entry) => entry.status === 'boarded').length
 
   return (
-    <AppShell profile={profile} activePath="/driver/active" title="Active trip" description="Follow the scheduled stops and update the trip state safely.">
-      {trips.length > 1 ? (
-        <div className="actions">
-          {trips.map((item) => (
-            <Link
-              className={`btn btn-small ${item.tripId === trip?.tripId ? 'btn-primary' : 'btn-secondary'}`}
-              href={`/driver/active?tripId=${item.tripId}`}
-              key={item.tripId}
-            >
-              {item.routeName} · {formatTime(item.departureTime)}
-            </Link>
-          ))}
-        </div>
-      ) : null}
-
-      {error ? (
-        <div className="notice warning">The active trip could not be loaded.</div>
-      ) : trip ? (
-        <div className="grid split">
-          <div className="grid">
-            <section className="panel panel-pad">
-              <div className="panel-head">
-                <div>
-                  <h2 className="panel-title">{trip.routeName}</h2>
-                  <p className="panel-sub">{trip.vehicleName} · {trip.registrationNumber}</p>
-                </div>
-                <span className="badge success">{trip.status.replaceAll('_', ' ')}</span>
-              </div>
-              <div className="route-meta">
-                <span className="meta-pill">{trip.originName} → {trip.destinationName}</span>
-                <span className="meta-pill">{formatDate(trip.serviceDate)}</span>
-                <span className="meta-pill">Departure {formatTime(trip.departureTime)}</span>
-              </div>
-              <div className="actions action-row-spaced">
-                {trip.status === 'scheduled' ? (
-                  <DriverActionForm action="start" tripId={trip.tripId} label="Start trip" />
-                ) : null}
-                {trip.status === 'in_progress' || trip.status === 'boarding' ? (
-                  <DriverActionForm action="complete" tripId={trip.tripId} label="Complete trip" variant="light" />
-                ) : null}
-                <Link className="btn btn-secondary btn-small" href={`/driver/manifest?tripId=${trip.tripId}`}>
-                  Open passenger manifest
-                </Link>
-              </div>
-            </section>
-            <section className="panel panel-pad">
-              <div className="panel-head">
-                <div>
-                  <h2 className="panel-title">Trip map</h2>
-                  <p className="panel-sub">Stops and route geometry are shown for the scheduled service.</p>
-                </div>
-              </div>
-              {mapStops.length && routeRecord?.geometry ? (
-                <RouteMapLoader stops={mapStops} geometry={routeRecord.geometry} />
-              ) : (
-                <div className="rb-map-loading">Route geometry is not available for this assigned trip.</div>
-              )}
-            </section>
+    <>
+      <section className="hub-panel drive-summary" aria-label="Selected trip">
+        <div className="drive-identity">
+          <i><BusFront size={27} /></i>
+          <div>
+            <div className="drive-meta">
+              <strong>{trip.status.replaceAll('_', ' ')}</strong>
+              <Clock3 size={15} />{formatTime(trip.departureTime)} · {formatDate(trip.serviceDate)}
+            </div>
+            <h2>{trip.routeName}</h2>
+            <p>{trip.vehicleName} · {trip.registrationNumber}</p>
           </div>
-          <section className="panel panel-pad">
-            <h2 className="panel-title">Trip controls</h2>
-            <p className="panel-sub">Passenger boarding is managed from the manifest.</p>
-            <div className="notice success notice-spaced">Driver location sharing applies only while a trip is active. Use the scheduled stop sequence for updates.</div>
-            <IncidentReportForm tripId={trip.tripId} />
+        </div>
+        <div className="drive-actions">
+          <Link href={'/driver/manifest?tripId=' + trip.tripId}>
+            <UsersRound size={19} />
+            <span>Passenger manifest<small>{passengers.error ? 'Count unavailable' : boarded + ' of ' + passengers.manifest.length + ' boarded'}</small></span>
+            <ArrowUpRight size={16} />
+          </Link>
+          {trip.status === 'scheduled' && <DriverActionForm key="start" action="start" tripId={trip.tripId} label="Start trip" />}
+          {isRunning(trip) && <DriverActionForm key="complete" action="complete" tripId={trip.tripId} label="Complete trip" />}
+        </div>
+      </section>
+      {(!routeId || schedule?.error) && <p role="alert">Stop schedule unavailable. Refresh to try again.</p>}
+      <ActiveJourney trip={assignment} stops={stops} geometry={Array.isArray(route?.data?.geometry) ? route.data.geometry : []}>
+        <section id="driver-report" className="hub-panel shift-report">
+          <div className="hub-row"><h2>Report a trip issue</h2></div>
+          <p>{trip.routeName} · {formatTime(trip.departureTime)}</p>
+          <IncidentReportForm tripId={trip.tripId} successMessage="Incident reported." />
+        </section>
+      </ActiveJourney>
+    </>
+  )
+}
+
+export default async function ActiveDriverTripPage({ searchParams }: { searchParams: Promise<{ tripId?: string }> }) {
+  await connection()
+  const { profile } = await requireRole(['driver'])
+  const { tripId } = await searchParams
+  const db = await createClient()
+  const { trips, error } = await getDriverTrips(db)
+  const trip = trips.find((item) => item.tripId === tripId) ?? trips.find(isRunning) ?? trips[0]
+  const clock = getServiceClock()
+
+  return (
+    <AppShell profile={profile} activePath="/driver/active" title="Active trip">
+      <div className="student-hub driver-hub route-finder active-drive">
+        <header className="hub-heading">
+          <div>
+            <h1>Active trip</h1>
+            <div className="service-date">
+              <CalendarDays size={16} />{formatDate(clock.date)}
+              <span>{clock.simulated && 'Demo · '}{clock.time} PKT</span>
+              <RefreshDashboard />
+            </div>
+          </div>
+          {trip && <TripSwitcher path="/driver/active" trips={trips} selected={trip.tripId} />}
+        </header>
+        {error ? (
+          <p role="alert">The active trip could not be loaded. Refresh to try again.</p>
+        ) : trip ? (
+          <TripDetails key={trip.tripId} trip={trip} db={db} />
+        ) : (
+          <section className="hub-empty hub-panel">
+            <BusFront size={32} />
+            <h2>No active trip</h2>
+            <p>Your operator has not assigned a trip for today.</p>
           </section>
-        </div>
-      ) : (
-        <div className="panel empty">
-          <div className="empty-mark">◷</div>
-          <h3>No active trip</h3>
-          <p>Your operator has not assigned a trip for today.</p>
-        </div>
-      )}
+        )}
+      </div>
     </AppShell>
   )
 }

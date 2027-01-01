@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useState } from 'react'
 
 import { AppIcon } from '@/components/layout/app-icon'
@@ -63,7 +62,7 @@ export function SignupForm({ colleges, onDraftChange }: SignupFormProps) {
 
   const selectedCollege = colleges.find((college) => college.id === collegeId)
   const passwordFeedback = getPasswordFeedback(password)
-  const sampleStudentId = `${selectedCollege?.code ?? 'NBC'}-2026-104`
+  const sampleStudentId = `${selectedCollege?.code ?? colleges[0]?.code ?? 'NBC'}-2026-104`
 
   function emitDraft(partial: Partial<SignupDraft>) {
     onDraftChange?.({
@@ -78,6 +77,7 @@ export function SignupForm({ colleges, onDraftChange }: SignupFormProps) {
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (pending) return
 
     const nextErrors: SignupFieldErrors = {}
     if (fullName.trim().length < 2) nextErrors.fullName = 'Enter your full name.'
@@ -90,6 +90,8 @@ export function SignupForm({ colleges, onDraftChange }: SignupFormProps) {
 
     if (Object.values(nextErrors).some(Boolean)) {
       setFieldErrors(nextErrors)
+      const firstField = Object.keys(nextErrors)[0]
+      document.getElementById(firstField)?.focus()
       setErrorMessage(null)
       return
     }
@@ -120,7 +122,11 @@ export function SignupForm({ colleges, onDraftChange }: SignupFormProps) {
       }
 
       if (!response.ok) {
-        if (data.fieldErrors) setFieldErrors(data.fieldErrors)
+        if (data.fieldErrors) {
+          setFieldErrors(data.fieldErrors)
+          const firstField = Object.keys(data.fieldErrors)[0]
+          if (firstField) requestAnimationFrame(() => document.getElementById(firstField)?.focus())
+        }
         setErrorMessage(data.message ?? 'Could not create your account right now.')
         setPending(false)
         return
@@ -162,15 +168,13 @@ export function SignupForm({ colleges, onDraftChange }: SignupFormProps) {
               emitDraft({ fullName: value })
               if (fieldErrors.fullName) setFieldErrors((prev) => ({ ...prev, fullName: undefined }))
             }}
-            placeholder="Aarav Khan"
+            placeholder="Name on your college ID"
             required
             type="text"
             value={fullName}
           />
         </div>
-        {fieldErrors.fullName ? (
-          <p className="notice warning">{fieldErrors.fullName}</p>
-        ) : null}
+        {fieldErrors.fullName ? <p className="notice warning">{fieldErrors.fullName}</p> : null}
       </div>
 
       <div className="field">
@@ -198,9 +202,7 @@ export function SignupForm({ colleges, onDraftChange }: SignupFormProps) {
             value={email}
           />
         </div>
-        {fieldErrors.email ? (
-          <p className="notice warning">{fieldErrors.email}</p>
-        ) : null}
+        {fieldErrors.email ? <p className="notice warning">{fieldErrors.email}</p> : null}
       </div>
 
       <div className="field">
@@ -246,9 +248,7 @@ export function SignupForm({ colleges, onDraftChange }: SignupFormProps) {
           </div>
           <span className="field-hint">{passwordFeedback.label}</span>
         </div>
-        {fieldErrors.password ? (
-          <p className="notice warning">{fieldErrors.password}</p>
-        ) : null}
+        {fieldErrors.password ? <p className="notice warning">{fieldErrors.password}</p> : null}
       </div>
 
       <div className="field">
@@ -256,6 +256,7 @@ export function SignupForm({ colleges, onDraftChange }: SignupFormProps) {
         <CustomSelect
           disabled={pending}
           id="collegeId"
+          label="College"
           name="collegeId"
           onValueChange={(nextValue) => {
             setCollegeId(nextValue)
@@ -270,9 +271,7 @@ export function SignupForm({ colleges, onDraftChange }: SignupFormProps) {
           required
           value={collegeId}
         />
-        {fieldErrors.collegeId ? (
-          <p className="notice warning">{fieldErrors.collegeId}</p>
-        ) : null}
+        {fieldErrors.collegeId ? <p className="notice warning">{fieldErrors.collegeId}</p> : null}
       </div>
 
       <div className="field">
@@ -283,8 +282,7 @@ export function SignupForm({ colleges, onDraftChange }: SignupFormProps) {
             disabled={pending}
             onClick={() => {
               const targetCollegeId = collegeId || colleges[0]?.id || ''
-              const targetCode =
-                colleges.find((item) => item.id === targetCollegeId)?.code ?? 'NBC'
+              const targetCode = colleges.find((item) => item.id === targetCollegeId)?.code ?? 'NBC'
               const generated = `${targetCode}-2026-104`
               if (!collegeId && targetCollegeId) {
                 setCollegeId(targetCollegeId)
@@ -295,7 +293,7 @@ export function SignupForm({ colleges, onDraftChange }: SignupFormProps) {
             }}
             type="button"
           >
-            Use sample ID ({sampleStudentId})
+            Use sample ID
           </button>
         </div>
         <div className="auth-input-wrap">
@@ -322,14 +320,7 @@ export function SignupForm({ colleges, onDraftChange }: SignupFormProps) {
             value={studentNumber}
           />
         </div>
-        <span className="field-hint">
-          {selectedCollege
-            ? `${selectedCollege.name} admin verifies this ID before route access opens.`
-            : 'Match the enrollment ID issued by your college.'}
-        </span>
-        {fieldErrors.studentNumber ? (
-          <p className="notice warning">{fieldErrors.studentNumber}</p>
-        ) : null}
+        {fieldErrors.studentNumber ? <p className="notice warning">{fieldErrors.studentNumber}</p> : null}
       </div>
 
       {errorMessage ? (
@@ -352,13 +343,6 @@ export function SignupForm({ colleges, onDraftChange }: SignupFormProps) {
         <span>{pending ? 'Creating account...' : 'Create student account'}</span>
         <AppIcon name="arrowRight" size={16} />
       </button>
-
-      <p className="auth-card-footer muted">
-        Already have an account?{' '}
-        <Link className="panel-link" href="/login">
-          Sign in
-        </Link>
-      </p>
     </form>
   )
 }

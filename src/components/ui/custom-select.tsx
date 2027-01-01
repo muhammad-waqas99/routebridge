@@ -11,6 +11,7 @@ export type CustomSelectOption = {
 
 type CustomSelectProps = {
   id?: string
+  label?: string
   name: string
   options: CustomSelectOption[]
   value?: string
@@ -24,6 +25,7 @@ type CustomSelectProps = {
 
 export function CustomSelect({
   id,
+  label,
   name,
   options,
   value,
@@ -36,10 +38,11 @@ export function CustomSelect({
 }: CustomSelectProps) {
   const generatedId = useId()
   const selectId = id ?? generatedId
-  const menuId = `${selectId}-menu`
+  const menuId = `${selectId}-${generatedId}-menu`
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const [internalValue, setInternalValue] = useState(defaultValue)
+  const [above, setAbove] = useState(false)
   const [open, setOpen] = useState(false)
 
   const selectedValue = value ?? internalValue
@@ -69,12 +72,21 @@ export function CustomSelect({
   const openingIndex = useRef(0)
 
   function showOptions(index: number) {
+    const bounds = buttonRef.current?.getBoundingClientRect()
+    setAbove(
+      Boolean(
+        bounds &&
+        window.innerHeight - bounds.bottom < Math.min(290, options.length * 46 + 24) &&
+        bounds.top > window.innerHeight - bounds.bottom,
+      ),
+    )
     openingIndex.current = index
     setOpen(true)
   }
 
   useEffect(() => {
-    if (open) rootRef.current?.querySelectorAll<HTMLButtonElement>('[role="option"]')[openingIndex.current]?.focus()
+    if (open)
+      rootRef.current?.querySelectorAll<HTMLButtonElement>('[role="option"]')[openingIndex.current]?.focus()
   }, [open])
 
   function selectValue(nextValue: string) {
@@ -87,6 +99,7 @@ export function CustomSelect({
   return (
     <div
       className="custom-select"
+      data-above={above}
       ref={rootRef}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
@@ -102,12 +115,18 @@ export function CustomSelect({
         }
         const items = event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="option"]')
         if (!items.length) return
-        const index = Array.from(items).findIndex(item => item === document.activeElement)
+        const index = Array.from(items).findIndex((item) => item === document.activeElement)
         const positions: Record<string, number> = {
           ArrowDown: (index + 1) % items.length,
           ArrowUp: (index - 1 + items.length) % items.length,
           Home: 0,
           End: items.length - 1,
+        }
+        if (event.key.length === 1 && /[a-z0-9]/i.test(event.key)) {
+          const ordered = [...Array.from(items).slice(index + 1), ...Array.from(items).slice(0, index + 1)]
+          ordered
+            .find((item) => item.textContent.trim().toLowerCase().startsWith(event.key.toLowerCase()))
+            ?.focus()
         }
         if (Object.hasOwn(positions, event.key)) {
           event.preventDefault()
@@ -120,15 +139,21 @@ export function CustomSelect({
         aria-controls={open ? menuId : undefined}
         aria-expanded={open}
         aria-haspopup="listbox"
-        aria-label={selectedOption?.label ?? placeholder}
+        aria-label={
+          label
+            ? label + ', ' + (selectedOption?.label ?? placeholder)
+            : (selectedOption?.label ?? placeholder)
+        }
         className={`select custom-select-trigger ${className}`.trim()}
         disabled={disabled}
         id={selectId}
-        onClick={() => open ? setOpen(false) : showOptions(Math.max(0, selectedIndex))}
+        onClick={() => (open ? setOpen(false) : showOptions(Math.max(0, selectedIndex)))}
         onKeyDown={(event) => {
           if (!open && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
             event.preventDefault()
-            showOptions(selectedIndex >= 0 ? selectedIndex : event.key === 'ArrowDown' ? 0 : options.length - 1)
+            showOptions(
+              selectedIndex >= 0 ? selectedIndex : event.key === 'ArrowDown' ? 0 : options.length - 1,
+            )
           }
         }}
         ref={buttonRef}

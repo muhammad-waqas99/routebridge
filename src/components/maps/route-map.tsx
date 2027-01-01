@@ -14,7 +14,19 @@ type RouteMapStop = {
   scheduledArrivalTime: string | null
 }
 
-type RouteMapProps = {
+export type RouteMapControls = {
+  fit: () => void
+  focusStop: (id: string) => void
+}
+
+export type RouteMapEvents = {
+  startLabel?: string
+  onMapReady?: (controls: RouteMapControls | null) => void
+  onStopChange?: (id: string) => void
+}
+
+type RouteMapProps = RouteMapEvents & {
+  fitContainer?: boolean
   stops: RouteMapStop[]
   geometry: Array<[number, number]>
 }
@@ -32,7 +44,7 @@ function isCoordinate(value: unknown): value is Coordinate {
   )
 }
 
-function RouteMapCanvas({ routePath, mappedStops }: { routePath: Coordinate[]; mappedStops: Array<RouteMapStop & { latitude: number; longitude: number }> }) {
+function RouteMapCanvas({ startLabel = 'Scheduled shuttle start', routePath, mappedStops, fitContainer, onMapReady, onStopChange }: RouteMapEvents & { fitContainer?: boolean; routePath: Coordinate[]; mappedStops: Array<RouteMapStop & { latitude: number; longitude: number }> }) {
   const mapHostRef = useRef<HTMLDivElement | null>(null)
   const statusRef = useRef<HTMLDivElement | null>(null)
   const routePathKey = routePath.map(([latitude, longitude]) => `${latitude}:${longitude}`).join('|')
@@ -46,11 +58,21 @@ function RouteMapCanvas({ routePath, mappedStops }: { routePath: Coordinate[]; m
 
     let map: LeafletMap | null = null
     let frameId = 0
+    let observer: ResizeObserver | undefined
 
     try {
       host.replaceChildren()
       map = new LeafletMap(host, { scrollWheelZoom: false, zoomControl: true })
-      map.setView(routePath[0], 14, { animate: false })
+      const bounds = latLngBounds(routePath)
+      for (const stop of mappedStops) bounds.extend([stop.latitude, stop.longitude])
+      const fitRoute = () => {
+        if (!map) return
+        map.invalidateSize({ pan: false })
+        if (!bounds.isValid()) return
+        if (bounds.getNorthEast().equals(bounds.getSouthWest())) map.setView(bounds.getCenter(), 14, { animate: false })
+        else map.fitBounds(bounds, { padding: [24, 24], animate: false })
+      }
+      fitRoute()
 
       tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -61,21 +83,25 @@ function RouteMapCanvas({ routePath, mappedStops }: { routePath: Coordinate[]; m
       leafletPolyline(routePath, { color: '#F4C542', weight: 5 }).addTo(map)
 
       leafletMarker(routePath[0], {
+        title: startLabel,
+        zIndexOffset: 100,
         icon: divIcon({
           className: 'route-bus-marker',
           html: '<span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 17h14V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2zM5 10h14M8 17v3m8-3v3M5 13h.01M19 13h.01"/></svg></span>',
-          iconAnchor: [16, 16],
+          iconAnchor: [-3, 16],
           iconSize: [32, 32],
         }),
-      }).addTo(map).bindPopup('Scheduled shuttle start')
+      }).addTo(map).bindPopup(startLabel)
 
+      const markers = new Map<string, ReturnType<typeof leafletMarker>>()
       mappedStops.forEach((stop) => {
         const popup = document.createElement('div')
         const title = document.createElement('strong')
         title.textContent = stop.name
         popup.append(title, document.createElement('br'), 'Stop ' + stop.sequenceNumber,
           document.createElement('br'), 'Arrival: ' + formatTime(stop.scheduledArrivalTime))
-        leafletMarker([stop.latitude, stop.longitude], {
+        const marker = leafletMarker([stop.latitude, stop.longitude], {
+          title: stop.name,
           icon: divIcon({
             className: 'route-stop-marker',
             html: `<span>${stop.sequenceNumber}</span>`,
@@ -85,16 +111,31 @@ function RouteMapCanvas({ routePath, mappedStops }: { routePath: Coordinate[]; m
         })
           .addTo(map as LeafletMap)
           .bindPopup(popup)
+        if (onStopChange) {
+          marker.on('popupopen', () => onStopChange(stop.id))
+          marker.on('popupclose', () => onStopChange(''))
+        }
+        markers.set(stop.id, marker)
       })
 
-      frameId = window.requestAnimationFrame(() => {
-        if (!map) return
-        map.invalidateSize({ pan: false })
-        if (routePath.length > 1) {
-          const bounds = latLngBounds(routePath)
-          if (bounds.isValid()) map.fitBounds(bounds, { padding: [24, 24], animate: false })
-        }
+      onMapReady?.({
+        fit() {
+          map?.closePopup()
+          fitRoute()
+        },
+        focusStop(id) {
+          const marker = markers.get(id)
+          if (!marker || !map) return
+          map.setView(marker.getLatLng(), Math.max(map.getZoom(), 15), { animate: false })
+          marker.openPopup()
+        },
       })
+      if (fitContainer && typeof ResizeObserver !== 'undefined') {
+        observer = new ResizeObserver(fitRoute)
+        observer.observe(host)
+      } else {
+        frameId = window.requestAnimationFrame(fitRoute)
+      }
     } catch {
       status.textContent = 'Map unavailable. See the scheduled stops below.'
       map?.remove()
@@ -103,11 +144,13 @@ function RouteMapCanvas({ routePath, mappedStops }: { routePath: Coordinate[]; m
     }
 
     return () => {
+      onMapReady?.(null)
+      observer?.disconnect()
       window.cancelAnimationFrame(frameId)
       map?.remove()
       host.replaceChildren()
     }
-  }, [mappedStops, routePath, routePathKey, stopsKey])
+  }, [mappedStops, routePath, routePathKey, stopsKey, fitContainer, startLabel, onMapReady, onStopChange])
 
   return (
     <>
@@ -117,7 +160,7 @@ function RouteMapCanvas({ routePath, mappedStops }: { routePath: Coordinate[]; m
   )
 }
 
-export function RouteMap({ stops, geometry }: RouteMapProps) {
+export function RouteMap({ stops, geometry, fitContainer, startLabel, onMapReady, onStopChange }: RouteMapProps) {
   const mappedStops = stops.filter(
     (stop): stop is RouteMapStop & { latitude: number; longitude: number } =>
       typeof stop.latitude === 'number' &&
@@ -126,7 +169,8 @@ export function RouteMap({ stops, geometry }: RouteMapProps) {
       Number.isFinite(stop.longitude),
   )
 
-  if (!mappedStops.length) {
+  const geometryPath = geometry.filter(isCoordinate)
+  if (!mappedStops.length && geometryPath.length < 2) {
     return (
       <div className="rb-map-loading">
         Map coordinates are not available for this route yet.
@@ -134,7 +178,6 @@ export function RouteMap({ stops, geometry }: RouteMapProps) {
     )
   }
 
-  const geometryPath = geometry.filter(isCoordinate)
   const routePath = geometryPath.length > 1 ? geometryPath : mappedStops.map((stop) => [stop.latitude, stop.longitude] as Coordinate)
   const firstStop = mappedStops[0]
   const lastStop = mappedStops[mappedStops.length - 1]
@@ -142,19 +185,19 @@ export function RouteMap({ stops, geometry }: RouteMapProps) {
   return (
     <div className="rb-map-shell">
       <div className="rb-map-canvas">
-        <RouteMapCanvas mappedStops={mappedStops} routePath={routePath} />
+        <RouteMapCanvas startLabel={startLabel} onMapReady={onMapReady} onStopChange={onStopChange} fitContainer={fitContainer} mappedStops={mappedStops} routePath={routePath} />
       </div>
       <div className="rb-map-info">
         <div className="rb-map-label">
           <span className="rb-live-dot" aria-hidden="true" />
           <span>Scheduled corridor · {mappedStops.length} mapped stops</span>
         </div>
-        <div className="rb-map-route-line">
+        {firstStop && <div className="rb-map-route-line">
           <strong>{firstStop.name} → {lastStop.name}</strong>
           <span>{formatTime(firstStop.scheduledArrivalTime)} – {formatTime(lastStop.scheduledArrivalTime)}</span>
-        </div>
+        </div>}
         <div className="rb-map-legend">
-          <span><i className="vehicle-key" aria-hidden="true" /> Shuttle origin</span>
+          <span><i className="vehicle-key" aria-hidden="true" /> {startLabel ?? 'Shuttle origin'}</span>
           <span><i className="stop-key" aria-hidden="true" /> Scheduled stops</span>
         </div>
       </div>

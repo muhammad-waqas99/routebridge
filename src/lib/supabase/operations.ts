@@ -72,6 +72,7 @@ export async function getUnreadNotificationCount(supabase: SupabaseClient, userI
       .from('notifications')
       .select('id, read_at')
       .eq('recipient_user_id', targetUserId)
+      .order('created_at', { ascending: false })
       .limit(50)
 
     if (error || !data) return 0

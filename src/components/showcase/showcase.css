@@ -222,26 +222,26 @@ html[data-theme="dark"] .rb-showcase{
   transform: scaleX(0);
   transform-origin: 0 0;
   z-index: 60;
-  opacity: clamp(0, calc((var(--intro, 0) - 0.1) * 2), 1);
-  transition: opacity 0.25s ease;
+  opacity: 0;
 }
 
 /* ---------- Campus Environment Backdrop & Secondary Traffic ---------- */
 .rb-showcase #bg{
   position: fixed;
-  inset: 0;
+  inset: 0 0 -720px;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  opacity: var(--intro, 0);
+  opacity: 0;
+  will-change: transform, opacity;
 }
 
 .rb-showcase #bg svg{
   position: absolute;
   left: 0;
-  top: -720px;
   width: 100%;
-  height: calc(100% + 1440px);
+  height: 100%;
+  top: 0;
 }
 
 @keyframes traffic-east{
@@ -284,23 +284,23 @@ html[data-theme="dark"] .rb-showcase{
   opacity: 0.58;
 }
 
-.rb-showcase .bg-car-east > rect, .rb-showcase .bg-car-east > circle{
+.rb-showcase .bg-car-east > g{
   animation: traffic-east 24s linear infinite;
 }
 
-.rb-showcase .bg-car-west > rect, .rb-showcase .bg-car-west > circle{
+.rb-showcase .bg-car-west > g{
   animation: traffic-west 28s linear infinite;
 }
 
-.rb-showcase .bg-car-south > rect{
+.rb-showcase .bg-car-south > g{
   animation: traffic-south 26s linear infinite;
 }
 
-.rb-showcase .bg-car-north > rect{
+.rb-showcase .bg-car-north > g{
   animation: traffic-north 30s linear infinite;
 }
 
-html[data-intro-ready="0"] .rb-showcase .bg-car > *, html[data-traffic="paused"] .rb-showcase .bg-car > *{
+.rb-showcase .city-traffic:not([data-on-road]) .bg-car > *, html[data-traffic="paused"] .rb-showcase .bg-car > *{
   animation-play-state: paused;
 }
 
@@ -314,8 +314,7 @@ html[data-intro-ready="0"] .rb-showcase .bg-car > *, html[data-traffic="paused"]
   align-items: center;
   gap: 14px;
   pointer-events: none;
-  opacity: clamp(0, calc(1 - var(--intro, 0) * 2.8), 1);
-  transform: translateX(-50%) translateY(calc(var(--intro, 0) * -28px));
+  will-change: opacity;
 }
 
 .rb-showcase #intro-brand svg{
@@ -347,7 +346,7 @@ html[data-intro-ready="0"] .rb-showcase .bg-car > *, html[data-traffic="paused"]
   min-height: 36px;
   padding-inline: 13px;
   background: color-mix(in srgb, var(--surface) 92%, transparent);
-  backdrop-filter: blur(8px);
+  box-shadow: 0 1px 4px var(--map-shadow);
 }
 
 .rb-showcase .showcase-app-actions .app-link-primary{
@@ -381,7 +380,7 @@ html[data-intro-ready="0"] .rb-showcase .bg-car > *, html[data-traffic="paused"]
   transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
-html[data-intro-ready="1"] .rb-showcase nav.topbar{
+.rb-showcase nav.topbar:not([inert]){
   opacity: 1;
   pointer-events: auto;
   transform: translateY(0);
@@ -511,7 +510,8 @@ html[data-intro-ready="1"] .rb-showcase nav.topbar{
   pointer-events: none;
   z-index: 1;
   overflow: hidden;
-  opacity: clamp(0, calc((var(--intro, 0) - 0.16) / 0.54), 1);
+  opacity: 0;
+  will-change: opacity;
 }
 
 .rb-showcase .zigzag-svg{
@@ -521,8 +521,9 @@ html[data-intro-ready="1"] .rb-showcase nav.topbar{
   overflow: visible;
 }
 
-.rb-showcase .zigzag-progress-path, .rb-showcase .zigzag-road-extend{
-  stroke-dashoffset: 0;
+.rb-showcase .route-trace{
+  clip-path: inset(0 0 100% 0);
+  overflow: hidden;
 }
 
 .rb-showcase .zigzag-bays{
@@ -538,10 +539,6 @@ html[data-intro-ready="1"] .rb-showcase nav.topbar{
   border: 0;
   padding: 0;
   cursor: pointer;
-  pointer-events: none;
-}
-
-html[data-intro-ready="1"] .rb-showcase .bay-node{
   pointer-events: auto;
 }
 
@@ -631,7 +628,7 @@ html[data-intro-ready="1"] .rb-showcase .bay-node{
 
 /* ---------- 3D Realistic Shuttle Van Stage ---------- */
 .rb-showcase #vanc{
-  position: absolute;
+  position: fixed;
   left: 0;
   top: 0;
   width: var(--vw);
@@ -639,25 +636,6 @@ html[data-intro-ready="1"] .rb-showcase .bay-node{
   z-index: 12;
   pointer-events: none;
   will-change: transform;
-}
-
-.rb-showcase #vanc::before{
-  content: "";
-  position: absolute;
-  left: 16%;
-  right: 16%;
-  bottom: 12%;
-  height: 18%;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.44);
-  transform: perspective(680px) rotateX(70deg);
-  pointer-events: none;
-  z-index: 0;
-  transition: opacity 0.3s ease;
-}
-
-.rb-showcase #vanc[data-hero-mode="1"]::before{
-  opacity: 0;
 }
 
 .rb-showcase #vanc canvas{
@@ -696,30 +674,16 @@ html[data-intro-ready="1"] .rb-showcase .bay-node{
   flex-direction: column;
   gap: 15px;
   cursor: pointer;
-  transform-style: preserve-3d;
-  transform: perspective(1200px)
-    rotateX(calc(var(--sx, 0) * -3.5deg + var(--hx, 0deg) + 1deg))
-    rotateY(calc(var(--bry, 0deg) + var(--hy, 0deg)))
-    translateZ(var(--tz, 0px));
+  transform: none;
   transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s, opacity 0.35s ease;
-  will-change: transform;
-}
-
-.rb-showcase .story-mod, .rb-showcase .cta-stage{
-  opacity: clamp(0, calc((var(--intro, 0) - 0.3) / 0.5), 1);
-  pointer-events: none;
-}
-
-html[data-intro-ready="1"] .rb-showcase .story-mod, html[data-intro-ready="1"] .rb-showcase .cta-stage{
-  pointer-events: auto;
 }
 
 .rb-showcase .story-mod:hover, .rb-showcase .cta-stage:hover{
-  --tz: 14px;
+  transform: perspective(1200px) rotateX(var(--hx, 0deg)) rotateY(var(--hy, 0deg)) translateY(-2px);
 }
 
 .rb-showcase .story-mod:active, .rb-showcase .cta-stage:active{
-  --tz: 4px;
+  transform: translateY(0);
   transition-duration: 0.1s;
 }
 
@@ -748,7 +712,6 @@ html[data-intro-ready="1"] .rb-showcase .story-mod, html[data-intro-ready="1"] .
 
 /* Active stop tag — hidden during pure opening state */
 .rb-showcase .here-tag{
-  transform: translateZ(34px);
   position: absolute;
   top: -14px;
   right: 18px;
@@ -774,7 +737,7 @@ html[data-intro-ready="1"] .rb-showcase .story-mod, html[data-intro-ready="1"] .
   background: #111111;
 }
 
-html[data-intro-ready="1"] .rb-showcase .story-mod.here .here-tag, html[data-intro-ready="1"] .rb-showcase .hero-stage.here .here-tag{
+.rb-showcase .story-mod.here .here-tag, .rb-showcase .hero-stage.here .here-tag{
   display: inline-flex;
 }
 
@@ -808,16 +771,11 @@ html[data-intro-ready="1"] .rb-showcase .story-mod.here .here-tag, html[data-int
   flex-direction: column;
   align-items: flex-start;
   gap: 15px;
-  opacity: clamp(0, calc((var(--intro, 0) - 0.32) / 0.54), 1);
-  pointer-events: none;
-  cursor: pointer;
-  transform: perspective(1200px) rotateY(3deg) translateY(calc((1 - clamp(0, calc((var(--intro, 0) - 0.32) / 0.54), 1)) * 26px));
+  opacity: 0;
+  will-change: transform, opacity;
   transition: border-color 0.25s ease;
 }
 
-html[data-intro-ready="1"] .rb-showcase .hero-copy.layout-totem{
-  pointer-events: auto;
-}
 
 .rb-showcase .hero-opening.here .hero-copy.layout-totem{
   border-color: var(--primary);
@@ -843,7 +801,6 @@ html[data-intro-ready="1"] .rb-showcase .hero-copy.layout-totem{
   background: var(--surface);
   border: 2px solid var(--border-strong);
   border-top: 4px solid var(--error-fg);
-  clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%);
   box-shadow: var(--sh);
 }
 
@@ -1021,7 +978,7 @@ html[data-theme="light"] .rb-showcase .layout-ledboard{
   gap: 10px;
 }
 
-.rb-showcase .led-row{
+.rb-showcase .rt.led-row{
   padding: 13px;
   background: #111210;
   border: 1px solid #2C2E28;
@@ -2045,7 +2002,7 @@ html[data-theme="light"] .rb-showcase .layout-ledboard{
   transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
-html[data-intro-ready="1"] .rb-showcase #dots{
+.rb-showcase #dots:not([inert]){
   opacity: 1;
   pointer-events: auto;
   transform: translateY(-50%) translateX(0);
@@ -2125,7 +2082,7 @@ html[data-intro-ready="1"] .rb-showcase #dots{
   transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
-html[data-intro-ready="1"] .rb-showcase #hud{
+.rb-showcase #hud:not([inert]){
   opacity: 1;
   pointer-events: auto;
   transform: translateX(-50%) translateY(0);
@@ -2201,7 +2158,7 @@ html[data-intro-ready="1"] .rb-showcase #hud{
 }
 
 .rb-showcase .rv:not([data-in="1"]){
-  transform: perspective(1200px) rotateX(6deg) translateY(16px) translateZ(-20px);
+  transform: translateY(16px);
 }
 
 /* ---------- Responsive Breakpoints (1440+, 1280, 1024, 768, 414, 375, 320) ---------- */
@@ -2432,7 +2389,7 @@ html[data-intro-ready="1"] .rb-showcase #hud{
     align-items: center;
     padding: 8px 12px;
   }
-  html[data-intro-ready="1"] .rb-showcase #hud{
+  .rb-showcase #hud:not([inert]){
     transform: translateY(0);
   }
   .rb-showcase #hud .hb{

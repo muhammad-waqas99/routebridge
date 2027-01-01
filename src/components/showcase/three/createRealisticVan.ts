@@ -1,3 +1,5 @@
+import { batchParts } from './batch-parts'
+import { buildStation } from './station'
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
@@ -14,10 +16,14 @@ export interface VanRenderState {
   doorOpen: boolean;
   /** Opening scroll transition progress (0 = centered 360° showcase with 3D roads/stops, 1 = driving on route) */
   introProgress?: number;
+  viewAngle?: number;
+  closeView?: boolean;
+  rotate?: boolean;
 }
 
 export interface RealisticVanController {
   updateState: (next: VanRenderState) => void;
+  render: (now: number) => boolean;
   dispose: () => void;
 }
 
@@ -133,11 +139,14 @@ export function mountRealisticVan(
   const initH = host.clientHeight || 320;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.96;
-  renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, isLowPower ? 1.25 : 1.75));
-  renderer.setSize(initW, initH);
+  renderer.toneMappingExposure = 0.8;
+  function resizeBuffer(width: number, height: number) {
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.4, (isSoftwareGl ? 740 : 960) / width);
+    renderer.setDrawingBufferSize(width, height, Math.max(ratio, 1 / width, 1 / height));
+  }
+  resizeBuffer(initW, initH);
   renderer.shadowMap.enabled = renderShadows;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.domElement.style.width = '100%';
   renderer.domElement.style.height = '100%';
   renderer.domElement.style.display = 'block';
@@ -149,7 +158,9 @@ export function mountRealisticVan(
 
   // Studio environment reflections
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+  const room = new RoomEnvironment();
+  const envRT = pmrem.fromScene(room, 0.04);
+  room.dispose();
   scene.environment = envRT.texture;
   pmrem.dispose();
 
@@ -160,7 +171,7 @@ export function mountRealisticVan(
   keyLight.position.set(6, 11, 7);
   if (renderShadows) {
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.mapSize.set(512, 512);
     keyLight.shadow.camera.left = -6.5;
     keyLight.shadow.camera.right = 6.5;
     keyLight.shadow.camera.top = 6.5;
@@ -172,7 +183,7 @@ export function mountRealisticVan(
   }
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0xeef1ec, 0.5);
+  const rimLight = new THREE.DirectionalLight(0xb2dcff, 1.65);
   rimLight.position.set(-7, 6, -6);
   scene.add(rimLight);
 
@@ -232,7 +243,7 @@ export function mountRealisticVan(
 
   // ---------- PBR Automotive Materials (Rich #F4C542 Shuttle Yellow + Dark Graphite) ----------
   const paintYellow = new THREE.MeshPhysicalMaterial({
-    color: 0xf4c542,
+    color: 0xff9906,
     emissive: 0x3b2904,
     emissiveIntensity: 0.14,
     roughness: 0.28,
@@ -449,37 +460,7 @@ export function mountRealisticVan(
     dioramaFadeMats.push({ mat, baseOpacity });
   }
 
-  // Soft-edged asphalt texture for 3D roads so outer Z ends blend cleanly into #111210
-  const roadTex = makeCanvasTexture(
-    256,
-    512,
-    (ctx) => {
-      ctx.fillStyle = '#1D1F1B';
-      ctx.fillRect(0, 0, 256, 512);
-      // Road shoulder stripes & dashed center lane
-      ctx.fillStyle = '#33362F';
-      ctx.fillRect(10, 0, 5, 512);
-      ctx.fillRect(241, 0, 5, 512);
-      ctx.fillStyle = '#F4C542';
-      for (let y = 18; y < 512; y += 56) {
-        ctx.fillRect(125, y, 6, 30);
-      }
-      // Subtle edge fade at top & bottom of road strip
-      const gradTop = ctx.createLinearGradient(0, 0, 0, 72);
-      gradTop.addColorStop(0, 'rgba(17,18,16,1)');
-      gradTop.addColorStop(1, 'rgba(17,18,16,0)');
-      ctx.fillStyle = gradTop;
-      ctx.fillRect(0, 0, 256, 72);
-      const gradBot = ctx.createLinearGradient(0, 440, 0, 512);
-      gradBot.addColorStop(0, 'rgba(17,18,16,0)');
-      gradBot.addColorStop(1, 'rgba(17,18,16,1)');
-      ctx.fillStyle = gradBot;
-      ctx.fillRect(0, 440, 256, 72);
-    },
-    true,
-    maxAniso
-  );
-  trackDisposables.push(roadTex);
+  const disposeStation = buildStation(centerPadGroup, trackDioramaPart);
 
   const busStopSignTex = makeCanvasTexture(
     256,
@@ -504,44 +485,9 @@ export function mountRealisticVan(
   );
   trackDisposables.push(busStopSignTex);
 
-  const plazaMat = new THREE.MeshStandardMaterial({
-    color: 0x1a1c18,
-    roughness: 0.9,
-    metalness: 0.06,
-  });
-  const plazaRingMat = new THREE.MeshBasicMaterial({
-    color: 0xf4c542,
-    transparent: true,
-    opacity: 0.42,
-    depthWrite: false,
-  });
-  const padGeo = new THREE.CylinderGeometry(2.65, 2.75, 0.03, 48);
-  const padRingGeo = new THREE.RingGeometry(2.42, 2.52, 48);
-  padRingGeo.rotateX(-Math.PI / 2);
-  trackDioramaPart(padGeo, plazaMat, 0.96);
-  trackDioramaPart(padRingGeo, plazaRingMat, 0.42);
-  const centerPad = new THREE.Mesh(padGeo, plazaMat);
-  centerPad.position.y = -0.015;
-  if (renderShadows) centerPad.receiveShadow = true;
-  const centerPadRing = new THREE.Mesh(padRingGeo, plazaRingMat);
-  centerPadRing.position.y = 0.002;
-  centerPadGroup.add(centerPad, centerPadRing);
-
   function buildSideRoadAndBusStop(targetGroup: THREE.Group, sideSign: -1 | 1) {
-    const roadX = sideSign * 4.35;
-    const walkX = sideSign * 3.12;
-    const shelterX = sideSign * 3.24;
-
-    const roadPlaneMat = new THREE.MeshStandardMaterial({
-      map: roadTex,
-      roughness: 0.88,
-      metalness: 0.04,
-    });
-    const sidewalkMat = new THREE.MeshStandardMaterial({
-      color: 0x262823,
-      roughness: 0.84,
-      metalness: 0.06,
-    });
+    const walkX = sideSign * 3.5;
+    const shelterX = sideSign * 4.12;
     const curbYellowMat = new THREE.MeshStandardMaterial({
       color: 0xe6b11e,
       roughness: 0.45,
@@ -573,10 +519,6 @@ export function mountRealisticVan(
       roughness: 0.15,
     });
 
-    const roadGeo = new THREE.PlaneGeometry(1.9, 10.6);
-    roadGeo.rotateX(-Math.PI / 2);
-    const walkGeo = new THREE.BoxGeometry(0.92, 0.09, 8.6);
-    const curbGeo = new THREE.BoxGeometry(0.08, 0.095, 2.6);
     const poleGeo = new THREE.CylinderGeometry(0.036, 0.04, 1.56, 12);
     const roofGeo = new THREE.BoxGeometry(0.95, 0.07, 2.35);
     const roofTrimGeo = new THREE.BoxGeometry(0.99, 0.04, 2.39);
@@ -590,9 +532,6 @@ export function mountRealisticVan(
     const lampBulbGeo = new THREE.BoxGeometry(0.22, 0.04, 0.11);
 
     [
-      [roadGeo, roadPlaneMat, 1],
-      [walkGeo, sidewalkMat, 1],
-      [curbGeo, curbYellowMat, 1],
       [poleGeo, steelMat, 1],
       [roofGeo, steelMat, 1],
       [roofTrimGeo, curbYellowMat, 1],
@@ -608,23 +547,11 @@ export function mountRealisticVan(
       trackDioramaPart(g as THREE.BufferGeometry, m as THREE.Material, op as number)
     );
 
-    // 3D Road strip
-    const roadMesh = new THREE.Mesh(roadGeo, roadPlaneMat);
-    roadMesh.position.set(roadX, -0.01, -0.1);
-    if (renderShadows) roadMesh.receiveShadow = true;
-    targetGroup.add(roadMesh);
-
-    // Raised 3D Sidewalk + Yellow Transit Curb Strip
-    const walkMesh = new THREE.Mesh(walkGeo, sidewalkMat);
-    walkMesh.position.set(walkX, 0.035, -0.1);
-    if (renderShadows) walkMesh.receiveShadow = true;
-    const curbMesh = new THREE.Mesh(curbGeo, curbYellowMat);
-    curbMesh.position.set(roadX - sideSign * 0.88, 0.04, 0);
-    targetGroup.add(walkMesh, curbMesh);
-
     // 3D Bus Stop Shelter (glass wall, steel frame, yellow-trimmed canopy, bench)
     const shelter = new THREE.Group();
-    shelter.position.set(shelterX, 0.08, -0.15);
+    shelter.position.set(shelterX, 0.116, -0.7);
+    shelter.rotation.y = -sideSign * 1.12;
+    shelter.scale.y = 1.22;
     targetGroup.add(shelter);
 
     [-0.95, 0.95].forEach((pz) => {
@@ -647,6 +574,34 @@ export function mountRealisticVan(
     glassWall.position.set(-sideSign * 0.25, 0.76, 0);
     shelter.add(glassWall);
 
+    const schedule = makeCanvasTexture(256, 384, ctx => {
+      ctx.fillStyle = '#f6f5eb';
+      ctx.fillRect(0, 0, 256, 384);
+      ctx.fillStyle = '#162131';
+      ctx.fillRect(0, 0, 256, 76);
+      ctx.fillStyle = '#ffbd12';
+      ctx.font = 'bold 45px sans-serif';
+      ctx.fillText(sideSign < 0 ? 'A  Campus' : 'B  Express', 12, 52);
+      ctx.fillRect(28, 104, 8, 224);
+      for (let i = 0; i < 5; i++) {
+        ctx.fillStyle = '#182132';
+        ctx.fillRect(18, 100 + i * 55, 28, 22);
+        ctx.fillRect(60, 100 + i * 55, 162 - (i % 3) * 30, 10);
+        ctx.fillRect(60, 117 + i * 55, 94, 6);
+      }
+    });
+    trackDisposables.push(schedule);
+    const panel = new THREE.BoxGeometry(.045, 1.06, .65);
+    const printed = new THREE.MeshBasicMaterial({ map: schedule });
+    trackDioramaPart(panel, printed);
+    const board = new THREE.Mesh(panel, printed);
+    board.position.set(-sideSign * .2, .84, -.57);
+    shelter.add(board);
+    const strip = new THREE.BoxGeometry(.045, .035, 2.2);
+    trackDioramaPart(strip, lampGlowMat);
+    const light = new THREE.Mesh(strip, lampGlowMat);
+    light.position.set(sideSign * .44, 1.506, 0);
+    shelter.add(light);
     const benchSeat = new THREE.Mesh(benchSeatGeo, steelMat);
     benchSeat.position.set(-sideSign * 0.06, 0.34, 0);
     shelter.add(benchSeat);
@@ -658,11 +613,11 @@ export function mountRealisticVan(
 
     // 3D RouteBridge Bus Stop Sign Totem Pole beside shelter
     const signPole = new THREE.Mesh(signPoleGeo, steelMat);
-    signPole.position.set(walkX + sideSign * 0.28, 1.07, 1.38);
+    signPole.position.set(walkX, 1.18, 1.13);
     if (renderShadows) signPole.castShadow = true;
     const signHead = new THREE.Mesh(signCubeGeo, signBoardMat);
-    signHead.position.set(walkX + sideSign * 0.28, 1.98, 1.38);
-    signHead.rotation.y = sideSign * -0.25;
+    signHead.position.set(walkX, 2.15, 1.13);
+    signHead.rotation.y = sideSign * 1.34;
     targetGroup.add(signPole, signHead);
 
     // 3D Street Lamp behind sidewalk
@@ -934,13 +889,13 @@ export function mountRealisticVan(
   addPart(new THREE.BoxGeometry(0.3, 0.025, 0.06), graphiteTrimMat, 0, 1.15, 2.48, -0.35, 0, 0);
 
   // Slatted Blackout Grille + Full-Width Signature DRL Bar + Chrome RouteBridge Crest
-  addPart(new THREE.BoxGeometry(1.28, 0.4, 0.09), claddingDark, 0, 0.84, 2.77, -0.06, 0, 0);
-  addPart(new THREE.BoxGeometry(1.16, 0.028, 0.095), headlightYellowDrl, 0, 0.99, 2.77, -0.06, 0, 0);
+  addPart(new THREE.BoxGeometry(1.15, 0.4, 0.09), claddingDark, 0, 0.84, 2.815, -0.06, 0, 0);
+  addPart(new THREE.BoxGeometry(1.16, 0.028, 0.095), headlightYellowDrl, 0, 0.99, 2.83, -0.06, 0, 0);
   [-0.08, 0.01, 0.09].forEach((gy) => {
-    addPart(new THREE.BoxGeometry(1.16, 0.024, 0.095), chromeTrim, 0, 0.81 + gy, 2.795, -0.06, 0, 0);
+    addPart(new THREE.BoxGeometry(1.16, 0.024, 0.095), chromeTrim, 0, 0.81 + gy, 2.83, -0.06, 0, 0);
   });
-  addPart(new THREE.CylinderGeometry(0.105, 0.105, 0.06, 24), chromeTrim, 0, 0.84, 2.82, Math.PI / 2, 0, 0);
-  addPart(new THREE.CylinderGeometry(0.08, 0.08, 0.068, 24), headlightYellowDrl, 0, 0.84, 2.825, Math.PI / 2, 0, 0);
+  addPart(new THREE.CylinderGeometry(0.105, 0.105, 0.06, 24), chromeTrim, 0, 0.84, 2.861, Math.PI / 2, 0, 0);
+  addPart(new THREE.CylinderGeometry(0.08, 0.08, 0.068, 24), headlightYellowDrl, 0, 0.84, 2.87, Math.PI / 2, 0, 0);
   addPart(new THREE.BoxGeometry(1.22, 0.04, 0.09), graphiteTrimMat, 0, 0.64, 2.78, -0.06, 0, 0);
 
   // Sculpted Front Bumper, Chin Lip, Air Intake Mesh & Dual Projector Fog Lights + Multi-Element LED Headlights
@@ -956,7 +911,7 @@ export function mountRealisticVan(
 
     // Multi-Element LED Headlight Cluster (Dual Projectors + C-Shaped Yellow DRL + Corner Turn Fin)
     const hlGroup = new THREE.Group();
-    hlGroup.position.set(s * 0.75, 0.86, 2.66);
+    hlGroup.position.set(s * 0.75, 0.86, 2.796);
     hlGroup.rotation.y = s * 0.22;
     suspensionBody.add(hlGroup);
     addPart(new THREE.BoxGeometry(0.4, 0.24, 0.15), claddingDark, 0, 0, 0, 0, 0, 0, hlGroup);
@@ -1495,6 +1450,8 @@ export function mountRealisticVan(
     if (isFront) frontSteerPivots.push(steerPivot);
   });
 
+  batchParts(vanRoot, trackDisposables);
+  batchParts(introDioramaGroup, trackDisposables);
   scene.add(vanRoot);
 
   // ---------- Camera Fit & Resize + WebGL Context Guard ----------
@@ -1503,8 +1460,8 @@ export function mountRealisticVan(
   let curCamIntro = 0;
 
   function applyCameraPose(introVal: number) {
-    const w = host.clientWidth || initW;
-    const h = host.clientHeight || initH;
+    const w = lastWidth || initW;
+    const h = lastHeight || initH;
     const isPortrait = w / h < 1.1;
     const easedIntro = introVal * introVal * (3 - 2 * introVal);
     camera.aspect = w / h;
@@ -1513,8 +1470,9 @@ export function mountRealisticVan(
     // Centered showroom camera framing BOTH left/right 3D roads + bus stops + large spinning van,
     // smoothly transitioning into an elevated 3/4 road-driving chase angle so the roof branding is unmistakable.
     const cx = 0 + (-5.25 - 0) * easedIntro;
-    const cy = (isPortrait ? 3.85 : 3.35) + (4.65 - (isPortrait ? 3.85 : 3.35)) * easedIntro;
-    const cz = (isPortrait ? 13.8 : 12.1) + (8.9 - (isPortrait ? 13.8 : 12.1)) * easedIntro;
+    const cy = THREE.MathUtils.lerp(5.45, 4.65, easedIntro);
+    const distance = Math.max(12.8, 3.6 + 6.4 / (camera.aspect * Math.tan(camera.fov * Math.PI / 360)));
+    const cz = THREE.MathUtils.lerp(distance, 8.9, easedIntro);
     const ly = 1.14 + (1.24 - 1.14) * easedIntro;
 
     camera.position.set(cx, cy, cz);
@@ -1522,13 +1480,55 @@ export function mountRealisticVan(
     camera.updateProjectionMatrix();
   }
 
+  const background = document.createElement('canvas');
+  background.className = 'station-background';
+  const backgroundContext = background.getContext('2d');
+  host.insertBefore(background, renderer.domElement);
+  let stationCached = false;
+
+  function drawFrame() {
+    if (disposed || !renderer.domElement.width || !renderer.domElement.height) return;
+    if (backgroundContext && !stationCached && curCamIntro === 0 && camera.zoom === 1) {
+      introDioramaGroup.visible = true;
+      vanRoot.visible = contactShadow.visible = false;
+      renderer.render(scene, camera);
+      background.width = renderer.domElement.width;
+      background.height = renderer.domElement.height;
+      backgroundContext.drawImage(renderer.domElement, 0, 0);
+      vanRoot.visible = contactShadow.visible = true;
+      stationCached = true;
+    }
+    if (stationCached) {
+      introDioramaGroup.visible = false;
+      const opacity = 1 - THREE.MathUtils.smoothstep(curCamIntro, 0, .43);
+      background.style.opacity = opacity.toFixed(3);
+      background.style.transform = `scale(${camera.zoom.toFixed(3)})`;
+    } else {
+      background.style.opacity = '0';
+    }
+    if (shadowFloor) {
+      shadowFloor.visible = false;
+      renderer.shadowMap.autoUpdate = false;
+    }
+    renderer.render(scene, camera);
+  }
+
+  let lastWidth = 0;
+  let lastHeight = 0;
   function fitCamera() {
     const w = host.clientWidth || initW;
     const h = host.clientHeight || initH;
-    renderer.setSize(w, h);
+    stationCached = false;
+    if (shadowFloor) {
+      shadowFloor.visible = true;
+      renderer.shadowMap.needsUpdate = true;
+    }
+    lastWidth = w;
+    lastHeight = h;
+    resizeBuffer(w, h);
     applyCameraPose(curCamIntro);
     if (readyNotified && !disposed) {
-      renderer.render(scene, camera);
+      drawFrame();
     }
   }
   const onContextLost = (e: Event) => {
@@ -1536,12 +1536,13 @@ export function mountRealisticVan(
   };
   const onContextRestored = () => {
     fitCamera();
-    if (!disposed) renderer.render(scene, camera);
   };
   renderer.domElement.addEventListener('webglcontextlost', onContextLost);
   renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
 
-  const ro = new ResizeObserver(fitCamera);
+  const ro = new ResizeObserver(() => {
+    if (host.clientWidth !== lastWidth || host.clientHeight !== lastHeight) fitCamera();
+  });
   ro.observe(host);
   fitCamera();
 
@@ -1557,22 +1558,27 @@ export function mountRealisticVan(
     cardSide: 'center',
     doorOpen: false,
     introProgress: 0,
+    viewAngle: -.94,
+    closeView: false,
   };
 
   let curVel = 0;
   let prevVel = 0;
-  let turntableYaw = -0.45;
-  let curYaw = -0.45;
+  let turntableYaw = -0.94;
+  let spinOffset = 0;
+  let parkedAngle = -0.94;
+  const spinning = () => !reducedMotion && state.rotate && state.introProgress === 0;
+  let curYaw = -0.94;
   let curRoll = 0;
   let curPitch = 0;
   let curDoorZ = 0;
   let bouncePhase = 0;
   let lastTime = performance.now();
-  let lastRenderTime = lastTime;
-  let frameId = 0;
+  let lastRenderTime = -Infinity;
+  let targetYaw = curYaw;
 
   function stepScene(now: number) {
-    const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+    const dt = Math.min(.05, Math.max(0.001, (now - lastTime) / 1000));
     lastTime = now;
 
     const dampK = reducedMotion ? 1 : 1 - Math.exp(-8 * dt);
@@ -1581,16 +1587,21 @@ export function mountRealisticVan(
     prevVel = curVel;
 
     const targetIntro = THREE.MathUtils.clamp(state.introProgress ?? 1, 0, 1);
-    const camDamp = reducedMotion ? 1 : 1 - Math.exp(-6.5 * dt);
-    curCamIntro += (targetIntro - curCamIntro) * camDamp;
-    applyCameraPose(curCamIntro);
+    const camDamp = reducedMotion ? 1 : 1 - Math.exp(-11 * dt);
+    const zoom = state.closeView ? 1 + .68 * (1 - targetIntro) : 1;
+    if (Math.abs(targetIntro - curCamIntro) > .00001 || Math.abs(camera.zoom - zoom) > .0001) {
+      camera.zoom += (zoom - camera.zoom) * camDamp;
+      if (Math.abs(camera.zoom - zoom) < .001) camera.zoom = zoom;
+      curCamIntro = targetIntro;
+      applyCameraPose(curCamIntro);
+    }
 
     // Smoothly clear away 3D side roads, curbs & 3D bus stops as scrolling begins
-    const clearFrac = THREE.MathUtils.clamp(curCamIntro * 1.35, 0, 1);
+    const clearFrac = THREE.MathUtils.clamp(curCamIntro * 2.25, 0, 1);
     const easedClear = clearFrac * clearFrac * (3 - 2 * clearFrac);
     const dioramaVis = 1 - easedClear;
 
-    introDioramaGroup.visible = dioramaVis > 0.008;
+    introDioramaGroup.visible = !stationCached && dioramaVis > 0.008;
     if (introDioramaGroup.visible) {
       for (let i = 0; i < dioramaFadeMats.length; i++) {
         const entry = dioramaFadeMats[i];
@@ -1603,29 +1614,18 @@ export function mountRealisticVan(
       centerPadGroup.position.y = -easedClear * 0.35;
     }
 
-    // Continuous slow 360-degree showcase spin on opening screen;
-    // smoothly blends via shortest-arc yaw into road driving on scroll!
-    // Camera at (-5.25, 4.65, 8.9) gives vertical-down screen alignment at yaw = -atan2(5.25, 8.9)
     const baseRoadYaw = -Math.atan2(5.25, 8.9);
-    const isInitialShowcase = targetIntro < 0.06;
-    const driveHeadingYaw = baseRoadYaw + state.heading * 0.78;
-    if (isInitialShowcase) {
-      if (!reducedMotion) {
-        turntableYaw = (turntableYaw + dt * 0.32) % (Math.PI * 2);
-      }
-      curYaw = turntableYaw;
-    } else {
-      let targetYaw = driveHeadingYaw;
-      if (state.parked) {
-        if (state.cardSide === 'left') targetYaw = baseRoadYaw - 0.1;
-        else if (state.cardSide === 'right') targetYaw = baseRoadYaw + 0.1;
-        else targetYaw = baseRoadYaw;
-      }
-      const yawDamp = reducedMotion ? 1 : 1 - Math.exp(-7.5 * dt);
-      const diff = shortestAngleDiff(curYaw, targetYaw);
-      curYaw += diff * yawDamp;
-      turntableYaw = curYaw;
-    }
+    const isInitialShowcase = targetIntro === 0;
+    const driveHeadingYaw = baseRoadYaw + state.heading * .78;
+    if (spinning()) spinOffset = (spinOffset + dt * Math.PI / 16) % (Math.PI * 2);
+    turntableYaw = (state.viewAngle ?? -.94) + spinOffset;
+    if (isInitialShowcase) parkedAngle = turntableYaw;
+    const sideAngle = state.cardSide === 'left' ? -.1 : state.cardSide === 'right' ? .1 : 0;
+    const roadYaw = targetIntro < 1 ? baseRoadYaw : state.parked ? baseRoadYaw + sideAngle : driveHeadingYaw;
+    const blend = THREE.MathUtils.smoothstep(targetIntro, .06, .85);
+    targetYaw = parkedAngle + shortestAngleDiff(parkedAngle, roadYaw) * blend;
+    const turnRate = targetIntro > 0 && targetIntro < 1 ? 22 : 15;
+    curYaw += shortestAngleDiff(curYaw, targetYaw) * (reducedMotion ? 1 : 1 - Math.exp(-turnRate * dt));
 
     const steerAngle = isInitialShowcase
       ? 0.08
@@ -1648,82 +1648,59 @@ export function mountRealisticVan(
     curRoll += (targetRoll - curRoll) * (1 - Math.exp(-10 * dt));
 
     vanRoot.rotation.y = curYaw;
+    contactShadow.rotation.z = curYaw;
     suspensionBody.position.y = Math.abs(Math.sin(bouncePhase * 2.8)) * 0.015 * speedFactor;
     suspensionBody.rotation.x = curPitch;
     suspensionBody.rotation.z = curRoll;
 
     const targetDoorZ = state.doorOpen ? -0.92 : 0;
-    curDoorZ += (targetDoorZ - curDoorZ) * (1 - Math.exp(-6 * dt));
+    curDoorZ += (targetDoorZ - curDoorZ) * (reducedMotion ? 1 : 1 - Math.exp(-6 * dt));
     slidingDoorGroup.position.z = curDoorZ;
     slidingDoorGroup.position.x = curDoorZ < -0.02 ? 0.055 : 0;
   }
 
-  function afterDraw(cb: () => void) {
-    const gl = renderer.getContext() as WebGL2RenderingContext;
-    if (!gl || typeof gl.fenceSync !== 'function') {
-      frameId = window.setTimeout(cb, 80);
-      return;
-    }
-    const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
-    gl.flush();
-    const poll = () => {
-      if (disposed) {
-        if (sync) gl.deleteSync(sync);
-        return;
-      }
-      const status = sync ? gl.getSyncParameter(sync, gl.SYNC_STATUS) : gl.SIGNALED;
-      if (status === gl.UNSIGNALED) {
-        frameId = window.setTimeout(poll, 5);
-      } else {
-        if (sync) gl.deleteSync(sync);
-        frameId = window.setTimeout(cb, 80);
-      }
-    };
-    frameId = window.setTimeout(poll, 5);
-  }
-
-  function tick(now: number) {
-    if (disposed) return;
-    if (isLowPower && !reducedMotion && now - lastRenderTime < 33) {
-      frameId = requestAnimationFrame(tick);
-      return;
-    }
-    lastRenderTime = now;
-    stepScene(now);
-    renderer.render(scene, camera);
-    if (!readyNotified) {
-      readyNotified = true;
-      onReady?.();
-    }
-    if (reducedMotion) return;
-    if (isSoftwareGl) {
-      afterDraw(() => tick(performance.now()));
-    } else {
-      frameId = requestAnimationFrame(tick);
-    }
-  }
-
-  tick(performance.now());
+  let dirty = true;
 
   return {
-    updateState(next: VanRenderState) {
+    updateState(next) {
+      if (state.velocity === next.velocity && state.heading === next.heading && state.parked === next.parked &&
+          state.cardSide === next.cardSide && state.doorOpen === next.doorOpen && state.viewAngle === next.viewAngle &&
+          state.closeView === next.closeView && state.rotate === next.rotate && state.introProgress === next.introProgress) return;
       state = next;
-      if (reducedMotion) {
-        stepScene(performance.now());
-        renderer.render(scene, camera);
+      dirty = true;
+    },
+    render(now) {
+      if (disposed || document.hidden) return false;
+      if (!dirty && !spinning()) return false;
+      if (isSoftwareGl && !reducedMotion && now - lastRenderTime < 30) return true;
+      lastRenderTime = now;
+      stepScene(now);
+      drawFrame();
+      if (!readyNotified) {
+        readyNotified = true;
+        onReady?.();
       }
+      const zoom = state.closeView ? 1 + .68 * (1 - curCamIntro) : 1;
+      dirty = !reducedMotion && (
+        Math.abs(curVel - state.velocity) > .5 ||
+        Math.abs(shortestAngleDiff(curYaw, targetYaw)) > .001 ||
+        Math.abs(camera.zoom - zoom) > .001 ||
+        Math.abs(curDoorZ - (state.doorOpen ? -.92 : 0)) > .001 ||
+        Math.abs(curRoll - THREE.MathUtils.clamp(-state.heading * .05, -.07, .07)) + Math.abs(curPitch) > .002
+      );
+      return dirty || Boolean(spinning());
     },
     dispose() {
       disposed = true;
-      cancelAnimationFrame(frameId);
-      clearTimeout(frameId);
       ro.disconnect();
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
+      disposeStation();
       envRT.dispose();
       trackDisposables.forEach((d) => d.dispose());
       renderer.dispose();
       renderer.domElement.remove();
+      background.remove();
     },
   };
 }

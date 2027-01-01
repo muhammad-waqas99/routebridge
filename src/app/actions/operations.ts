@@ -17,7 +17,7 @@ async function getOperatorId(userId: string) {
   return { supabase, operatorId: data.id }
 }
 
-export async function createVehicle(formData: FormData) {
+async function createVehicle(formData: FormData) {
   const { user, profile } = await requireRole(['operator', 'super_admin'])
   const name = z.string().trim().min(2).max(100).parse(formData.get('name'))
   const registrationNumber = z.string().trim().min(2).max(30).parse(formData.get('registrationNumber'))
@@ -27,12 +27,14 @@ export async function createVehicle(formData: FormData) {
   const operatorId = profile.role === 'operator'
     ? (await getOperatorId(user.id)).operatorId
     : uuid.parse(formData.get('operatorId'))
-  await supabase.from('vehicles').insert({ operator_id: operatorId, name, registration_number: registrationNumber, seat_capacity: seatCapacity, status })
+  const { error } = await supabase.from('vehicles').insert({ operator_id: operatorId, name, registration_number: registrationNumber, seat_capacity: seatCapacity, status })
+  if (error) return 'Vehicle not saved. Check the registration number.'
   revalidatePath('/operator')
   revalidatePath('/operator/vehicles')
+  revalidatePath('/operator/routes')
 }
 
-export async function updateVehicleStatus(formData: FormData) {
+async function updateVehicleStatus(formData: FormData) {
   const { user, profile } = await requireRole(['operator', 'super_admin'])
   const vehicleId = uuid.parse(formData.get('vehicleId'))
   const status = z.enum(['active', 'inactive', 'maintenance']).parse(formData.get('status'))
@@ -42,12 +44,14 @@ export async function updateVehicleStatus(formData: FormData) {
     const { operatorId } = await getOperatorId(user.id)
     query.eq('operator_id', operatorId)
   }
-  await query
+  const { data, error } = await query.select('id').maybeSingle()
+  if (error || !data) return 'Could not update the status. Refresh and try again.'
   revalidatePath('/operator')
   revalidatePath('/operator/vehicles')
+  revalidatePath('/operator/routes')
 }
 
-export async function createDriver(formData: FormData) {
+async function createDriver(formData: FormData) {
   const { user, profile } = await requireRole(['operator', 'super_admin'])
   const driverUserId = uuid.parse(formData.get('driverUserId'))
   const licenseNumber = z.string().trim().min(2).max(50).parse(formData.get('licenseNumber'))
@@ -60,13 +64,19 @@ export async function createDriver(formData: FormData) {
     .select('id, role')
     .eq('id', driverUserId)
     .eq('role', 'driver')
+    .eq('is_active', true)
     .maybeSingle()
-  if (!driverUser) return
-  await supabase.from('drivers').upsert({ user_id: driverUserId, operator_id: operatorId, license_number: licenseNumber, verification_status: 'pending' })
+  if (!driverUser) return 'Choose an active driver account.'
+  const existing = await supabase.from('drivers').select('operator_id').eq('user_id', driverUserId).maybeSingle()
+  if (existing.error || (existing.data && existing.data.operator_id !== operatorId)) return 'This account cannot be linked to your fleet.'
+  const { error } = await supabase.from('drivers').upsert({ user_id: driverUserId, operator_id: operatorId, license_number: licenseNumber, verification_status: 'pending' })
+  if (error) return 'Driver not saved. Check the account and license.'
   revalidatePath('/operator')
+  revalidatePath('/operator/vehicles')
+  revalidatePath('/operator/routes')
 }
 
-export async function updateDriverVerification(formData: FormData) {
+async function updateDriverVerification(formData: FormData) {
   const { user, profile } = await requireRole(['operator', 'super_admin'])
   const driverUserId = uuid.parse(formData.get('driverUserId'))
   const status = z.enum(['pending', 'verified', 'rejected']).parse(formData.get('status'))
@@ -76,12 +86,15 @@ export async function updateDriverVerification(formData: FormData) {
     const { operatorId } = await getOperatorId(user.id)
     query.eq('operator_id', operatorId)
   }
-  await query
+  const { data, error } = await query.select('user_id').maybeSingle()
+  if (error || !data) return 'Could not update the status. Refresh and try again.'
   revalidatePath('/operator')
+  revalidatePath('/operator/vehicles')
+  revalidatePath('/operator/routes')
   revalidatePath('/driver')
 }
 
-export async function createRoute(formData: FormData) {
+async function createRoute(formData: FormData) {
   const { user, profile } = await requireRole(['operator', 'super_admin'])
   const collegeId = uuid.parse(formData.get('collegeId'))
   const name = z.string().trim().min(2).max(100).parse(formData.get('name'))
@@ -97,43 +110,46 @@ export async function createRoute(formData: FormData) {
     .eq('id', collegeId)
     .eq('verification_status', 'verified')
     .maybeSingle()
-  if (!college) return
+  if (!college) return 'Choose a verified college.'
   const operatorId = profile.role === 'operator'
     ? (await getOperatorId(user.id)).operatorId
     : uuid.parse(formData.get('operatorId'))
-  await supabase.from('routes').insert({ college_id: collegeId, operator_id: operatorId, name, origin_name: originName, destination_name: destinationName, estimated_duration_minutes: estimatedDurationMinutes, fare, status })
+  const { error } = await supabase.from('routes').insert({ college_id: collegeId, operator_id: operatorId, name, origin_name: originName, destination_name: destinationName, estimated_duration_minutes: estimatedDurationMinutes, fare, status })
+  if (error) return 'Route not saved. Check the route details.'
   revalidatePath('/operator')
   revalidatePath('/operator/routes')
   revalidatePath('/routes')
 }
 
-export async function createStop(formData: FormData) {
+async function createStop(formData: FormData) {
   const { user, profile } = await requireRole(['operator', 'super_admin'])
   const routeId = uuid.parse(formData.get('routeId'))
   const name = z.string().trim().min(2).max(100).parse(formData.get('name'))
   const sequenceNumber = z.coerce.number().int().positive().parse(formData.get('sequenceNumber'))
-  const scheduledArrivalTime = z.string().regex(/^\d{2}:\d{2}$/).parse(formData.get('scheduledArrivalTime'))
+  const scheduledArrivalTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).parse(formData.get('scheduledArrivalTime'))
   const latitude = z.coerce.number().min(-90).max(90).optional().parse(formData.get('latitude') || undefined)
   const longitude = z.coerce.number().min(-180).max(180).optional().parse(formData.get('longitude') || undefined)
   const supabase = await createClient()
   if (profile.role === 'operator') {
     const { operatorId } = await getOperatorId(user.id)
     const { data: ownedRoute } = await supabase.from('routes').select('id').eq('id', routeId).eq('operator_id', operatorId).maybeSingle()
-    if (!ownedRoute) return
+    if (!ownedRoute) return 'Choose one of your routes.'
   }
-  await supabase.from('stops').insert({ route_id: routeId, name, sequence_number: sequenceNumber, scheduled_arrival_time: scheduledArrivalTime, latitude: latitude ?? null, longitude: longitude ?? null })
+  if ((latitude === undefined) !== (longitude === undefined)) return 'Enter both coordinates or leave both blank.'
+  const { error } = await supabase.from('stops').insert({ route_id: routeId, name, sequence_number: sequenceNumber, scheduled_arrival_time: scheduledArrivalTime, latitude: latitude ?? null, longitude: longitude ?? null })
+  if (error) return 'Stop not saved. Check the sequence and coordinates.'
   revalidatePath('/operator')
   revalidatePath('/operator/routes')
   revalidatePath(`/routes/${routeId}`)
 }
 
-export async function createTrip(formData: FormData) {
+async function createTrip(formData: FormData) {
   const { user, profile } = await requireRole(['operator', 'super_admin'])
   const routeId = uuid.parse(formData.get('routeId'))
   const vehicleId = uuid.parse(formData.get('vehicleId'))
   const driverUserId = uuid.parse(formData.get('driverUserId'))
-  const serviceDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).parse(formData.get('serviceDate'))
-  const departureTime = z.string().regex(/^\d{2}:\d{2}$/).parse(formData.get('departureTime'))
+  const serviceDate = z.iso.date().parse(formData.get('serviceDate'))
+  const departureTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).parse(formData.get('departureTime'))
   const status = z.enum(['scheduled', 'boarding', 'in_progress', 'completed', 'cancelled']).parse(formData.get('status') ?? 'scheduled')
   const supabase = await createClient()
   const operatorId = profile.role === 'operator'
@@ -144,13 +160,35 @@ export async function createTrip(formData: FormData) {
     supabase.from('vehicles').select('id, operator_id, status').eq('id', vehicleId).maybeSingle(),
     supabase.from('drivers').select('user_id, operator_id, verification_status').eq('user_id', driverUserId).maybeSingle(),
   ])
-  if (!route || route.operator_id !== operatorId || route.status !== 'active') throw new Error('The route is outside the active operator scope.')
-  if (!vehicle || vehicle.operator_id !== operatorId || vehicle.status !== 'active') throw new Error('The selected vehicle is not active for this operator.')
-  if (!driver || driver.operator_id !== operatorId || driver.verification_status !== 'verified') throw new Error('The selected driver is not verified for this operator.')
-  await supabase.from('trips').insert({ route_id: routeId, vehicle_id: vehicleId, driver_user_id: driverUserId, service_date: serviceDate, departure_time: departureTime, status })
+  if (!route || route.operator_id !== operatorId || route.status !== 'active') return 'The route is outside the active operator scope.'
+  if (!vehicle || vehicle.operator_id !== operatorId || vehicle.status !== 'active') return 'The selected vehicle is not active for this operator.'
+  if (!driver || driver.operator_id !== operatorId || driver.verification_status !== 'verified') return 'The selected driver is not verified for this operator.'
+  const { error } = await supabase.from('trips').insert({ route_id: routeId, vehicle_id: vehicleId, driver_user_id: driverUserId, service_date: serviceDate, departure_time: departureTime, status })
+  if (error) return 'Trip not scheduled. Check the assignment.'
   revalidatePath('/operator')
+  revalidatePath('/operator/routes')
   revalidatePath('/driver')
   revalidatePath('/routes')
+}
+
+const operatorActions = {
+  vehicle: createVehicle,
+  driver: createDriver,
+  route: createRoute,
+  stop: createStop,
+  trip: createTrip,
+  vehicleStatus: updateVehicleStatus,
+  driverStatus: updateDriverVerification,
+}
+
+export async function saveOperatorChange(kind: keyof typeof operatorActions, data: FormData) {
+  if (!Object.hasOwn(operatorActions, kind)) return 'Choose a valid action.'
+  try {
+    return await operatorActions[kind](data)
+  } catch (error) {
+    if (error instanceof z.ZodError) return 'Check the required fields and dropdown selections.'
+    throw error
+  }
 }
 
 export async function requestPartnershipAction(formData: FormData) {
@@ -162,20 +200,33 @@ export async function requestPartnershipAction(formData: FormData) {
   if (error) return 'Could not request the partnership. Check for an existing request.'
   revalidatePath('/admin/college')
   revalidatePath('/admin/partnerships')
+  revalidatePath('/notifications')
   revalidatePath('/admin/partner')
   revalidatePath('/admin/partner/partnership')
   revalidatePath('/operator')
 }
 
 export async function decidePartnershipAction(formData: FormData) {
-  await requireRole(['college_admin', 'partner_admin', 'operator', 'super_admin'])
+  const { user, profile } = await requireRole(['college_admin', 'partner_admin', 'operator', 'super_admin'])
   const partnershipId = uuid.safeParse(formData.get('partnershipId'))
   const decision = z.enum(['approve', 'reject', 'suspend', 'expire']).safeParse(formData.get('decision'))
   if (!partnershipId.success || !decision.success) return 'Select a valid partnership and decision.'
-  const { error } = await (await createClient()).rpc('decide_partnership', { partnership_id: partnershipId.data, decision: decision.data })
+  const db = await createClient()
+  if (profile.role === 'partner_admin') {
+    const { data: account } = await db.from('users').select('college_id').eq('id', user.id).maybeSingle()
+    if (!account?.college_id) return 'Your account needs a college assignment.'
+    const { data: agreement } = await db.from('college_partnerships').select('status, requested_by')
+      .eq('id', partnershipId.data).eq('partner_college_id', account.college_id).maybeSingle()
+    const reviewing = ['approve', 'reject'].includes(decision.data) && ['pending', 'requested'].includes(agreement?.status)
+      && agreement?.requested_by !== user.id
+    const suspending = decision.data === 'suspend' && agreement?.status === 'active'
+    if (!reviewing && !suspending) return 'This agreement cannot be changed. Refresh to check its current status.'
+  }
+  const { error } = await db.rpc('decide_partnership', { partnership_id: partnershipId.data, decision: decision.data })
   if (error) return 'Could not update the partnership. Refresh to check its current status.'
   revalidatePath('/admin/college')
   revalidatePath('/admin/partnerships')
+  revalidatePath('/notifications')
   revalidatePath('/admin/partner')
   revalidatePath('/admin/partner/partnership')
   revalidatePath('/admin/partner/shared-transport')
@@ -205,13 +256,30 @@ export async function reviewEmergencyTransportAction(formData: FormData) {
 }
 
 export async function reportIncidentAction(formData: FormData) {
-  await requireRole(['student', 'driver', 'operator', 'college_admin', 'partner_admin', 'super_admin'])
+  const { user, profile } = await requireRole(['student', 'driver', 'operator', 'college_admin', 'partner_admin', 'super_admin'])
   const tripParsed = formData.get('tripId') ? uuid.safeParse(formData.get('tripId')) : { success: true as const, data: null }
   const bookingParsed = formData.get('bookingId') ? uuid.safeParse(formData.get('bookingId')) : { success: true as const, data: null }
   const kindParsed = z.string().trim().min(2).max(80).safeParse(formData.get('incidentType'))
   const severityParsed = z.enum(['low', 'medium', 'high', 'critical']).safeParse(formData.get('severity'))
   const descriptionParsed = z.string().trim().min(5).max(1000).safeParse(formData.get('description'))
   if (!tripParsed.success || !bookingParsed.success || !kindParsed.success || !severityParsed.success || !descriptionParsed.success) return 'Enter an incident type (2–80 characters) and description (5–1000 characters).'
+  if (profile.role === 'operator' && tripParsed.data) {
+    const { supabase, operatorId } = await getOperatorId(user.id)
+    const { data: trip } = await supabase.from('trips').select('id, routes!inner(operator_id)')
+      .eq('id', tripParsed.data).eq('routes.operator_id', operatorId).maybeSingle()
+    if (!trip) return 'Choose a trip assigned to your operator account.'
+  }
+  if (profile.role === 'partner_admin' && (bookingParsed.data || !isLocalDataMode())) {
+    return 'Partner accounts can only report general or college trip incidents in the local demo.'
+  }
+  if ((profile.role === 'college_admin' || profile.role === 'partner_admin') && tripParsed.data) {
+    const db = await createClient()
+    const { data: account } = await db.from('users').select('college_id').eq('id', user.id).maybeSingle()
+    if (!account?.college_id) return 'Your account needs a college assignment.'
+    const { data: trip } = await db.from('trips').select('id, routes!inner(college_id)')
+      .eq('id', tripParsed.data).eq('routes.college_id', account.college_id).maybeSingle()
+    if (!trip) return 'Choose a trip assigned to your college.'
+  }
   const { error } = await (await createClient()).rpc('report_incident', {
     trip_identifier: tripParsed.data,
     booking_identifier: bookingParsed.data,
@@ -227,6 +295,7 @@ export async function reportIncidentAction(formData: FormData) {
   revalidatePath('/admin/partner')
   revalidatePath('/admin/incidents')
   revalidatePath('/admin/system')
+  revalidatePath('/admin/audit')
   revalidatePath('/parent')
   revalidatePath('/notifications')
 }
@@ -245,8 +314,10 @@ export async function updateIncidentAction(formData: FormData) {
   if (error) return 'Could not update the incident. Refresh to check its status.'
   revalidatePath('/admin/college')
   revalidatePath('/admin/incidents')
+  revalidatePath('/admin/partner')
   revalidatePath('/operator')
   revalidatePath('/admin/system')
+  revalidatePath('/admin/audit')
   revalidatePath('/parent')
   revalidatePath('/notifications')
 }
@@ -293,50 +364,24 @@ export async function markNotificationReadAction(formData: FormData) {
   revalidatePath('/admin/system')
 }
 
-export async function createPublicTransportRoute(formData: FormData) {
-  await requireRole(['public_transport_admin', 'super_admin'])
-  const supabase = await createClient()
-  await supabase.from('public_transport_routes').insert({
-    name: z.string().trim().min(2).max(100).parse(formData.get('name')),
-    provider_name: z.string().trim().min(2).max(100).parse(formData.get('providerName')),
-    mode: z.string().trim().min(2).max(50).parse(formData.get('mode')),
-    fare_min: z.coerce.number().nonnegative().parse(formData.get('fareMin')),
-    fare_max: z.coerce.number().nonnegative().parse(formData.get('fareMax')),
-    service_notes: z.string().trim().max(500).parse(formData.get('serviceNotes') ?? ''),
-    crowd_level: z.enum(['low', 'medium', 'high', 'unknown']).parse(formData.get('crowdLevel') ?? 'unknown'),
-    safety_notes: z.string().trim().max(500).parse(formData.get('safetyNotes') ?? ''),
-    transfer_count: z.coerce.number().int().min(0).max(20).parse(formData.get('transferCount') ?? 0),
-    average_wait_minutes: z.coerce.number().int().min(0).max(240).parse(formData.get('averageWaitMinutes') ?? 0),
-    status: 'active',
-  })
-  revalidatePath('/admin/public-transport')
-  revalidatePath('/missed-bus')
-}
-
-export async function createPublicTransportStop(formData: FormData) {
-  await requireRole(['public_transport_admin', 'super_admin'])
-  const routeId = uuid.parse(formData.get('routeId'))
-  const supabase = await createClient()
-  await supabase.from('public_transport_stops').insert({ route_id: routeId, name: z.string().trim().min(2).max(100).parse(formData.get('name')), sequence_number: z.coerce.number().int().positive().parse(formData.get('sequenceNumber')), estimated_arrival_time: formData.get('estimatedArrivalTime') ? z.string().regex(/^\d{2}:\d{2}$/).parse(formData.get('estimatedArrivalTime')) : null, walking_distance_minutes: formData.get('walkingDistanceMinutes') ? z.coerce.number().int().min(0).max(240).parse(formData.get('walkingDistanceMinutes')) : null, latitude: formData.get('latitude') ? z.coerce.number().min(-90).max(90).parse(formData.get('latitude')) : null, longitude: formData.get('longitude') ? z.coerce.number().min(-180).max(180).parse(formData.get('longitude')) : null })
-  revalidatePath('/admin/public-transport')
-}
-
-export async function updatePublicTransportRouteStatus(formData: FormData) {
-  await requireRole(['public_transport_admin', 'super_admin'])
-  await (await createClient()).from('public_transport_routes').update({ status: z.enum(['active', 'inactive']).parse(formData.get('status')) }).eq('id', uuid.parse(formData.get('routeId')))
-  revalidatePath('/admin/public-transport')
-  revalidatePath('/missed-bus')
-}
-
 export async function updateAccountStatus(formData: FormData) {
   const { user } = await requireRole(['super_admin'])
-  const targetUserId = uuid.parse(formData.get('userId'))
-  const isActive = z.enum(['true', 'false']).parse(formData.get('isActive')) === 'true'
-  if (targetUserId === user.id && !isActive) {
-    return
-  }
-  await (await createClient()).from('users').update({ is_active: isActive }).eq('id', targetUserId)
+  const target = uuid.safeParse(formData.get('userId'))
+  const status = z.enum(['true', 'false']).safeParse(formData.get('isActive'))
+  if (!target.success || !status.success) return { error: 'Choose an account and a valid status.' }
+  if (target.data === user.id) return { error: 'You cannot change your own access.' }
+  const active = status.data === 'true'
+  const db = await createClient()
+  const result = await db.from('users').update({ is_active: active })
+    .eq('id', target.data).eq('is_active', !active).select('id').maybeSingle()
+  if (result.error || !result.data) return { error: 'Access was not changed. Refresh and check the current status.' }
+  const log = await db.rpc('write_audit_log', {
+    action_name: active ? 'account_activated' : 'account_deactivated',
+    entity_name: 'user', entity_identifier: target.data, metadata_value: { active },
+  })
   revalidatePath('/admin/system')
+  revalidatePath('/admin/audit')
+  return { message: 'Account ' + (active ? 'activated.' : 'deactivated.') + (log.error ? ' Audit entry could not be saved.' : '') }
 }
 
 export type DemoResetState = {
@@ -358,7 +403,7 @@ export async function resetDemoDataAction(
   if (error) {
     return { success: false, message: 'Demo data reset could not be completed.' }
   }
-  for (const path of ['/admin/system', '/dashboard', '/parent', '/missed-bus', '/routes', '/bookings', '/notifications', '/driver', '/operator', '/admin/college']) {
+  for (const path of ['/admin/system', '/admin/audit', '/admin/incidents', '/dashboard', '/parent', '/missed-bus', '/routes', '/bookings', '/notifications', '/driver', '/operator', '/admin/college']) {
     revalidatePath(path)
   }
   return { success: true, message: 'Demo data restored.' }

@@ -1,51 +1,143 @@
-import { OperationForm } from '@/components/ui/operation-form'
+import { ArrowUpRight, Bell, CheckCircle2, ChevronDown, Handshake, Route, TriangleAlert } from 'lucide-react'
+import Link from 'next/link'
 import { connection } from 'next/server'
-
-import { decidePartnershipAction, updateIncidentAction } from '@/app/actions/operations'
-import { IncidentReportForm } from '@/components/incidents/incident-report-form'
-import { IncidentDetails } from '@/components/incidents/incident-details'
 import { AppShell } from '@/components/layout/app-shell'
+import { RecordList } from '@/components/layout/record-list'
+import { StatusOverview } from '@/components/layout/status-overview'
 import { NotificationList } from '@/components/notifications/notification-list'
-import { CustomSelect } from '@/components/ui/custom-select'
+import { isLocalDataMode } from '@/lib/dataMode'
+import { formatDateTime } from '@/lib/formatters'
+import { getServiceClock } from '@/lib/serviceClock'
 import { getAnalytics, getIncidents, getNotifications } from '@/lib/supabase/operations'
-import { createClient } from '@/lib/supabase/server'
 import { requireRole } from '@/lib/supabase/roleAccess'
-import { formatDate, formatTime } from '@/lib/formatters'
+import { createClient } from '@/lib/supabase/server'
+import { NetworkMetrics } from '../../operator/transport-panels'
+import { OperatorWorkspace } from '../../operator/workspace'
+import { ServicePanel } from '../college/service-panel'
+import type { Agreements } from '../college/records'
+import { IncidentComposer } from '../incidents/incident-board'
+import { PartnerDecision } from '../partnerships/partnership-board'
+import { Capacity } from './capacity'
+import { getPartnerAgreements, getPartnerSchedule, sharedWith } from './network'
+import '../college/college.css'
+import './partner.css'
 
 export const instant = false
+
+function AgreementsPanel({ data }: { data: Agreements }) {
+  const records = [...data.records].sort((a, b) => Number(b.pending) - Number(a.pending))
+  return (
+    <section className="hub-panel op-queue campus-queue">
+      <div className="hub-row">
+        <h2>College agreements</h2>
+        <Link href="/admin/partner/partnership">View all <ArrowUpRight size={16} /></Link>
+      </div>
+      {records.length ? <RecordList label="agreements" pageSize={1} entries={records.map((item) => ({
+        id: item.id, group: item.status, keywords: [item.name, item.direction].join(' '),
+        content: (
+          <article>
+            <div className="hub-row">
+              <h3>{item.name}</h3>
+              <span className="ow-badge" data-tone={item.status}>{item.status}</span>
+            </div>
+            <p>{item.direction} request · {formatDateTime(item.requested)}</p>
+            <Link className="ow-link" href={'/admin/partner/partnership?agreementId=' + item.id}>
+              Agreement details <ArrowUpRight size={16} />
+            </Link>
+            <PartnerDecision key={item.status} item={item} />
+          </article>
+        ),
+      }))} /> : <p>Incoming requests will appear here.</p>}
+    </section>
+  )
+}
 
 export default async function PartnerAdminPage() {
   await connection()
   const { user, profile } = await requireRole(['partner_admin'])
-  const supabase = await createClient()
-  const { data: account } = await supabase.from('users').select('college_id').eq('id', user.id).maybeSingle()
-  const partnerCollegeId = account?.college_id
-  const [{ data: partnerships }, { data: routes }, { data: colleges }, incidentsResult, notificationsResult, analyticsResult] = await Promise.all([
-    supabase.from('college_partnerships').select('id, source_college_id, partner_college_id, status, requested_at').order('requested_at', { ascending: false }),
-    partnerCollegeId
-      ? supabase.from('routes').select('id, name, college_id, status, origin_name, destination_name').eq('college_id', partnerCollegeId).order('name')
-      : Promise.resolve({ data: [] }),
-    supabase.from('colleges').select('id, name').order('name'),
-    getIncidents(supabase),
-    getNotifications(supabase),
-    getAnalytics(supabase),
+  const db = await createClient()
+  const clock = getServiceClock()
+  const agreementsPromise = getPartnerAgreements(db, user.id)
+  const [agreements, schedule, reports, updates, analytics] = await Promise.all([
+    agreementsPromise,
+    agreementsPromise.then((data) => data && getPartnerSchedule(db, data.collegeId)),
+    getIncidents(db), getNotifications(db, 50), getAnalytics(db),
   ])
-  const collegeNames = new Map((colleges ?? []).map((college) => [college.id, college.name]))
-  const relevantPartnerships = (partnerships ?? []).filter((partnership) => [partnership.source_college_id, partnership.partner_college_id].includes(partnerCollegeId))
-  const partnerRoutes = routes ?? []
-  const partnerRouteIds = partnerRoutes.map((route) => route.id)
-  const { data: trips } = partnerRouteIds.length
-    ? await supabase.from('trips').select('id, route_id, service_date, departure_time, status, seat_capacity(available_seats)').in('route_id', partnerRouteIds).order('service_date', { ascending: false })
-    : { data: [] }
-  const partnerTrips = trips ?? []
-
+  const records = agreements?.records ?? []
+  const shared = schedule?.routes.filter((route) => sharedWith(route, records).length).map((route) => route.id)
+  const today = schedule?.trips.filter((row) => row.date === clock.date) ?? null
+  const pending = records.filter((row) => row.pending && row.direction === 'Incoming')
+  const ongoing = reports.incidents.filter((row) => ['open', 'investigating'].includes(row.status))
+  const metrics = [
+    { name: 'Shared routes', Icon: Route, count: shared?.length, detail: 'Available to partners', href: '/admin/partner/shared-transport' },
+    { name: 'Partnerships', Icon: Handshake, count: agreements ? records.length : null, detail: pending.length + ' pending review',
+      href: '/admin/partner/partnership' },
+    { name: 'Open incidents', Icon: TriangleAlert, count: reports.error ? null : ongoing.length,
+      detail: 'Open or investigating', href: '/admin/incidents' },
+  ]
+  const title = 'Partner admin dashboard'
   return (
-    <AppShell profile={profile} activePath="/admin/partner" title="Partner admin dashboard" description="Review partnership requests and monitor shared routes, capacity and incidents.">
-      {analyticsResult.analytics ? <section className="grid stats-grid">{Object.entries(analyticsResult.analytics).slice(0, 4).map(([label, value]) => <div className="panel stat" key={label}><div className="stat-top"><span className="stat-label">{label.replaceAll(/([A-Z])/g, ' $1')}</span><span className="stat-icon">●</span></div><div className="stat-value">{value}</div><div className="stat-foot">Partner transport view</div></div>)}</section> : null}
-      <section className="panel panel-pad"><div className="panel-head"><div><h2 className="panel-title">Partnership requests</h2><p className="panel-sub">Review agreements involving your college.</p></div></div><div className="grid">{relevantPartnerships.map((partnership) => <article className="route-card" key={partnership.id}><div className="route-top"><strong>{collegeNames.get(partnership.source_college_id) ?? 'Source college'} → {collegeNames.get(partnership.partner_college_id) ?? 'Partner college'}</strong><span className="badge">{partnership.status}</span></div>{partnership.partner_college_id === partnerCollegeId && partnership.status === 'requested' ? <OperationForm action={decidePartnershipAction} className="actions"><input name="partnershipId" type="hidden" value={partnership.id} /><button className="btn btn-primary btn-small" name="decision" type="submit" value="approve">Approve</button><button className="btn btn-danger btn-small" name="decision" type="submit" value="reject">Reject</button></OperationForm> : null}{partnership.partner_college_id === partnerCollegeId && partnership.status === 'active' ? <OperationForm action={decidePartnershipAction} className="actions"><input name="partnershipId" type="hidden" value={partnership.id} /><button className="btn btn-secondary btn-small" name="decision" type="submit" value="suspend">Suspend partnership</button></OperationForm> : null}</article>)}</div></section>
-      <section className="panel panel-pad"><div className="panel-head"><div><h2 className="panel-title">Shared routes and capacity</h2><p className="panel-sub">Shared service availability for partner students.</p></div></div><div className="grid">{partnerRoutes.map((route) => { const routeTrips = partnerTrips.filter((trip) => trip.route_id === route.id); return <article className="route-card" key={route.id}><div className="route-top"><div><h3 className="route-title">{route.name}</h3><p className="route-org">{route.origin_name} to {route.destination_name}</p></div><span className="badge success">{route.status}</span></div>{routeTrips.map((trip) => { const seats = Array.isArray(trip.seat_capacity) ? trip.seat_capacity[0] : trip.seat_capacity; return <div className="route-meta" key={trip.id}><span className="meta-pill">{formatDate(trip.service_date)} at {formatTime(trip.departure_time)}</span><span className="meta-pill">{trip.status}</span><span className="meta-pill">{seats?.available_seats ?? 'Unknown'} seats available</span></div> })}</article> })}</div></section>
-      <section className="panel panel-pad"><div className="panel-head"><div><h2 className="panel-title">Partner incidents</h2><p className="panel-sub">Shared service reports and status updates.</p></div></div><div className="grid">{incidentsResult.incidents.map((incident) => <article className="route-card" key={incident.id}><IncidentDetails incident={incident} /><OperationForm action={updateIncidentAction} className="actions"><input name="incidentId" type="hidden" value={incident.id} /><CustomSelect name="status" defaultValue={incident.status} className="compact-select" options={[{ value: 'investigating', label: 'Investigating' }, { value: 'resolved', label: 'Resolved' }, { value: 'closed', label: 'Closed' }]} /><button className="btn btn-secondary btn-small" type="submit">Update</button></OperationForm></article>)}</div><IncidentReportForm /></section>
-      <NotificationList notifications={notificationsResult.notifications} />
+    <AppShell profile={profile} activePath="/admin/partner" title={title}>
+      <OperatorWorkspace title={title} className="campus partner-home" clock={clock} actions={
+        <div className="op-buttons"><Link href="/admin/partner/shared-transport"><Route size={17} />Shared transport</Link></div>
+      }>
+        <div className="hub-metrics">
+          {metrics.map(({ name, href, Icon, count, detail }) => (
+            <Link key={href} href={href}>
+              <span className="metric-head"><i><Icon size={19} /></i>{name}<ArrowUpRight size={16} /></span>
+              <strong>{count ?? '—'}</strong><small>{count == null ? 'Unavailable' : detail}</small>
+            </Link>
+          ))}
+        </div>
+        {!schedule || !agreements ? <p role="alert">Could not load college routes or agreements. Check your college assignment and refresh.</p> :
+          <div className="hub-grid op-dispatch">
+            <ServicePanel services={today} time={clock.time} />
+            <div className="op-breakdown">
+              <StatusOverview series={[
+                { label: 'Trips', values: schedule.trips.map((item) => item.status) },
+                { label: 'Routes', values: schedule.routes.map((item) => item.status) },
+                { label: 'Agreements', values: records.map((item) => item.status) },
+              ]} />
+              <div className="hub-panel op-links">
+                <a href="#shared-capacity"><Route size={18} />Seat capacity<ArrowUpRight size={16} /></a>
+                <Link href="/notifications"><Bell size={18} />Notifications<ArrowUpRight size={16} /></Link>
+              </div>
+            </div>
+          </div>}
+        <div className="hub-grid op-bottom partner-columns">
+          {schedule && <Capacity schedule={schedule} today={clock.date} shared={shared ?? []} />}
+          {agreements && <AgreementsPanel data={agreements} />}
+          <section className="hub-panel op-queue campus-queue">
+            <div className="hub-row">
+              <h2>Partner incidents</h2>
+              <Link href="/admin/incidents">View reports <ArrowUpRight size={16} /></Link>
+            </div>
+            {reports.error ? <p role="alert">Incidents unavailable.</p> : !ongoing.length ?
+              <p className="campus-empty"><CheckCircle2 size={18} />No open incidents.</p> :
+              ongoing.slice(0, 3).map((item) => (
+                <Link className="partner-report" key={item.id} href={'/admin/incidents?incidentId=' + item.id}>
+                  <div className="hub-row"><strong>{item.incidentType}</strong>
+                    <span className="ow-badge" data-tone={item.severity}>{item.severity}</span>
+                  </div>
+                  <small>{item.routeName ?? 'General report'} · {formatDateTime(item.createdAt)}</small>
+                </Link>
+              ))}
+            {isLocalDataMode() && <details className="op-report">
+              <summary>Report an incident <ChevronDown size={17} /></summary>
+              <IncidentComposer services={today} />
+            </details>}
+          </section>
+          <section className="hub-panel op-queue hub-inbox" id="updates">
+            <div className="hub-row">
+              <h2>Recent notifications</h2>
+              <Link href="/notifications">View all <ArrowUpRight size={16} /></Link>
+            </div>
+            {updates.error ? <p role="alert">Notifications unavailable.</p> :
+              <NotificationList notifications={updates.notifications} preview showHeader={false} />}
+          </section>
+        </div>
+        {analytics.analytics ? <NetworkMetrics analytics={analytics.analytics} /> : <p>Transport metrics unavailable.</p>}
+      </OperatorWorkspace>
     </AppShell>
   )
 }

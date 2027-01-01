@@ -3,8 +3,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ThemeControl } from '@/components/layout/theme-control';
 import {
   BOUNDARY_ITEMS,
   FALLBACK_RANKING,
@@ -28,18 +27,16 @@ import {
 } from './components/InteractivePanels';
 import { LightboxModal, StopDetailsModal } from './components/Modals';
 import { ZigzagRoadLayer } from './components/ZigzagRoadLayer';
-import { mountRealisticVan, type RealisticVanController } from './three/createRealisticVan';
+import { ArrowDown, Pause, Play, RotateCcw, RotateCw, ZoomIn, ZoomOut } from 'lucide-react';
+import type { RealisticVanController } from './three/createRealisticVan';
 import {
   buildZigzagWaypoints,
   computeHeroVanScale,
   computeIntroVanPose,
-  computeRouteTailRatio,
   sampleZigzagMotion,
   type CardAnchorMetric,
   type RoadWaypoint,
 } from './utils/zigzagPath';
-
-gsap.registerPlugin(ScrollTrigger);
 
 const INITIAL_DEMO_STATE: DemoRequestState = {
   pick: 'Stop 2',
@@ -59,7 +56,6 @@ function offsetTopRelativeTo(el: HTMLElement, ancestor: HTMLElement | null): num
 }
 
 export default function App() {
-  const [theme, setTheme] = useState<'light' | 'dark'>('dark');
   const [paused, setPaused] = useState(false);
   const [activeStopIndex, setActiveStopIndex] = useState(0);
   const [demoState, setDemoState] = useState<DemoRequestState>(INITIAL_DEMO_STATE);
@@ -67,6 +63,9 @@ export default function App() {
   const [lightboxScreen, setLightboxScreen] = useState<keyof typeof SCREENS | null>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [vanFallback, setVanFallback] = useState(false);
+  const [closeView, setCloseView] = useState(false);
+  const [rotate, setRotate] = useState(true);
+  const [view, setView] = useState(0);
   const [vanReady, setVanReady] = useState(false);
 
   const [roadLayout, setRoadLayout] = useState<{
@@ -86,19 +85,26 @@ export default function App() {
   const heroCopyRef = useRef<HTMLDivElement | null>(null);
   const vancRef = useRef<HTMLDivElement | null>(null);
   const barRef = useRef<HTMLDivElement | null>(null);
-  const bgSvgRef = useRef<SVGSVGElement | null>(null);
-  const progressPathRef = useRef<SVGPathElement | null>(null);
-  const roadExtendRef = useRef<SVGPathElement | null>(null);
+  const traceRef = useRef<Array<SVGSVGElement | null>>([]);
+  const journeyRef = useRef<{
+    from: number;
+    to: number;
+    elapsed: number;
+    previous: number;
+    duration: number;
+    focus: () => void;
+  } | null>(null);
+  const stageMetrics = useRef({ top: 0, left: 0, width: 0, height: 0 });
   const anchorRefs = useRef<(HTMLElement | null)[]>([]);
   const vanCtrlRef = useRef<RealisticVanController | null>(null);
 
   // Mutable animation state inside refs to avoid 60Hz React re-renders
   const waypointsRef = useRef<RoadWaypoint[]>([]);
+  const wakeRef = useRef<(() => void) | null>(null);
   const pausedRef = useRef(false);
   const activeStopRef = useRef(0);
   const doorOpenRef = useRef(false);
   const introReadyRef = useRef(false);
-  const scrollProxyRef = useRef({ v: 0 });
   const vanPosRef = useRef({
     x: 0,
     y: 0,
@@ -118,10 +124,6 @@ export default function App() {
 
   // Sync theme attribute and traffic pause state on <html>
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-  }, [theme]);
-
-  useEffect(() => {
     pausedRef.current = paused;
     document.documentElement.setAttribute('data-traffic', paused ? 'paused' : 'active');
   }, [paused]);
@@ -139,6 +141,13 @@ export default function App() {
     const isCompact = window.innerWidth <= 639;
     const wrapWidth = wrap.clientWidth;
     const wrapHeight = wrap.scrollHeight;
+    const bounds = wrap.getBoundingClientRect();
+    stageMetrics.current = {
+      top: bounds.top + window.scrollY,
+      left: bounds.left,
+      width: vancRef.current?.offsetWidth ?? 0,
+      height: vancRef.current?.offsetHeight ?? 0,
+    };
     const metrics: CardAnchorMetric[] = STOP_ORDER.map((stop, idx) => {
       const targetEl = idx === 0 && heroCopyRef.current ? heroCopyRef.current : anchorRefs.current[idx];
       if (!targetEl) {
@@ -177,38 +186,35 @@ export default function App() {
     setRoadLayout({ waypoints, wrapWidth, wrapHeight, isCompact });
   }, []);
 
-  // Scroll-driven 3D tilt (--sx)
-  const updateCardTilt = useCallback(() => {
-    if (reducedMotion) return;
-    const vh = window.innerHeight || 900;
-    anchorRefs.current.forEach((el) => {
-      if (!el || (!el.classList.contains('story-mod') && !el.classList.contains('cta-stage'))) return;
-      const r = el.getBoundingClientRect();
-      const s = (r.top + r.height / 2 - vh / 2) / (vh / 2);
-      el.style.setProperty('--sx', Math.max(-1, Math.min(1, s)).toFixed(3));
-    });
-  }, [reducedMotion]);
-
   // Mount realistic Three.js van once
   useEffect(() => {
     const host = vancRef.current;
     if (!host) return;
     let ctrl: RealisticVanController | null = null;
-    try {
+    let cancelled = false;
+    import('./three/createRealisticVan').then(({ mountRealisticVan }) => {
+      if (cancelled) return;
       ctrl = mountRealisticVan(host, reducedMotion, () => setVanReady(true));
-    } catch {
-      ctrl = null;
-    }
-    if (!ctrl) {
-      setVanFallback(true);
-    } else {
       vanCtrlRef.current = ctrl;
-    }
+      wakeRef.current?.();
+      if (!ctrl) setVanFallback(true);
+    }).catch(() => {
+      if (!cancelled) setVanFallback(true);
+    });
     return () => {
+      cancelled = true;
       ctrl?.dispose();
       vanCtrlRef.current = null;
     };
   }, [reducedMotion]);
+
+  useEffect(() => {
+    if (vancRef.current) vancRef.current.dataset.angle = String(-.94 + view * Math.PI / 4);
+  }, [view]);
+
+  useEffect(() => {
+    wakeRef.current?.();
+  }, [paused, activeStopIndex, demoState.dec, closeView, view, vanReady, rotate]);
 
   // IntersectionObserver for smooth 3D section reveal
   useEffect(() => {
@@ -241,51 +247,71 @@ export default function App() {
     els.forEach(show);
   }, []);
 
-  // Layout observer + GSAP ScrollTrigger + synchronized opening-to-route van drive loop
   useEffect(() => {
-    const initialIntro = window.scrollY > 12 ? '1' : '0';
-    document.documentElement.style.setProperty('--intro', initialIntro);
-    showcaseRef.current?.style.setProperty('--intro', initialIntro);
-    document.documentElement.dataset.introReady = window.scrollY > 12 ? '1' : '0';
-
-    recomputeLayout();
-    updateCardTilt();
-
-    const trigger = ScrollTrigger.create({
-      start: 0,
-      end: 'max',
-      scrub: true,
-      onUpdate: (self) => {
-        scrollProxyRef.current.v = self.progress;
-        if (barRef.current) {
-          barRef.current.style.transform = `scaleX(${self.progress})`;
-        }
-        updateCardTilt();
-      },
-      onRefresh: () => {
-        recomputeLayout();
-        updateCardTilt();
-      },
-    });
-
-    const onResize = () => {
-      recomputeLayout();
-      updateCardTilt();
-      ScrollTrigger.refresh();
-    };
-    window.addEventListener('resize', onResize);
-
-    const ro = new ResizeObserver(() => {
-      recomputeLayout();
-    });
-    if (wrapRef.current) ro.observe(wrapRef.current);
-
+    const scene = showcaseRef.current;
+    const introLayers = scene?.querySelectorAll<HTMLElement>('#intro-brand,.station-title,.station-controls');
+    const hero = heroCopyRef.current;
+    const controls = scene?.querySelectorAll<HTMLElement>('nav.topbar,#dots,#hud');
+    const navigation = scene?.querySelectorAll<HTMLElement>('.showcase-app-actions,.city-traffic,#vfb');
+    controls?.forEach(control => { control.inert = true; });
+    const backdrop = scene?.querySelector<HTMLElement>('#bg');
+    const road = scene?.querySelector<HTMLElement>('.zigzag-road-layer');
+    let lastIntro = -1;
+    introReadyRef.current = false;
+    if (hero) hero.inert = true;
+    if (road) road.inert = true;
+    document.documentElement.dataset.introReady = '0';
     let rafId = 0;
     let lastMs = performance.now();
-    let routeHandoff = 0;
+    let lastScrollY = -1;
+    let scrollRange = 1;
+    let updateRoute = true;
+    let settleAt = 0;
+    let resizePending = false;
 
-    const stepLoop = (now: number) => {
-      rafId = requestAnimationFrame(stepLoop);
+    const wake = () => {
+      updateRoute = true;
+      if (!rafId && !document.hidden) rafId = requestAnimationFrame(renderFrame);
+    };
+    const refresh = () => {
+      resizePending = true;
+      wake();
+    };
+    const renderFrame = (now: number) => {
+      rafId = 0;
+      if (document.hidden) return;
+      if (resizePending) {
+        resizePending = false;
+        recomputeLayout();
+        scrollRange = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      }
+      const journey = journeyRef.current;
+      if (journey) {
+        journey.elapsed += Math.max(0, Math.min(40, now - journey.previous));
+        journey.previous = now;
+        const progress = Math.min(1, journey.elapsed / journey.duration);
+        const ease = progress * progress * (3 - 2 * progress);
+        window.scrollTo({ top: journey.from + (journey.to - journey.from) * ease, behavior: 'instant' });
+        if (progress === 1) {
+          journeyRef.current = null;
+          journey.focus();
+        }
+      }
+      const y = window.scrollY;
+      if (y !== lastScrollY) {
+        lastScrollY = y;
+        settleAt = now + 100;
+        updateRoute = true;
+        if (barRef.current) barRef.current.style.transform = `scaleX(${Math.min(1, y / scrollRange)})`;
+      }
+      if (updateRoute) {
+        updateRoute = false;
+        stepLoop(now, y);
+      }
+      const moving = vanCtrlRef.current?.render(now);
+      if ((moving || journeyRef.current || now < settleAt || updateRoute) && !rafId) rafId = requestAnimationFrame(renderFrame);
+    };
+    const stepLoop = (now: number, scrollY: number) => {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastMs) / 1000));
       lastMs = now;
 
@@ -294,25 +320,16 @@ export default function App() {
       const vanc = vancRef.current;
       if (!wps.length || !wrap || !vanc) return;
 
-      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      const wrapRect = wrap.getBoundingClientRect();
-      const wrapTop = offsetTopRelativeTo(wrap, null);
-      const centerX = window.innerWidth * 0.5 - wrapRect.left;
-      const centerY = window.innerHeight * 0.52 - wrapRect.top;
-
-      const rawScrollY = scrollProxyRef.current.v * maxScroll;
+      const angle = vanc.dataset.angle ?? '';
+      const closeView = vanc.dataset.close === 'true';
+      if (document.hidden) return;
+      const { top: wrapTop, left: wrapLeft, width: vw, height: vh } = stageMetrics.current;
+      const centerX = window.innerWidth * .5 - wrapLeft;
+      const centerY = window.innerHeight * .52 + scrollY - wrapTop;
       const vp = vanPosRef.current;
-      if (!pausedRef.current) {
-        const scrollDamp = reducedMotion ? 1 : 1 - Math.exp(-5.8 * dt);
-        vp.smoothScrollY += (rawScrollY - vp.smoothScrollY) * scrollDamp;
-      }
-      const activeScrollY = vp.smoothScrollY;
-      const lastWpY = wps[wps.length - 1].y;
-      const naturalIntroSpan = Math.max(240, wps[0].y + wrapTop - window.innerHeight * 0.48);
-      const introSpan = Math.min(naturalIntroSpan, Math.max(240, maxScroll * 0.18));
-      const routeScrollSpan = Math.max(1, maxScroll - introSpan);
-      const routeFrac = Math.min(1, Math.max(0, (activeScrollY - introSpan) / routeScrollSpan));
-
+      if (!pausedRef.current) vp.smoothScrollY = scrollY;
+      const activeScrollY = Math.max(0, vp.smoothScrollY);
+      const introSpan = Math.max(240, wps[0].y + wrapTop - window.innerHeight * .52);
       const vwWin = window.innerWidth;
       const isCompact = vwWin <= 639;
       const isTiny = vwWin <= 480;
@@ -336,35 +353,40 @@ export default function App() {
         centerX,
         centerY,
         wps[0].x,
-        wps[0].y,
+        centerY,
         heroStopScale
       );
 
-      // Update opening reveal progress directly on root custom property without React re-renders
-      const introValue = introPose.introProgress.toFixed(4);
-      document.documentElement.style.setProperty('--intro', introValue);
-      showcaseRef.current?.style.setProperty('--intro', introValue);
-      const readyNow = introPose.introProgress > 0.14;
-      if (readyNow !== introReadyRef.current) {
-        introReadyRef.current = readyNow;
-        document.documentElement.dataset.introReady = readyNow ? '1' : '0';
+      const intro = introPose.introProgress;
+      if (lastIntro !== intro) {
+        lastIntro = intro;
+        const fade = Math.max(0, 1 - intro * 3);
+        const reveal = Math.min(1, Math.max(0, (intro - .4) * 2.6));
+        if (backdrop) backdrop.style.opacity = String(Math.max(.005, introPose.easedIntro));
+        if (road) road.style.opacity = String(Math.max(.005, Math.min(1, (intro - .18) * 2)));
+        if (barRef.current) barRef.current.style.opacity = String(reveal);
+        introLayers?.forEach(layer => { layer.style.opacity = String(fade); });
+        if (hero) {
+          hero.style.opacity = String(Math.max(.005, reveal));
+          hero.style.transform = `translate3d(0,${(1 - reveal) * 26}px,0)`;
+        }
+        const readyNow = intro > .36;
+        if (readyNow !== introReadyRef.current) {
+          introReadyRef.current = readyNow;
+          document.documentElement.dataset.introReady = readyNow ? '1' : '0';
+          controls?.forEach(control => { control.inert = !readyNow; });
+          navigation?.forEach(layer => layer.toggleAttribute('data-on-road', readyNow));
+          introLayers?.forEach(layer => { layer.inert = readyNow; });
+          if (hero) hero.inert = !readyNow;
+          if (road) road.inert = !readyNow;
+        }
       }
 
-      const focusY =
-        introPose.introProgress < 1
-          ? wps[0].y
-          : wps[0].y + routeFrac * Math.max(0, lastWpY - wps[0].y);
+      const focusY = Math.max(wps[0].y, activeScrollY + window.innerHeight * .52 - wrapTop);
       const sample = sampleZigzagMotion(wps, focusY);
-
-      const handoffTarget = Math.min(
-        1,
-        Math.max(0, (introPose.introProgress - 0.78) / 0.22)
-      );
-      const handoffDamp = reducedMotion ? 1 : 1 - Math.exp(-5.5 * dt);
-      routeHandoff += (handoffTarget - routeHandoff) * handoffDamp;
-
+      const routeHandoff = Math.min(1, Math.max(0, (introPose.introProgress - .78) / .22));
       const targetX = introPose.x + (sample.x - introPose.x) * routeHandoff;
-      const targetY = introPose.y + (sample.y - introPose.y) * routeHandoff;
+      const targetY = activeScrollY < introSpan ? introPose.y : sample.y;
       const targetHeading = sample.heading * routeHandoff;
 
       if (!pausedRef.current) {
@@ -376,13 +398,12 @@ export default function App() {
         vp.vx = (vp.x - prevX) / dt;
         vp.vy = (vp.y - prevY) / dt;
         vp.heading += (targetHeading - vp.heading) * headDamp;
+        if (vp.vx || vp.vy || Math.abs(targetHeading - vp.heading) > .002) updateRoute = true;
       } else {
         vp.vx = 0;
         vp.vy = 0;
       }
 
-      const vw = vanc.offsetWidth || 1260;
-      const vh = vanc.offsetHeight || 700;
       const routeScale = computeHeroVanScale(
         focusY,
         wps[0].y,
@@ -397,29 +418,17 @@ export default function App() {
           ((isCompact ? compactTargetScale : desktopTargetScale) - heroStopScale);
       const finalScale = introPose.scale + (routeScaleTarget - introPose.scale) * routeHandoff;
 
-      vanc.style.transform = `translate3d(${(vp.x - vw / 2).toFixed(1)}px, ${(vp.y - vh / 2).toFixed(1)}px, 0px) scale(${finalScale.toFixed(4)})`;
-      vanc.dataset.scale = finalScale.toFixed(3);
-      vanc.dataset.heroMode = routeHandoff < 0.35 ? '1' : '0';
-
-      // Extend both asphalt roadbed and yellow RouteBridge route line in sync with the van SVG arc position
-      const routeTailRatio = computeRouteTailRatio(wps, wrap.scrollHeight);
-      const extendFraction =
-        introPose.introProgress < 1
-          ? introPose.easedIntro * 0.015
-          : Math.min(1, sample.routeProgress * routeTailRatio);
-
-      const progPath = progressPathRef.current;
-      if (progPath && progPath.dataset.totalLen) {
-        const totalLen = Number(progPath.dataset.totalLen);
-        const drawn = totalLen * extendFraction;
-        progPath.style.strokeDashoffset = String(Math.max(0, totalLen - drawn));
-      }
-
-      const roadPath = roadExtendRef.current;
-      if (roadPath && roadPath.dataset.totalLen) {
-        const totalLen = Number(roadPath.dataset.totalLen);
-        const roadDrawn = totalLen * Math.min(1, extendFraction + 0.08);
-        roadPath.style.strokeDashoffset = String(Math.max(0, totalLen - roadDrawn));
+      vanc.style.transform = `translate3d(${(vp.x + wrapLeft - vw / 2).toFixed(1)}px, ${(vp.y + wrapTop - scrollY - vh / 2).toFixed(1)}px, 0) scale(${finalScale.toFixed(4)})`;
+      for (let index = 0; index < wps.length - 1; index++) {
+        const trace = traceRef.current[index];
+        if (!trace) continue;
+        const span = wps[index + 1].y - wps[index].y;
+        const remaining = Math.max(0, Math.min(span, wps[index + 1].y - sample.y));
+        const clip = remaining.toFixed(1);
+        if (trace.dataset.remaining !== clip) {
+          trace.dataset.remaining = clip;
+          trace.style.clipPath = `inset(0 0 ${clip}px 0)`;
+        }
       }
 
       // Find closest stop to current van position
@@ -436,39 +445,51 @@ export default function App() {
       }
       if (bestIdx !== activeStopRef.current) {
         activeStopRef.current = bestIdx;
-        setActiveStopIndex(bestIdx);
+        React.startTransition(() => setActiveStopIndex(bestIdx));
       }
 
       // Drive 3D van wheels, steering, suspension, door & 360° opening turntable -> route transition
       const speedMag = Math.hypot(vp.vx, vp.vy) * (vp.vy >= -2 ? 1 : -1);
       vanCtrlRef.current?.updateState({
-        velocity: reducedMotion ? 0 : speedMag,
+        viewAngle: Number(angle),
+        rotate: vanc.dataset.rotate === "true",
+        closeView,
+        velocity: reducedMotion || activeScrollY === 0 || Math.abs(speedMag) < .1 ? 0 : speedMag,
         heading: vp.heading,
-        parked: (introPose.introProgress < 1 || sample.parked) && Math.abs(speedMag) < 65,
+        parked: activeScrollY === 0 || ((introPose.introProgress < 1 || sample.parked) && Math.abs(speedMag) < 65),
         cardSide: wps[bestIdx]?.side || 'center',
         doorOpen: doorOpenRef.current,
         introProgress: introPose.introProgress,
       });
 
       // Subtle parallax on 2D campus map backdrop
-      if (bgSvgRef.current) {
-        bgSvgRef.current.style.transform = `translateY(${-((window.pageYOffset * 0.18) % 720)}px)`;
+      if (backdrop && !reducedMotion) {
+        backdrop.style.transform = `translate3d(0, ${-((activeScrollY * 0.12) % 720)}px, 0)`;
       }
     };
 
-    rafId = requestAnimationFrame(stepLoop);
-    const t1 = window.setTimeout(onResize, 250);
-    const t2 = window.setTimeout(onResize, 1000);
+    wakeRef.current = wake;
+    const ro = new ResizeObserver(refresh);
+    if (wrapRef.current) ro.observe(wrapRef.current);
+    window.addEventListener('scroll', wake, { passive: true });
+    window.addEventListener('resize', refresh);
+    document.addEventListener('visibilitychange', wake);
+    const fonts = document.fonts;
+    fonts.addEventListener('loadingdone', refresh);
+    refresh();
 
     return () => {
+      wakeRef.current = null;
+      fonts.removeEventListener('loadingdone', refresh);
+      document.removeEventListener('visibilitychange', wake);
       cancelAnimationFrame(rafId);
-      clearTimeout(t1);
-      clearTimeout(t2);
-      trigger.kill();
-      window.removeEventListener('resize', onResize);
+      delete document.documentElement.dataset.introReady;
+      delete document.documentElement.dataset.traffic;
+      window.removeEventListener('scroll', wake);
+      window.removeEventListener('resize', refresh);
       ro.disconnect();
     };
-  }, [recomputeLayout, reducedMotion, updateCardTilt]);
+  }, [recomputeLayout, reducedMotion]);
 
   // Pointer-reactive 3D hover tilt
   const handleCardPointerMove = (e: React.PointerEvent<HTMLElement>) => {
@@ -485,11 +506,52 @@ export default function App() {
     card.style.setProperty('--hx', '0deg');
   };
 
+  useEffect(() => {
+    const cancel = () => {
+      journeyRef.current = null;
+    };
+    const inputs = ['touchstart', 'pointerdown', 'wheel', 'keydown'];
+    inputs.forEach(input => window.addEventListener(input, cancel, { passive: true }));
+    return () => {
+      cancel();
+      inputs.forEach(input => window.removeEventListener(input, cancel));
+    };
+  }, []);
+
+  const travelTo = useCallback((top: number, focusTarget?: HTMLElement) => {
+    const focus = () => {
+      if (focusTarget) requestAnimationFrame(() => {
+        if (focusTarget.isConnected) focusTarget.focus({ preventScroll: true });
+      });
+    };
+    journeyRef.current = null;
+    const from = window.scrollY;
+    const distance = Math.abs(from - top);
+    if (reducedMotion || distance < 4) {
+      window.scrollTo({ top, behavior: 'instant' });
+      wakeRef.current?.();
+      focus();
+      return;
+    }
+    journeyRef.current = {
+      from,
+      to: top,
+      previous: performance.now(),
+      elapsed: 0,
+      duration: Math.min(1650, 800 + distance),
+      focus,
+    };
+    wakeRef.current?.();
+  }, [reducedMotion]);
+
   const handleReset = () => {
+    setRotate(true);
+    setView(0);
+    setCloseView(false);
     setDemoState(INITIAL_DEMO_STATE);
     setPaused(false);
     pausedRef.current = false;
-    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+    travelTo(0);
   };
 
   const scrollToStop = useCallback(
@@ -498,13 +560,13 @@ export default function App() {
       const el =
         clamped === 0 && heroCopyRef.current ? heroCopyRef.current : anchorRefs.current[clamped];
       if (el) {
-        el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
-        if (moveFocus) {
-          el.focus({ preventScroll: true });
-        }
+        setPaused(false);
+        pausedRef.current = false;
+        const bounds = el.getBoundingClientRect();
+        travelTo(Math.max(0, window.scrollY + bounds.top + (bounds.height - window.innerHeight) / 2), moveFocus ? el : undefined);
       }
     },
-    [reducedMotion]
+    [travelTo]
   );
 
   const handleCardActivate = (idx: number, e: React.MouseEvent<HTMLElement>) => {
@@ -537,7 +599,7 @@ export default function App() {
   return (
     <div className="rb-showcase" ref={showcaseRef}>
       <div id="bar" ref={barRef} />
-      <CityMapBackdrop offsetYRef={bgSvgRef} />
+      <CityMapBackdrop />
 
       {/* Minimal Opening Screen Brand Header (Logo + RouteBridge Name Only, Fades Out on Scroll) */}
       <div id="intro-brand" aria-hidden={activeStopIndex > 0}>
@@ -545,7 +607,24 @@ export default function App() {
         <span className="intro-wm">RouteBridge</span>
       </div>
 
+      <div className="station-title">
+        <h1>Missed your bus<span>?</span></h1>
+        <p>Find another ride to campus with college-approved shuttles.</p>
+      </div>
+      <div className="station-controls">
+        {vanReady && (
+          <div className="station-orbit">
+            <button type="button" aria-label="Rotate shuttle left" onClick={() => { setRotate(false); setView(v => v - 1) }}><RotateCcw size={17} /></button>
+            {!reducedMotion && <button type="button" aria-label={rotate ? "Pause rotation" : "Resume rotation"} onClick={() => setRotate(value => !value)}>{rotate ? <Pause size={17} /> : <Play size={17} />}</button>}
+            <button type="button" aria-label="Rotate shuttle right" onClick={() => { setRotate(false); setView(v => v + 1) }}><RotateCw size={17} /></button>
+            <button type="button" aria-label="Shuttle close-up" aria-pressed={closeView} onClick={() => setCloseView(value => !value)}>{closeView ? <ZoomOut size={18} /> : <ZoomIn size={18} />}</button>
+          </div>
+        )}
+        <button type="button" className="station-tour" onClick={() => scrollToStop(0, true)}>Explore the journey <ArrowDown size={18} /></button>
+      </div>
+
       <div className="showcase-app-actions" aria-label="RouteBridge application navigation">
+        <ThemeControl />
         <Link className="nb" href="/login">
           Log in
         </Link>
@@ -554,7 +633,7 @@ export default function App() {
         </Link>
       </div>
 
-      <nav className="topbar" aria-label="RouteBridge showcase">
+      <nav inert className="topbar" aria-label="RouteBridge showcase">
         <a className="lockup" href="#top" aria-label="RouteBridge">
           <BrandMark />
           <span className="wm">RouteBridge</span>
@@ -586,23 +665,10 @@ export default function App() {
             </svg>
             <span>Reset</span>
           </button>
-          <button
-            className="nb"
-            id="theme"
-            type="button"
-            aria-label="Switch theme"
-            onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-          >
-            <svg className="i" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-            </svg>
-            <span>Theme</span>
-          </button>
         </div>
       </nav>
 
-      <ol id="dots" aria-label="Story stops">
+      <ol inert id="dots" aria-label="Story stops">
         {STOP_ORDER.map((stop, i) => (
           <li key={stop.name + i}>
             <button
@@ -621,7 +687,7 @@ export default function App() {
         ))}
       </ol>
 
-      <div id="hud">
+      <div inert id="hud">
         <span className="meta" id="hn1">
           Stop {activeStopIndex + 1} of {STOP_ORDER.length}
         </span>
@@ -648,8 +714,7 @@ export default function App() {
             wrapHeight={roadLayout.wrapHeight}
             activeIndex={activeStopIndex}
             isCompact={roadLayout.isCompact}
-            progressPathRef={progressPathRef}
-            roadExtendRef={roadExtendRef}
+            traceRef={traceRef}
             onSelectStop={(idx) => scrollToStop(idx)}
           />
 
@@ -657,7 +722,9 @@ export default function App() {
           <div
             id="vanc"
             ref={vancRef}
-            className={vanFallback ? 'nofx' : undefined}
+            className={vanFallback || !vanReady ? 'nofx' : undefined}
+            data-close={closeView}
+            data-rotate={rotate}
             data-testid="van-3d-stage"
             data-ready={vanReady ? '1' : '0'}
             aria-hidden="true"
@@ -730,7 +797,7 @@ export default function App() {
                 <BrandMark />
                 <span className="wm">RouteBridge</span>
               </a>
-              <h1>When the bus is missed, the journey should not stop.</h1>
+              <h2>When the bus is missed, the journey should not stop.</h2>
               <p>
                 RouteBridge connects verified students, colleges, operators, drivers, parents and
                 approved fallback transport in one controlled workflow.

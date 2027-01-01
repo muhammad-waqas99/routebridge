@@ -1,4 +1,5 @@
 import { createClient } from './server'
+import type { RouteListItem } from './routes'
 import { getStudentBookings } from './bookings'
 import { createRecommendationsForRequest, getRecommendationsForRequest, type Recommendation } from './recommendations'
 import { getServiceClock } from '../serviceClock'
@@ -9,6 +10,7 @@ type RouteRow = {
   name: string
   origin_name: string
   destination_name: string
+  geometry: RouteListItem['geometry'] | null
 }
 
 type TripRow = {
@@ -25,6 +27,8 @@ type StopRow = {
   name: string
   sequence_number: number
   scheduled_arrival_time: string | null
+  latitude: number | null
+  longitude: number | null
 }
 
 export type MissedBusTripOption = {
@@ -34,12 +38,8 @@ export type MissedBusTripOption = {
   destinationName: string
   departureTime: string
   status: string
-  stops: Array<{
-    id: string
-    name: string
-    sequenceNumber: number
-    scheduledArrivalTime: string | null
-  }>
+  stops: RouteListItem['stops']
+  geometry: RouteListItem['geometry']
 }
 
 export type MissedBusRequestSummary = {
@@ -72,7 +72,7 @@ export async function getMissedBusOptions() {
 
   const { data: routes, error: routesError } = await supabase
     .from('routes')
-    .select('id, name, origin_name, destination_name')
+    .select('id, name, origin_name, destination_name, geometry')
     .eq('college_id', student.college_id)
     .eq('is_emergency', false)
     .eq('status', 'active')
@@ -123,7 +123,7 @@ export async function getMissedBusOptions() {
   const { data: stops, error: stopsError } = tripIds.length
     ? await supabase
         .from('stops')
-        .select('id, route_id, name, sequence_number, scheduled_arrival_time')
+        .select('id, route_id, name, sequence_number, scheduled_arrival_time, latitude, longitude')
         .in('route_id', [...new Set(tripRows.map((trip) => trip.route_id))])
         .order('sequence_number')
     : { data: [], error: null }
@@ -213,11 +213,14 @@ export async function getMissedBusOptions() {
         destinationName: route.destination_name,
         departureTime: trip.departure_time,
         status: trip.status,
+        geometry: route.geometry ?? [],
         stops: (stopsByRouteId.get(trip.route_id) ?? []).map((stop) => ({
           id: stop.id,
           name: stop.name,
           sequenceNumber: stop.sequence_number,
           scheduledArrivalTime: stop.scheduled_arrival_time,
+          latitude: stop.latitude,
+          longitude: stop.longitude,
         })),
       }]
     }),

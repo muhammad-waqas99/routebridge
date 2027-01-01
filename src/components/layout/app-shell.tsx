@@ -10,6 +10,9 @@ import { AppIcon } from './app-icon'
 import { Brand } from './brand'
 import { MobileWorkspaceMenu } from './mobile-workspace-menu'
 import { getServiceClock } from '@/lib/serviceClock'
+import { SidebarToggle } from './sidebar-toggle'
+import { WorkspaceLink, WorkspaceLinks } from './workspace-links'
+import { WorkspaceSearch } from './workspace-search'
 import { ThemeControl } from './theme-control'
 
 export type NavigationItem = {
@@ -25,6 +28,7 @@ type AppShellProps = {
   description?: string
   children: React.ReactNode
   navigation?: NavigationItem[]
+  routeFinder?: boolean
 }
 
 const roleLabels: Record<UserRole, string> = {
@@ -49,6 +53,9 @@ const navigationByRole: Record<UserRole, NavigationItem[]> = {
   ],
   parent_guardian: [
     { href: '/parent', label: 'Student overview', icon: 'home' },
+    { href: '/parent#family-journeys', label: 'Journey details', icon: 'route' },
+    { href: '/parent#family-activity', label: 'Trip activity', icon: 'ticket' },
+    { href: '/parent#family-alerts', label: 'Recent alerts', icon: 'alert' },
     { href: '/notifications', label: 'Notifications', icon: 'bell' },
   ],
   operator: [
@@ -103,8 +110,15 @@ function getInitials(name: string) {
     .join('')
 }
 
-export async function AppShell({ profile, activePath, title, description, children, navigation }: AppShellProps) {
+export async function AppShell({ profile, activePath, title, description, children, navigation, routeFinder = false }: AppShellProps) {
   const clock = getServiceClock()
+  const studentDashboard = profile.role === 'student' && activePath === '/dashboard'
+  const studentWorkspace = profile.role === 'student' && (studentDashboard || routeFinder || activePath === '/public-transport')
+  const workspace = studentWorkspace || profile.role === 'parent_guardian' ||
+    profile.role === 'operator' || profile.role === 'college_admin' || profile.role === 'partner_admin' ||
+    profile.role === 'public_transport_admin' || profile.role === 'super_admin' ||
+    profile.role === 'driver'
+  const passHref = studentDashboard ? '#student-pass' : '/dashboard#student-pass'
   const items = navigation ?? navigationByRole[profile.role]
   const roleLabel = roleLabels[profile.role]
   let unreadCount = 0
@@ -116,85 +130,29 @@ export async function AppShell({ profile, activePath, title, description, childr
   }
 
 return (
-  <div className="rb-app-shell flex min-h-screen">
+  <div className="rb-app-shell flex min-h-screen" data-page={activePath} data-role={profile.role} data-student-workspace={workspace || undefined}>
 
     {/* SIDEBAR */}
-    <aside className="workspace-sidebar fixed inset-y-0 left-0 z-40 hidden w-[250px] flex-col overflow-y-auto border-r border-white/10 bg-[#191a18] text-white lg:flex">
+    <aside id="workspace-sidebar" className="workspace-sidebar fixed inset-y-0 left-0 z-40 hidden w-[250px] flex-col overflow-y-auto border-r border-white/10 bg-[#191a18] text-white lg:flex">
 
       <div className="flex h-[76px] items-center border-b border-white/10 px-6">
         <Brand href={items[0]?.href ?? '/'} />
       </div>
 
-      <div className="mx-4 mt-6 rounded-xl border border-white/10 bg-white/[0.04] p-4">
-        <p className="text-[10px] font-semibold uppercase tracking-[1.5px] text-white/60">
-          Workspace
-        </p>
-
-        <p className="mt-3 text-sm font-semibold text-white">
-          {roleLabel}
-        </p>
-
-        <p className="mt-1 truncate text-xs text-white/50">
-          {profile.full_name}
-        </p>
-      </div>
-
-      <div className="px-5 pb-3 pt-8">
-        <p className="text-[10px] font-semibold uppercase tracking-[1.5px] text-white/60">
-          Menu
-        </p>
-      </div>
+      <div className="workspace-label">{studentWorkspace ? 'Transport' : roleLabel}</div>
 
       <nav
         className="flex flex-1 flex-col gap-1 px-3"
         aria-label={`${roleLabel} navigation`}
       >
-        {items.map((item) => {
-          const isActive = activePath === item.href
-
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={isActive ? 'page' : undefined}
-              className={`group flex min-h-[43px] items-center gap-3 rounded-lg px-3 text-[13px] font-medium transition-all ${
-                isActive
-                  ? 'bg-[#f7c943] text-[#191a18] shadow-sm'
-                  : 'text-white/65 hover:bg-white/[0.07] hover:text-white'
-              }`}
-            >
-              <AppIcon name={item.icon} size={17} />
-
-              <span className="flex-1">{item.label}</span>
-
-              {item.href === '/notifications' && unreadCount > 0 && (
-                <span
-                  className={`flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-bold ${
-                    isActive
-                      ? 'bg-[#191a18] text-white'
-                      : 'bg-[#f7c943] text-[#191a18]'
-                  }`}
-                  aria-label={`${unreadCount} unread notifications`}
-                >
-                  {unreadCount}
-                </span>
-              )}
-            </Link>
-          )
-        })}
+        <WorkspaceLinks items={items} activePath={activePath} unreadCount={unreadCount} />
       </nav>
 
       <div className="mt-auto p-4">
 
-        <div className="mb-4 rounded-xl border border-white/10 bg-white/[0.04] p-3">
-          <div className="flex items-start gap-2">
-            <AppIcon name="shield" size={15} />
-            <p className="text-[11px] leading-relaxed text-white/55">
-              Approved routes only. Every request checks eligibility and available seats.
-            </p>
-          </div>
-        </div>
-
+        {studentWorkspace && <a href={passHref} aria-label="Student pass" title="Student pass" className="student-pass-link">
+          <AppIcon name="shield" size={18} /><span>Student pass</span><AppIcon name="arrowRight" size={16} />
+        </a>}
         <div className="flex items-center gap-3 border-t border-white/10 pt-4">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f7c943] text-sm font-bold text-[#191a18]">
             {getInitials(profile.full_name)}
@@ -228,7 +186,8 @@ return (
               activePath={activePath}
               unreadCount={unreadCount}
             />
-            <Link
+            <WorkspaceLink
+              aria-label="RouteBridge dashboard"
               className="flex items-center gap-2 text-sm font-bold tracking-tight"
               href={items[0]?.href ?? '/'}
             >
@@ -242,21 +201,25 @@ return (
                 />
               </span>
               <span className="hidden min-[380px]:inline">RouteBridge</span>
-            </Link>
+            </WorkspaceLink>
           </div>
 
-          <div className="rb-breadcrumb hidden min-w-0 items-center gap-2 text-xs sm:flex">
+          <SidebarToggle />
+          {workspace ? (
+            <span className="student-greeting">Welcome back, {profile.full_name.split(' ')[0]}</span>
+          ) : <div className="rb-breadcrumb hidden min-w-0 items-center gap-2 text-xs sm:flex">
             <span className="shrink-0">{roleLabel}</span>
             <span className="shrink-0 opacity-50">/</span>
             <span className="rb-breadcrumb-current truncate font-semibold">{title}</span>
-          </div>
+          </div>}
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <WorkspaceSearch items={items} />
           <Link
             aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'}
             className="rb-header-icon relative flex h-9 w-9 items-center justify-center rounded-xl transition sm:h-10 sm:w-10"
-            href="/notifications"
+            href={studentDashboard ? '#updates' : '/notifications'}
             title="Notifications"
           >
             <AppIcon name="bell" size={17} />
@@ -267,9 +230,15 @@ return (
 
           <ThemeControl />
 
-          <span className="hidden h-9 w-9 items-center justify-center rounded-full bg-[#f7c943] text-xs font-bold text-[#191a18] sm:flex">
-            {getInitials(profile.full_name)}
-          </span>
+          {studentWorkspace ? (
+            <a href={passHref} className="student-avatar-link" aria-label="View student pass">
+              {getInitials(profile.full_name)}
+            </a>
+          ) : (
+            <span className="hidden h-9 w-9 items-center justify-center rounded-full bg-[#f7c943] text-xs font-bold text-[#191a18] sm:flex">
+              {getInitials(profile.full_name)}
+            </span>
+          )}
 
           <form action={logout}>
             <button
@@ -289,11 +258,7 @@ return (
 
         <div className="mx-auto w-full max-w-[1450px]">
 
-          <header className="mb-7">
-            <div className="rb-page-eyebrow mb-2 text-[10px] font-bold uppercase tracking-[2px]">
-              ROUTEBRIDGE WORKSPACE
-            </div>
-
+          {!workspace && <header className="mb-7">
             <h1 className="rb-page-title text-2xl font-bold tracking-tight sm:text-[30px]">
               {title}
             </h1>
@@ -304,9 +269,9 @@ return (
                 {description}
               </p>
             )}
-          </header>
+          </header>}
 
-          {children}
+          <div className="workspace-body">{children}</div>
 
           <footer className="rb-page-footer mt-10 flex flex-col gap-2 border-t py-5 text-[11px] sm:flex-row sm:items-center sm:justify-between">
             <span>

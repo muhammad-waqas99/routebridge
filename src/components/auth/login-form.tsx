@@ -74,6 +74,7 @@ export function LoginForm({
   }
 
   async function submitCredentials(nextEmail: string, nextPassword: string) {
+    if (pending) return
     const trimmedEmail = nextEmail.trim()
     const nextErrors: LoginFieldErrors = {}
 
@@ -86,6 +87,7 @@ export function LoginForm({
 
     if (nextErrors.email || nextErrors.password) {
       setErrors(null, nextErrors)
+      document.getElementById(nextErrors.email ? 'email' : 'password')?.focus()
       return
     }
 
@@ -107,10 +109,7 @@ export function LoginForm({
       }
 
       if (!response.ok || !data.redirectTo) {
-        setErrors(
-          data.message ?? 'Could not sign in right now. Please try again.',
-          data.fieldErrors ?? {},
-        )
+        setErrors(data.message ?? 'Could not sign in right now. Please try again.', data.fieldErrors ?? {})
         setPending(false)
         return
       }
@@ -134,55 +133,11 @@ export function LoginForm({
     }
   }
 
+  const [demoOpen, setDemoOpen] = useState(true)
   const activeDemo = accounts.find((account) => account.id === currentAccountId)
 
   return (
     <div className="auth-form-stack">
-      {demoPassword ? (
-        <div className="demo-picker" aria-label="Demo accounts">
-          <div className="demo-picker-head">
-            <span className="demo-picker-label">Quick demo role</span>
-            <span className="demo-picker-hint">Click to fill · double-tap or button to sign in</span>
-          </div>
-          <div className="demo-role-grid">
-            {accounts.map((account) => {
-              const selected = currentAccountId === account.id
-              return (
-                <button
-                  aria-pressed={selected}
-                  className={`demo-role-btn ${selected ? 'is-selected' : ''}`}
-                  disabled={pending}
-                  key={account.id}
-                  onClick={() => handleDemoSelect(account, false)}
-                  onDoubleClick={() => handleDemoSelect(account, true)}
-                  type="button"
-                >
-                  <strong>{account.roleLabel}</strong>
-                  <span>{account.name}</span>
-                </button>
-              )
-            })}
-          </div>
-          {activeDemo ? (
-            <div className="demo-selected-bar">
-              <div>
-                <strong>{activeDemo.name}</strong>
-                <span>{activeDemo.email}</span>
-              </div>
-              <button
-                className="btn btn-secondary btn-small"
-                disabled={pending}
-                onClick={() => handleDemoSelect(activeDemo, true)}
-                type="button"
-              >
-                {pending ? 'Signing in...' : 'Instant sign in'}
-                <AppIcon name="arrowRight" size={14} />
-              </button>
-            </div>
-          ) : null}
-        </div>
-      ) : null}
-
       <form
         className="auth-form"
         noValidate
@@ -206,6 +161,7 @@ export function LoginForm({
               name="email"
               onChange={(event) => {
                 updateEmail(event.target.value)
+                updateActiveAccountId('')
                 if (fieldErrors.email) setErrors(errorMessage, { ...fieldErrors, email: undefined })
               }}
               placeholder="student@college.edu"
@@ -214,9 +170,7 @@ export function LoginForm({
               value={email}
             />
           </div>
-          {fieldErrors.email ? (
-            <p className="notice warning">{fieldErrors.email}</p>
-          ) : null}
+          {fieldErrors.email ? <p className="notice warning">{fieldErrors.email}</p> : null}
         </div>
 
         <div className="field">
@@ -234,6 +188,7 @@ export function LoginForm({
               name="password"
               onChange={(event) => {
                 updatePassword(event.target.value)
+                updateActiveAccountId('')
                 if (fieldErrors.password) setErrors(errorMessage, { ...fieldErrors, password: undefined })
               }}
               placeholder="Enter your password"
@@ -251,9 +206,7 @@ export function LoginForm({
               <AppIcon name={showPassword ? 'eyeOff' : 'eye'} size={16} />
             </button>
           </div>
-          {fieldErrors.password ? (
-            <p className="notice warning">{fieldErrors.password}</p>
-          ) : null}
+          {fieldErrors.password ? <p className="notice warning">{fieldErrors.password}</p> : null}
         </div>
 
         {errorMessage ? (
@@ -262,15 +215,63 @@ export function LoginForm({
           </p>
         ) : null}
 
-        <button
-          className="btn btn-primary auth-submit-btn"
-          disabled={pending}
-          type="submit"
-        >
+        <button className="btn btn-primary auth-submit-btn" disabled={pending} type="submit">
           <span>{pending ? 'Signing in...' : 'Sign in'}</span>
           <AppIcon name="arrowRight" size={16} />
         </button>
       </form>
+      {demoPassword ? (
+        <div className="demo-picker" aria-label="Demo accounts">
+          <button
+            type="button"
+            className="demo-expand"
+            aria-controls="demo-choices"
+            aria-expanded={demoOpen}
+            onClick={() => setDemoOpen(!demoOpen)}
+          >
+            <strong>Demo accounts</strong>
+            <span>{demoOpen ? 'Hide roles −' : 'Show roles +'}</span>
+          </button>
+          <div id="demo-choices" hidden={!demoOpen}>
+            <div className="demo-role-grid">
+              {accounts.map((account) => {
+                const selected = currentAccountId === account.id
+                return (
+                  <button
+                    aria-pressed={selected}
+                    className={`demo-role-btn ${selected ? 'is-selected' : ''}`}
+                    disabled={pending}
+                    key={account.id}
+                    onClick={() => handleDemoSelect(account, false)}
+                    onDoubleClick={() => handleDemoSelect(account, true)}
+                    type="button"
+                  >
+                    <strong>{account.roleLabel}</strong>
+                    <span>{account.name}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+          {activeDemo ? (
+            <div className="demo-selected-bar">
+              <div>
+                <strong>{activeDemo.name}</strong>
+                <span>{activeDemo.email}</span>
+              </div>
+              <button
+                className="btn btn-secondary btn-small"
+                disabled={pending}
+                onClick={() => handleDemoSelect(activeDemo, true)}
+                type="button"
+              >
+                {pending ? 'Signing in...' : 'Instant sign in'}
+                <AppIcon name="arrowRight" size={14} />
+              </button>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   )
 }

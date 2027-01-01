@@ -1,0 +1,82 @@
+.driver-inbox {display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap)}
+.driver-notices .inbox-tabs button {gap:9px;padding:7px 16px 7px 8px}
+.driver-notices .inbox-tabs i {
+  display:grid;place-items:center;width:33px;height:33px;border-radius:50%;
+  background:linear-gradient(#ffffff33,transparent 70%),#1c72ef;color:white
+}
+.driver-notices .inbox-tabs button:nth-child(2) i {background:linear-gradient(#ffffff33,transparent 70%),#e43071}
+.driver-notices .inbox-tabs button:nth-child(3) i {background:linear-gradient(#ffffff33,transparent 70%),#079058}
+.driver-notices .inbox-tabs span {font-size:18px;font-weight:510;letter-spacing:-.025em}
+.driver-notices .inbox-feed article[data-current=true] {background:color-mix(in srgb,var(--highlight) 6%,var(--paper))}
+.driver-notices .inbox-open {scroll-margin-top:94px}
+.driver-notices .inbox-open i,.driver-notices .inbox-feed form button {width:44px;height:44px}
+.driver-notices .inbox-info summary {min-height:44px}
+.driver-notices .inbox-info dd {text-transform:none}
+.driver-notices .inbox-detail {align-content:start}
+.driver-notices .inbox-hero {animation:none}
+.driver-notices .inbox-detail:has(.notice-trip-links) .inbox-toggle {grid-column:1/-1}
+.notice-navigation,.notice-navigation button,.notice-trip-links,.notice-trip-links a {display:flex;align-items:center;gap:8px}
+.notice-navigation {justify-content:flex-end;margin-top:-6px;color:var(--muted);font-size:14px}
+.notice-navigation span {font-variant-numeric:tabular-nums;margin-right:5px}
+.notice-navigation button {
+  justify-content:center;background:var(--surface-soft);color:var(--ink);border-radius:50%;
+  border:1px solid var(--line);height:40px;width:40px
+}
+.notice-navigation button:enabled:hover,.notice-trip-links a:hover {border-color:var(--muted)}
+.notice-navigation .notice-return {margin-right:auto;width:auto;gap:3px;display:none;border:0;background:transparent}
+.notice-navigation strong {margin-right:auto;font-size:19px;letter-spacing:-.025em;color:var(--ink);font-weight:490}
+.notice-trip-links {gap:10px;flex-wrap:wrap}
+.notice-trip-links a {
+  flex:1 0 auto;justify-content:center;gap:8px;min-height:46px;padding:8px 14px;
+  border-radius:28px;border:1px solid var(--line);font-size:15px;font-weight:480;color:var(--ink);background:var(--surface-soft)
+}
+.notice-trip-links a:first-child {color:#191b21;background:var(--brand-yellow);border-color:transparent}
+.notice-trip-links a:first-child:hover {background:#ffbf25}
+.notice-report {display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));padding:14px 0;border-block:1px solid var(--line)}
+.notice-report dt {color:var(--muted);font-size:14px;margin-bottom:4px}
+.notice-report dd {font-weight:500;text-transform:capitalize}
+.driver-notices .notice-trip {display:flex;flex-direction:column;gap:var(--gap)}
+.notice-trip .shift-banner h2 {
+  font-size:clamp(22px,5cqw,32px);font-weight:510;letter-spacing:-.03em;
+  line-height:1.13;max-width:60%;margin:12px 0 15px
+}
+.driver-notices .inbox-empty {align-content:center;min-width:0;padding:32px var(--pad);gap:12px;color:var(--ink)}
+.driver-notices .inbox-empty p {max-width:36ch}
+.driver-notices .inbox-empty .inbox-art {position:static;z-index:auto;width:125px;height:auto}
+.driver-notices .inbox-empty .inbox-refresh {background:var(--surface-soft);border-color:var(--line);color:var(--ink)}
+.driver-notices .inbox-empty .inbox-refresh:hover {border-color:var(--muted)}
+@media(max-width:900px) {
+  .driver-notices .inbox-layout[data-reading=true] .inbox-feed,
+  .driver-notices .inbox-layout[data-reading=false] .inbox-detail,
+  .notice-navigation strong {display:none}
+  .notice-navigation .notice-return {display:flex}
+  .driver-notices .inbox-open i {width:38px;height:38px}
+  .driver-notices .inbox-detail {gap:13px}
+}
+@media(max-width:600px) {
+  .driver-notices .inbox-tabs button {padding:6px 8px;gap:6px;min-height:44px}
+  .driver-notices .inbox-tabs i {width:25px;height:25px}
+  .driver-notices .inbox-tabs i svg {width:15px}
+  .driver-notices .inbox-tabs span {font-size:15px}
+  .driver-notices .inbox-feed form {padding-right:12px}
+  .driver-notices .inbox-open {gap:9px}
+  .notice-trip-links a {min-height:44px}
+  .notice-trip .shift-banner h2 {max-width:76%}
+  .notice-navigation {gap:5px}
+  .notice-navigation button {width:42px;height:42px}
+}
+@media(max-width:380px) {
+  .driver-notices .inbox-tabs i {display:none}
+  .driver-notices .inbox-toolbar {grid-template-columns:minmax(0,1fr) 46px}
+  .driver-notices .inbox-toolbar .search-field {grid-column:1}
+  .driver-notices .inbox-toolbar .custom-select:nth-child(2),
+  .driver-notices .inbox-toolbar .custom-select:nth-child(3) {grid-column:1/-1;grid-row:auto}
+  .driver-notices .inbox-refresh {grid-area:1/2}
+  .driver-notices .inbox-empty .inbox-refresh {grid-area:auto}
+  .driver-notices .inbox-toolbar .custom-select .custom-select-trigger {font-size:15px;padding-inline:14px}
+}
+@media(max-width:350px) {
+  .notice-navigation span {font-size:13px}
+  .notice-navigation .notice-return {font-size:13px}
+  .driver-notices .inbox-open i {width:32px;height:32px}
+}

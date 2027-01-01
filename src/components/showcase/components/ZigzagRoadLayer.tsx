@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import { STOP_ORDER } from '../data/storyData';
 import type { RoadWaypoint } from '../utils/zigzagPath';
 import { buildZigzagSvgPath } from '../utils/zigzagPath';
@@ -10,8 +10,7 @@ interface ZigzagRoadLayerProps {
   wrapHeight: number;
   activeIndex: number;
   isCompact: boolean;
-  progressPathRef: React.RefObject<SVGPathElement | null>;
-  roadExtendRef: React.RefObject<SVGPathElement | null>;
+  traceRef: React.RefObject<Array<SVGSVGElement | null>>;
   onSelectStop?: (index: number) => void;
 }
 
@@ -21,11 +20,13 @@ export const ZigzagRoadLayer: React.FC<ZigzagRoadLayerProps> = ({
   wrapHeight,
   activeIndex,
   isCompact,
-  progressPathRef,
-  roadExtendRef,
+  traceRef,
   onSelectStop,
 }) => {
-  const pathD = buildZigzagSvgPath(waypoints, wrapHeight);
+  const segments = React.useMemo(() => waypoints.slice(1).map((end, index) => {
+    const isLast = index === waypoints.length - 2;
+    return buildZigzagSvgPath([waypoints[index], end], isLast ? wrapHeight : null);
+  }), [waypoints, wrapHeight]);
   const roadWidth =
     wrapWidth <= 420
       ? 28
@@ -36,35 +37,13 @@ export const ZigzagRoadLayer: React.FC<ZigzagRoadLayerProps> = ({
       : wrapWidth >= 1140
       ? 124
       : 102;
-  const curbPathRef = useRef<SVGPathElement | null>(null);
-
-  useEffect(() => {
-    const progressEl = progressPathRef.current;
-    const roadEl = roadExtendRef.current;
-    if (progressEl) {
-      const len = progressEl.getTotalLength();
-      progressEl.dataset.totalLen = String(len);
-      progressEl.style.strokeDasharray = `${len}`;
-    }
-    if (roadEl) {
-      const len = roadEl.getTotalLength();
-      roadEl.dataset.totalLen = String(len);
-      roadEl.style.strokeDasharray = `${len}`;
-    }
-    if (curbPathRef.current) {
-      const len = curbPathRef.current.getTotalLength();
-      curbPathRef.current.dataset.totalLen = String(len);
-      curbPathRef.current.style.strokeDasharray = `${len}`;
-    }
-  }, [pathD, progressPathRef, roadExtendRef]);
-
   const feederBranches = !isCompact
     ? waypoints.filter((_, idx) => idx > 0 && (idx % 3 === 1 || idx === waypoints.length - 1))
     : [];
 
   return (
-    <div className="zigzag-road-layer" aria-hidden="true">
-      {wrapWidth > 0 && wrapHeight > 0 && pathD && (
+    <div className="zigzag-road-layer">
+      {wrapWidth > 0 && wrapHeight > 0 && segments.length > 0 && (
         <svg
           className="zigzag-svg"
           width={wrapWidth}
@@ -137,50 +116,64 @@ export const ZigzagRoadLayer: React.FC<ZigzagRoadLayerProps> = ({
             );
           })}
 
-          {/* Subtle Upcoming Route Corridor Preview Outline */}
-          <path
-            d={pathD}
-            fill="none"
-            stroke="var(--border-strong)"
-            strokeWidth={roadWidth + 4}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeDasharray="8 12"
-            strokeOpacity="0.34"
-          />
+          {segments.map((pathD, index) => (
+            <g key={index}>
+              {/* Subtle Upcoming Route Corridor Preview Outline */}
+              <path
+                d={pathD}
+                fill="none"
+                stroke="var(--border-strong)"
+                strokeWidth={roadWidth + 4}
+                strokeLinecap="butt"
+                strokeLinejoin="round"
+                strokeDasharray="8 12"
+                strokeOpacity="0.34"
+              />
 
-          {/* Extending Main Roadway Shadow + Curb + Asphalt Surface */}
-          <path
-            d={pathD}
-            fill="none"
-            stroke="var(--map-shadow)"
-            strokeWidth={roadWidth + 12}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeOpacity="0.45"
-            transform="translate(3, 5)"
-          />
+              {/* Extending Main Roadway Shadow + Curb + Asphalt Surface */}
+              <path
+                d={pathD}
+                fill="none"
+                stroke="var(--map-shadow)"
+                strokeWidth={roadWidth + 12}
+                strokeLinecap="butt"
+                strokeLinejoin="round"
+                strokeOpacity="0.45"
+                transform="translate(3, 5)"
+              />
 
-          <path
-            d={pathD}
-            fill="none"
-            stroke="var(--border-strong)"
-            strokeWidth={roadWidth + 8}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeOpacity="0.42"
-          />
+              <path
+                d={pathD}
+                fill="none"
+                stroke="var(--border-strong)"
+                strokeWidth={roadWidth + 8}
+                strokeLinecap="butt"
+                strokeLinejoin="round"
+                strokeOpacity="0.42"
+              />
 
-          <path
-            ref={roadExtendRef}
-            d={pathD}
-            fill="none"
-            stroke="var(--road)"
-            strokeWidth={roadWidth}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="zigzag-road-extend"
-          />
+              <path
+                d={pathD}
+                fill="none"
+                stroke="var(--road)"
+                strokeWidth={roadWidth}
+                strokeLinecap="butt"
+                strokeLinejoin="round"
+                className="zigzag-road-extend"
+              />
+
+              {/* Dashed Lane Centerline */}
+              <path
+                d={pathD}
+                fill="none"
+                stroke="var(--fg-muted)"
+                strokeWidth={isCompact ? 1.5 : 2.5}
+                strokeDasharray={isCompact ? '8 8' : '14 14'}
+                strokeLinecap="butt"
+                strokeOpacity="0.45"
+              />
+            </g>
+          ))}
 
           {/* Subtle Pedestrian Crosswalk Stripes Between Stops */}
           {waypoints.map((wp, i) => {
@@ -210,17 +203,6 @@ export const ZigzagRoadLayer: React.FC<ZigzagRoadLayerProps> = ({
             }
             return null;
           })}
-
-          {/* Dashed Lane Centerline */}
-          <path
-            d={pathD}
-            fill="none"
-            stroke="var(--fg-muted)"
-            strokeWidth={isCompact ? 1.5 : 2.5}
-            strokeDasharray={isCompact ? '8 8' : '14 14'}
-            strokeLinecap="round"
-            strokeOpacity="0.45"
-          />
 
           {/* Subtle Pull-Out Stop Bays & Origin Bay (No Cluttered Overlapping Circles/Squares) */}
           {waypoints.map((wp, i) => {
@@ -259,19 +241,33 @@ export const ZigzagRoadLayer: React.FC<ZigzagRoadLayerProps> = ({
             );
           })}
 
-          {/* Active RouteBridge Yellow Trace Extending With Scroll Progress */}
-          <path
-            ref={progressPathRef}
-            d={pathD}
-            fill="none"
-            stroke="var(--primary)"
-            strokeWidth={isCompact ? 3 : 5}
-            strokeLinecap="round"
-            strokeOpacity="0.95"
-            className="zigzag-progress-path"
-          />
         </svg>
       )}
+
+      {/* Active RouteBridge Yellow Trace Extending With Scroll Progress */}
+      {waypoints.slice(1).map((end, index) => {
+        const start = waypoints[index];
+        const height = Math.max(1, end.y - start.y);
+        return (
+          <svg
+            key={index}
+            ref={element => { traceRef.current[index] = element; }}
+            width={wrapWidth}
+            height={height}
+            viewBox={`0 ${start.y} ${wrapWidth} ${height}`}
+            style={{ top: start.y }}
+            className="zigzag-svg route-trace"
+          >
+            <path
+              d={segments[index]}
+              fill="none"
+              stroke="var(--primary)"
+              strokeWidth={isCompact ? 3 : 5}
+              strokeOpacity="0.95"
+            />
+          </svg>
+        );
+      })}
 
       <div className="zigzag-bays">
         {waypoints.map((wp, i) => {

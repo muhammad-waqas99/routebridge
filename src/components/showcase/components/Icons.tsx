@@ -105,11 +105,9 @@ export const MiniRouteMap: React.FC = () => (
   </svg>
 );
 
-export const CityMapBackdrop: React.FC<{ offsetYRef: React.RefObject<SVGSVGElement | null> }> = ({
-  offsetYRef,
-}) => (
+const CampusMap = () => (
   <div id="bg" aria-hidden="true">
-    <svg ref={offsetYRef}>
+    <svg>
       <defs>
         <pattern id="pt" width="720" height="720" patternUnits="userSpaceOnUse">
           <rect width="720" height="720" fill="var(--map-ground)" />
@@ -525,6 +523,8 @@ export const CityMapBackdrop: React.FC<{ offsetYRef: React.RefObject<SVGSVGEleme
         </pattern>
       </defs>
       <rect width="100%" height="100%" fill="url(#pt)" />
+    </svg>
+    <svg className="city-traffic">
 
       {/* Subtle Secondary Background Traffic Moving Strictly on Dedicated Campus Arterial Lanes */}
       <g className="bg-traffic-layer">
@@ -532,17 +532,21 @@ export const CityMapBackdrop: React.FC<{ offsetYRef: React.RefObject<SVGSVGEleme
           <g key={`tr-row-${yOff}`}>
             {/* Eastbound along y = 168 */}
             <g className="bg-car bg-car-east" transform={`translate(0, ${yOff + 168})`}>
-              <rect x="-12" y="-5" width="24" height="10" rx="3" fill="var(--border-strong)" stroke="var(--fg-muted)" strokeWidth="0.8" />
-              <rect x="2" y="-3.5" width="5" height="7" rx="1" fill="var(--map-window)" />
-              <circle cx="11.5" cy="-3" r="1" fill="var(--fg)" fillOpacity="0.45" />
-              <circle cx="11.5" cy="3" r="1" fill="var(--fg)" fillOpacity="0.45" />
+              <g>
+                <rect x="-12" y="-5" width="24" height="10" rx="3" fill="var(--border-strong)" stroke="var(--fg-muted)" strokeWidth="0.8" />
+                <rect x="2" y="-3.5" width="5" height="7" rx="1" fill="var(--map-window)" />
+                <circle cx="11.5" cy="-3" r="1" fill="var(--fg)" fillOpacity="0.45" />
+                <circle cx="11.5" cy="3" r="1" fill="var(--fg)" fillOpacity="0.45" />
+              </g>
             </g>
             {/* Westbound along y = 462 */}
             <g className="bg-car bg-car-west" transform={`translate(0, ${yOff + 462})`}>
-              <rect x="-12" y="-5" width="24" height="10" rx="3" fill="var(--muted)" stroke="var(--border-strong)" strokeWidth="0.8" />
-              <rect x="-7" y="-3.5" width="5" height="7" rx="1" fill="var(--map-window)" />
-              <circle cx="-11.5" cy="-3" r="1" fill="var(--fg)" fillOpacity="0.45" />
-              <circle cx="-11.5" cy="3" r="1" fill="var(--fg)" fillOpacity="0.45" />
+              <g>
+                <rect x="-12" y="-5" width="24" height="10" rx="3" fill="var(--muted)" stroke="var(--border-strong)" strokeWidth="0.8" />
+                <rect x="-7" y="-3.5" width="5" height="7" rx="1" fill="var(--map-window)" />
+                <circle cx="-11.5" cy="-3" r="1" fill="var(--fg)" fillOpacity="0.45" />
+                <circle cx="-11.5" cy="3" r="1" fill="var(--fg)" fillOpacity="0.45" />
+              </g>
             </g>
           </g>
         ))}
@@ -552,14 +556,18 @@ export const CityMapBackdrop: React.FC<{ offsetYRef: React.RefObject<SVGSVGEleme
             className={`bg-car ${idx % 2 === 0 ? 'bg-car-south' : 'bg-car-north'}`}
             transform={`translate(${xPos}, 0)`}
           >
-            <rect x="-5" y="-12" width="10" height="24" rx="3" fill="var(--border-strong)" stroke="var(--fg-muted)" strokeWidth="0.8" />
-            <rect x="-3.5" y={idx % 2 === 0 ? 2 : -7} width="7" height="5" rx="1" fill="var(--map-window)" />
+            <g>
+              <rect x="-5" y="-12" width="10" height="24" rx="3" fill="var(--border-strong)" stroke="var(--fg-muted)" strokeWidth="0.8" />
+              <rect x="-3.5" y={idx % 2 === 0 ? 2 : -7} width="7" height="5" rx="1" fill="var(--map-window)" />
+            </g>
           </g>
         ))}
       </g>
     </svg>
   </div>
 );
+
+export const CityMapBackdrop = React.memo(CampusMap);
 
 
 

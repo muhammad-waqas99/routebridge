@@ -1,0 +1,29 @@
+
+@container (max-width:420px) {
+  .campus .status-controls .switch-row button:last-child {
+    grid-column:1/-1;display:flex;align-items:center;flex-direction:row;gap:8px
+  }
+  .campus .status-controls .switch-row button:last-child strong {margin-left:auto;font-size:23px}
+}
+.campus .campus-queue {display:grid;gap:16px;align-content:start;scroll-margin-top:90px}
+.campus .campus-queue .hub-row {margin:0;flex-wrap:wrap;gap:10px}
+.campus-queue .hub-row>span {font-size:14px;color:var(--muted)}
+.campus .campus-queue article {display:grid;gap:14px;padding:18px;background:var(--surface-soft);border-radius:18px;min-width:0}
+.campus-queue article h3 {font-weight:500;font-size:18px;letter-spacing:-.025em}
+.campus .campus-queue article :is(.custom-select-trigger,.input,.ow-itinerary,.seat-fill) {background:var(--paper)}
+.campus .campus-queue .ow-itinerary .station-pair span:before {background:var(--paper)}
+.campus .campus-queue .ow-actions .custom-select {flex:2 1 145px}
+.campus .campus-queue .ow-actions [role=alert] {width:100%}
+.campus .campus-queue .ow-actions .btn {min-height:46px}
+.campus .emergency-card:target {outline:2px solid var(--ow-blue)}
+.campus .emergency-card {scroll-margin-top:90px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.campus .emergency-card .ow-form {gap:10px}
+.campus .campus-context {display:grid;align-content:start;gap:14px}
+.campus .hub-panel[id] {scroll-margin-top:88px}
+.campus .campus-queue .ow-badge {color:var(--tone);border:none}
+.campus .campus-queue .campus-empty {display:flex;gap:10px;align-items:center;margin:0}
+.campus-empty svg {color:var(--driver-good);flex:none}
+@media (max-width:800px) {
+  .campus .emergency-card {grid-template-columns:minmax(0,1fr)}
+  .campus .campus-queue article {padding:14px}
+}

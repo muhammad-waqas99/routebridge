@@ -1,0 +1,212 @@
+.student-hub,.hub-grid,.hub-metrics {display:grid;gap:var(--gap);grid-template-columns:minmax(0,1fr)}
+.student-hub {color:var(--ink);font-size:15px;line-height:1.4}
+.student-hub button {cursor:pointer}
+.student-hub :is(button:disabled) {opacity:.5;cursor:default}
+.student-hub [id] {scroll-margin-top:98px}
+.hub-heading,.hub-links,.service-date,.hub-row,.metric-head,.hub-row h2,.hub-row a,.route-footer-row span,.route-selection,.choice-pills,.booking-line .disclosure-toggle,.compare-readout {
+  display:flex;align-items:center;gap:10px
+}
+.hub-heading,.hub-row {justify-content:space-between;flex-wrap:wrap}
+.hub-heading {margin:0 2px 3px;gap:16px}
+.student-hub .hub-heading h1 {font-size:clamp(32px,3vw,47px);font-weight:450;letter-spacing:-.045em;line-height:1.12;color:var(--ink)}
+.service-date {margin-top:8px;color:var(--muted);font-size:14px;gap:7px}
+.service-date span {padding-left:10px;border-left:1px solid var(--line);margin-left:3px}
+.service-date button {display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:inherit}
+.service-date button:hover {background:var(--paper)}
+.hub-links a,.route-footer-row a,.hub-empty a,.hub-more {
+  display:inline-flex;justify-content:center;align-items:center;gap:9px;
+  border-radius:30px;padding:0 20px;background:var(--paper);border:1px solid var(--line);
+  min-height:46px;color:var(--ink);font-size:15px;font-weight:490
+}
+.hub-links a:last-child {background:var(--brand-yellow);border-color:transparent;color:#171813}
+.hub-links a:hover,.hub-more:hover {border-color:var(--muted)}
+.hub-metrics {grid-template-columns:repeat(3,minmax(0,1fr))}
+.hub-panel,.student-hub .status-board,.hub-metrics > a,.student-hub .sd-card {
+  min-width:0;background:var(--paper);border-radius:var(--rim);border:1px solid var(--line);padding:var(--pad);color:var(--ink);margin:0
+}
+.hub-metrics > a {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;--tone:#1675f7;transition:border-color .2s}
+.hub-metrics > a:nth-child(2){--tone:#079c54}
+.hub-metrics > a:nth-child(3){--tone:#e7337c}
+.hub-metrics > a:hover {border-color:var(--tone)}
+.metric-head {font-size:clamp(15px,1.15vw,18px);font-weight:440;letter-spacing:-.015em}
+.metric-head i {display:grid;place-items:center;width:38px;height:38px;flex:none;color:white;background:linear-gradient(#ffffff3b,transparent 60%),var(--tone);border-radius:50%;border:2px solid var(--paper);outline:1px solid var(--tone)}
+.metric-head > svg {margin-left:auto;box-sizing:content-box;padding:8px;background:var(--surface-soft);border-radius:50%;flex:none}
+.hub-metrics strong {font-weight:450;font-size:clamp(32px,2.9vw,46px);line-height:1.2;letter-spacing:-.035em}
+.hub-metrics strong span {font-size:21px;color:var(--muted)}
+.hub-metrics small {font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.seat-fill {background:var(--surface-soft);border-radius:20px;overflow:hidden;height:12px;align-self:center}
+.seat-fill i {display:block;height:100%;border-radius:inherit;background:repeating-linear-gradient(120deg,transparent 0 4px,#ffffff90 4px 6px),var(--tone)}
+
+.hub-grid {grid-template-columns:minmax(0,1.4fr) minmax(335px,1fr)}
+.student-hub .hub-row h2 {font-size:clamp(19px,1.5vw,24px);letter-spacing:-.028em;font-weight:490;line-height:1.22}
+.hub-row a {color:var(--signal);font-size:14px;gap:5px;font-weight:480}
+.hub-row a:hover {text-decoration:underline;text-underline-offset:4px}
+.choice-pills {padding:3px;background:var(--surface-soft);border-radius:28px;gap:2px}
+.choice-pills button {padding:7px 14px;border-radius:inherit;font-size:14px;color:var(--muted);font-weight:480}
+.choice-pills button:hover {color:var(--ink)}
+.choice-pills button[aria-pressed=true],.route-footer-row a {color:var(--hub-reverse);background:var(--hub-accent)}
+.route-selection {margin:16px 0 12px;gap:7px}
+.route-selection .custom-select {min-width:0;flex:1}
+.student-hub .custom-select .custom-select-trigger {color:var(--ink);text-transform:none;font-size:15px;min-height:40px;padding:9px 12px;background:var(--surface-soft);border:1px solid var(--line)}
+.student-hub .custom-select .custom-select-option {text-transform:none}
+.route-selection .custom-select-trigger span {text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.route-selection .custom-select-trigger svg {flex:none}
+.route-selection > button,.hub-more {background:var(--surface-soft);border-radius:50%;padding:0;border:1px solid var(--line);display:grid;place-items:center;height:40px;width:40px;flex:none}
+.route-selection > button:hover {border-color:var(--muted)}
+.route-window {height:clamp(210px,17vw,275px);background:var(--surface-soft);border-radius:16px;overflow:hidden;position:relative;isolation:isolate}
+.route-window .rb-map-shell {border:none;border-radius:0}
+.student-hub .route-window :is(.rb-map-shell,.rb-map-canvas,.rb-leaflet,.rb-map-loading) {height:100%;min-height:0}
+.route-window .rb-map-info {display:none}
+.route-window .leaflet-tile-pane {filter:grayscale(.85) contrast(.88) brightness(1.07)}
+:root[data-theme=dark] .student-hub .route-window .leaflet-tile-pane {filter:invert(1) hue-rotate(180deg) grayscale(.8) contrast(.79) brightness(1.1)}
+.route-window .leaflet-overlay-pane path {stroke:#1874f4;stroke-opacity:1}
+.route-window .leaflet-bar {border:none;border-radius:20px;overflow:hidden}
+.route-window .leaflet-bar a {background:var(--paper);color:var(--ink);border-color:var(--line)}
+.route-window .route-stop-marker span {background:var(--paper);border-color:var(--chart-blue);color:var(--ink)}
+.route-window .leaflet-popup-content-wrapper,.route-window .leaflet-popup-tip {background:var(--paper);color:var(--ink)}
+.route-window .schedule {margin:0;height:100%;overflow:auto;padding:14px 16px}
+.route-window .schedule li {padding-block:9px}
+.route-points {display:flex;flex-wrap:wrap;gap:5px 18px;margin:13px 0;color:var(--ink);font-size:14px}
+.route-points span {display:flex;align-items:center;gap:6px;overflow-wrap:anywhere}
+.route-points span:before {content:"";width:9px;height:9px;flex:none;border:2px solid var(--chart-blue);border-radius:50%}
+.route-points span + span:before {border-color:var(--chart-green)}
+.route-footer-row a {padding:0 16px;min-height:38px;font-size:14px}
+.route-footer-row span {font-size:14px;color:var(--muted);gap:6px}
+.compare-routes {display:flex;flex-direction:column;gap:18px}
+.compare-readout {gap:16px;min-height:68px}
+.compare-readout strong {font-size:clamp(42px,3.7vw,58px);font-weight:440;letter-spacing:-.045em;line-height:1}
+.compare-readout span {font-size:16px}
+.compare-readout small {display:block;font-size:14px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.compare-chart {
+  flex:1;display:flex;gap:8px;min-height:196px;overflow-x:auto;scrollbar-width:thin;padding:4px;
+  background:repeating-linear-gradient(to top,var(--line) 0 1px,transparent 1px 25%) 0 50% / 100% calc(100% - 58px) no-repeat;
+}
+.compare-chart button {flex:1 0 48px;display:flex;flex-direction:column;align-items:center;gap:7px;justify-content:flex-end;color:var(--ink);min-height:100%;border-radius:14px}
+.compare-chart button > span {flex:1;display:flex;flex-direction:column;justify-content:flex-end;width:100%;border-radius:14px;max-width:95px;background:var(--surface-soft)}
+.compare-chart i {border-radius:13px;display:block;background:repeating-linear-gradient(120deg,#fff6 0 2px,transparent 2px 6px),linear-gradient(#3089fc,#b8d7ff)}
+.compare-chart button[aria-pressed=true] i,.compare-chart button:hover i {background:linear-gradient(#4b9aff,#1768ec 50%,#1951d4)}
+.compare-chart strong {font-size:16px;font-weight:510}
+.compare-chart small {font-weight:470;font-size:13px;color:var(--muted);padding:3px 10px;border-radius:16px}
+.compare-chart button[aria-pressed=true] small {color:var(--hub-reverse);background:var(--hub-accent)}
+.compare-routes > p {font-size:14px;color:var(--muted);text-align:center}
+.hub-empty {display:grid;justify-items:center;text-align:center;align-content:center;gap:9px;min-height:230px}
+.hub-empty p {color:var(--muted);margin-bottom:8px}
+.student-hub .sd-card {border-left:4px solid var(--brand-yellow);gap:8px}
+.student-hub .sd-status-card {border-left-color:var(--chart-green);padding:0}
+.student-hub .sd-card a {color:var(--signal)}
+.booked-ride > p {margin-block:12px;font-size:18px}
+.booked-ride progress {accent-color:var(--chart-green);width:100%}
+.booked-ride dl {display:flex;gap:14px 40px;flex-wrap:wrap;margin-top:10px}
+.booked-ride dt,.history-tools,.booking-line small,.student-pass > p {font-size:14px;color:var(--muted)}
+.booked-ride dd {font-size:18px;font-weight:500}
+.history-tools {margin:18px 0 8px}
+.history-tools .custom-select {width:150px}
+.student-hub .history-tools .custom-select :is(.custom-select-trigger,.custom-select-option) {text-transform:capitalize;font-size:14px}
+.booking-line {border-top:1px solid var(--line)}
+.booking-line .disclosure-toggle {list-style:none;padding:16px 0;gap:9px}
+.booking-line .disclosure-toggle > span:first-child {display:grid;gap:4px;flex:1;overflow-wrap:anywhere}
+.booking-line strong {font-size:16px;font-weight:480}
+.booking-line small {font-size:13px}
+.booking-line .disclosure-toggle svg {flex:none}
+.booking-line .disclosure-inner > div {padding:0 0 16px;color:var(--muted);display:grid;gap:5px;font-size:14px}
+.booking-line [data-status] {text-transform:capitalize;font-size:13px;padding:5px 10px;border-radius:20px;background:color-mix(in srgb,var(--brand-yellow) 22%,var(--paper))}
+.booking-line :is([data-status=approved],[data-status=completed],[data-status=boarded]) {background:color-mix(in srgb,var(--chart-green) 16%,var(--paper))}
+.booking-line :is([data-status=cancelled],[data-status=rejected],[data-status=no_show]) {background:color-mix(in srgb,var(--chart-pink) 14%,var(--paper))}
+.student-hub .hub-more {border-radius:24px;width:100%}
+.student-hub .status-board .status-data {grid-template-columns:minmax(105px,38%) minmax(0,1fr);gap:12px}
+.student-hub .status-board .status-bars {grid-template-columns:minmax(0,1fr);gap:6px}
+.student-hub .status-bars button {padding:7px;gap:4px;font-size:14px}
+.student-hub .status-bars i {height:9px}
+.student-hub .status-bars strong {font-size:18px}
+.student-hub .status-caption h2 {font-size:19px}
+.student-hub .status-caption .metric-toggle {font-size:13px;padding:6px 10px;min-height:36px}
+.student-hub .status-wheel strong {font-size:clamp(24px,2vw,36px)}
+.student-hub .status-wheel span {font-size:12px}
+.student-hub .status-controls button {font-size:14px;padding:8px 12px}
+.student-pass {align-self:start}
+.student-pass .pass-visual {margin:24px auto 16px;transform:none;min-height:0;box-shadow:0 8px 22px #090d1610;border-radius:18px;--inset:20px}
+.student-pass > p {overflow-wrap:anywhere}
+.hub-inbox .inbox-preview {margin-top:18px}
+.student-hub .notice-message .disclosure-toggle {font-size:14px;color:var(--signal);margin-top:4px}
+.student-hub .notice-message .timeline-desc {margin-top:7px}
+.student-hub .route-window .schedule-head button {background:var(--paper);color:var(--ink)}
+.student-hub .schedule li strong {overflow-wrap:anywhere}
+.student-hub .route-selection .custom-select-trigger {height:auto;min-height:40px;}
+.student-hub .route-selection .custom-select-trigger span:first-child {white-space:normal;text-align:left;overflow-wrap:anywhere}
+.student-hub .hub-inbox .record-tools {margin:0}
+.student-hub .hub-inbox .timeline-list {gap:10px}
+.student-hub .compare-chart button:focus-visible {outline-offset:-2px}
+.student-hub .hub-metrics > a {grid-template-rows:auto auto 20px}
+.student-hub .hub-metrics .seat-fill {margin-block:4px}
+@media(max-width:700px){
+  .student-hub .hub-metrics > a {grid-template-rows:auto auto minmax(20px,auto)}
+  .student-hub .hub-metrics small {white-space:normal;overflow-wrap:anywhere}
+  .student-hub .hub-metrics > a:last-child {row-gap:4px}
+  .student-hub .hub-metrics > a:last-child small {margin-left:0}
+  .student-hub .hub-metrics > a:last-child strong {margin-left:auto}
+  .student-hub .route-window .schedule {padding:12px}
+  .student-hub .schedule li {font-size:14px;gap:8px}
+  .student-hub .schedule-head h3 {font-size:16px}
+  .student-hub .schedule-head button {font-size:12px;padding:7px 10px}
+}
+@media(max-width:374px){
+  .student-hub .route-selection .custom-select-trigger {padding:8px;font-size:14px}
+  .student-hub .hub-metrics > a:last-child small {width:100%;padding-left:35px}
+}
+.student-hub .hub-inbox .notification-card {border-radius:16px;gap:10px;padding:14px}
+.student-hub .hub-inbox .timeline-desc {font-size:14px;line-height:1.5}
+.student-hub .hub-inbox .timeline-title {font-size:16px;font-weight:490}
+@media(prefers-reduced-motion:no-preference) {
+  .compare-chart i {transition:height .24s ease}
+  .service-date button[aria-busy=true] svg {animation:hub-refresh .65s linear infinite}
+}
+@keyframes hub-refresh {to{transform:rotate(360deg)}}
+@media(max-width:1150px) {
+  .student-hub .status-board .status-data {grid-template-columns:minmax(0,1fr)}
+  .student-hub .status-wheel {width:145px}
+  .metric-head > svg {display:none}
+  .student-hub .hub-grid {grid-template-columns:minmax(0,1.3fr) minmax(308px,1fr)}
+}
+@media(max-width:840px) {
+  .student-hub .hub-grid {grid-template-columns:minmax(0,1fr)}
+  .student-hub .status-board .status-data {grid-template-columns:minmax(105px,34%) minmax(0,1fr)}
+  .compare-chart {min-height:235px}
+  .student-pass .pass-visual {max-width:410px}
+  .student-pass > p {text-align:center}
+}
+@media(max-width:700px) {
+  .hub-heading {gap:10px;margin:0 0 5px}
+  .hub-links {width:100%;gap:8px}
+  .hub-links a {flex:1;padding:0 8px;font-size:14px;min-height:42px;gap:6px}
+  .hub-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hub-metrics > a {padding:14px;gap:10px}
+  .metric-head {font-size:14px;gap:7px}
+  .metric-head i {width:28px;height:28px}
+  .metric-head i svg {width:16px}
+  .hub-metrics > a:last-child {grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;padding-block:12px}
+  .hub-metrics strong {font-size:27px}
+  .hub-metrics small {font-size:13px}
+  .hub-metrics > a:last-child small {margin-left:auto}
+  .hub-metrics > a:last-child strong {font-size:19px}
+  .route-selection > button {width:36px;height:36px}
+  .student-hub .hub-row h2 {font-size:19px;gap:6px}
+  .choice-pills button {font-size:13px;padding:7px 10px}
+  .route-points {display:grid}
+  .route-footer-row a {padding-inline:12px}
+  .student-hub .hub-inbox .notification-card {grid-template-columns:minmax(0,1fr);padding:12px}
+  .student-hub .hub-inbox .notification-actions {flex-direction:row;align-items:center}
+}
+@media(max-width:460px) {
+  .route-preview .hub-row h2 svg {display:none}
+  .student-hub .status-board .status-data {grid-template-columns:minmax(0,1fr)}
+  .student-hub .status-wheel {width:168px}
+  .student-hub .status-controls button {padding:7px 9px}
+}
+@media(max-width:374px) {
+  .service-date {font-size:12px}
+  .hub-metrics > a {padding:12px 10px}
+  .hub-links a {font-size:13px}
+  .student-pass .pass-visual {--inset:12px}
+  .booking-line .disclosure-toggle {flex-wrap:wrap}
+  .booking-line .disclosure-toggle > span:first-child {flex-basis:100%}
+}

@@ -41,8 +41,9 @@ export async function handlePartnership(
     )
     if (duplicate) return failure('A partnership between these colleges already exists')
 
+    const partnershipId = createLocalId()
     appendRow(database, 'college_partnerships', {
-      id: createLocalId(),
+      id: partnershipId,
       source_college_id: sourceId,
       partner_college_id: partnerId,
       status: 'requested',
@@ -53,7 +54,7 @@ export async function handlePartnership(
     })
     rows(database, 'users')
       .filter((user) => ['partner_admin', 'college_admin'].includes(user.role) && user.is_active && user.college_id === partnerId)
-      .forEach((user) => addNotification(database, user.id, 'partnership_requested', 'Partnership request', 'A college partnership request needs your review.', {}))
+      .forEach((user) => addNotification(database, user.id, 'partnership_requested', 'Partnership request', 'A college partnership request needs your review.', { partnershipId }))
     await writeLocalDatabase(database)
     return { data: true, error: null }
   }
@@ -82,7 +83,7 @@ export async function handlePartnership(
     if (status === 'active') item.approved_at = now
     rows(database, 'users')
       .filter((user) => ['college_admin', 'partner_admin'].includes(user.role) && user.is_active && [item.source_college_id, item.partner_college_id].includes(user.college_id))
-      .forEach((user) => addNotification(database, user.id, 'partnership_updated', 'Partnership updated', `The college partnership is now ${item.status}.`, {}))
+      .forEach((user) => addNotification(database, user.id, 'partnership_updated', 'Partnership updated', `The college partnership is now ${item.status}.`, { partnershipId: item.id }))
     appendRow(database, 'audit_logs', { id: createLocalId(), actor_id: currentUserId, action: `partnership_${item.status}`, entity_type: 'college_partnership', entity_id: item.id, metadata: {}, created_at: now })
     await writeLocalDatabase(database)
     return { data: item.status, error: null }

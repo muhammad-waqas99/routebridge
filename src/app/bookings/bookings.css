@@ -1,0 +1,184 @@
+.booking-workspace {overflow-wrap:anywhere;--negative:#b82f40;--waiting:#905604}
+[data-theme=dark] .booking-workspace {--negative:#ff9b9e;--waiting:#ffcf73}
+.booking-workspace svg {flex:none}
+.booking-tools,.booking-layout,.booking-list,.booking-row button {display:grid;gap:var(--gap);min-width:0}
+.booking-tools {grid-template-columns:minmax(180px,1fr) 168px 178px auto auto;gap:10px;align-items:center}
+.booking-workspace :is(.booking-tools .search-field,.booking-tools .custom-select .custom-select-trigger) {
+  min-height:46px;align-items:center;background:var(--surface-soft);border-radius:30px;padding-inline:16px;font-size:15px
+}
+.booking-tools .search-field input {min-width:0}
+.booking-workspace .booking-tools .custom-select-trigger span:first-letter,.booking-workspace .custom-select-option span:first-letter,
+.booking-status:first-letter {text-transform:uppercase}
+.booking-tools .custom-select .custom-select-option {font-size:15px;min-height:42px}
+.booking-find,.booking-refresh,.booking-row-head,.booking-row-foot,.booking-row-foot span,.booking-count,.booking-tabs,
+.booking-detail-head,.booking-banner span,.booking-route,.booking-route a,.booking-stub,.booking-code,.booking-code button,
+.booking-issue summary,.booking-cancel button,.booking-cancel [role=group] > div,.booking-notice,.booking-reported {
+  display:flex;align-items:center;gap:8px
+}
+.booking-refresh,.booking-find,.booking-tabs button,.booking-more,.booking-cancel button,.booking-back {
+  min-height:44px;border:1px solid var(--line);background:var(--paper);border-radius:32px;font-size:15px;font-weight:470;padding:8px 16px
+}
+.booking-refresh,.booking-find {min-height:46px;justify-content:center}
+.booking-refresh {width:46px;padding:0}
+.booking-refresh:hover,.booking-tabs button:hover,.booking-more:hover,.booking-cancel button:hover {border-color:var(--muted)}
+.booking-workspace .booking-find {background:var(--brand-yellow);color:#191b21;border-color:transparent;padding-inline:19px}
+.booking-workspace .booking-find:hover {background:#ffbd24}
+.booking-workspace .booking-find svg {color:inherit}
+.booking-notice,.booking-reported {color:var(--positive);font-weight:480}
+.booking-notice {padding-inline:6px}
+.booking-notice button {margin-left:auto;padding:9px}
+.booking-layout {grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);align-items:start}
+.booking-list {grid-template-columns:minmax(0,1fr);gap:13px;scroll-margin-top:95px}
+.booking-tabs {flex-wrap:wrap}
+.booking-tabs button {min-height:42px}
+.booking-tabs button span {margin-left:5px;font-variant-numeric:tabular-nums}
+.booking-tabs [aria-pressed=true] {color:var(--hub-reverse);background:var(--hub-accent);border-color:transparent}
+.booking-count,.booking-detail-head,.booking-route,.booking-stub {justify-content:space-between}
+.booking-count {font-size:14px;color:var(--muted);padding-inline:3px;min-height:26px}
+.booking-count button,.booking-route a,.booking-back {color:var(--signal);font-weight:500}
+.booking-count button:hover,.booking-route a:hover,.booking-issue summary:hover {text-decoration:underline;text-underline-offset:4px}
+.booking-row,.booking-detail {border-radius:var(--rim);border:1px solid var(--line);background:var(--paper);min-width:0}
+.booking-row[data-selected=true] {border-color:var(--highlight);box-shadow:inset 0 0 0 .5px var(--highlight)}
+.booking-row:hover:not([data-selected=true]) {border-color:var(--muted)}
+.booking-row button {
+  width:100%;border-radius:inherit;text-align:left;grid-template-columns:minmax(0,1fr);gap:12px;
+  padding:17px var(--pad) 14px;color:var(--ink)
+}
+.booking-row-head {font-size:14px;font-weight:480;color:var(--muted);gap:11px}
+.booking-row-head i {display:grid;place-items:center;border-radius:50%;width:36px;height:36px;background:var(--surface-soft);color:var(--ink)}
+.booking-row[data-selected=true] i {background:linear-gradient(140deg,#4b9fff,#0e5be2);color:white}
+.booking-status {
+  --state-color:var(--waiting);color:var(--state-color);background:color-mix(in srgb,var(--state-color) 10%,var(--paper));
+  font-weight:460;font-size:13px;padding:6px 12px;border-radius:22px;text-transform:capitalize;margin-left:auto;white-space:nowrap
+}
+.booking-status:is([data-status=approved],[data-status=boarded],[data-status=completed]) {--state-color:var(--positive)}
+.booking-status:is([data-status=rejected],[data-status=cancelled],[data-status=no_show]) {--state-color:var(--negative)}
+.booking-row strong,.booking-detail h3 {font-size:clamp(18px,1.38vw,23px);font-weight:510;line-height:1.25;letter-spacing:-.025em}
+.booking-row .station-pair {color:var(--muted);font-size:14px}
+.booking-reason {font-size:14px;color:var(--negative)}
+.booking-row-foot {border-top:1px solid var(--line);padding-top:13px;font-size:14px;flex-wrap:wrap;gap:16px}
+.booking-row-foot > svg {margin-left:auto;color:var(--signal)}
+.booking-workspace .booking-empty {grid-column:auto}
+.booking-detail {padding:var(--pad);scroll-margin-top:95px}
+.booking-detail h2 {font-size:clamp(21px,1.65vw,28px);font-weight:500;letter-spacing:-.035em;line-height:1.2}
+.booking-banner {
+  position:relative;overflow:hidden;isolation:isolate;color:#201b10;
+  background:linear-gradient(108deg,#ffe8a3 2%,#ffcc4c 65%,#ffbf32);
+  margin:18px 0 21px;border-radius:18px;padding:clamp(18px,1.6vw,25px)
+}
+.booking-banner > div {width:50%;display:grid;gap:5px;font-size:15px;font-weight:440}
+.booking-banner strong {font-size:clamp(29px,2.6vw,44px);font-weight:480;letter-spacing:-.05em;line-height:1.25}
+.shuttle-moon,[data-theme=dark] .shuttle-sun {display:none}
+[data-theme=dark] .shuttle-moon {display:block}
+[data-theme=dark] .booking-banner {
+  --skyline:#395179;--road:#13233c;--trees:#182d4e;
+  background:linear-gradient(115deg,#203559,#264b88 75%,#4263a5);color:#fff
+}
+[data-theme=dark] .booking-banner strong {color:#ffda78}
+.shuttle-scene {mask-image:linear-gradient(90deg,transparent,#000 16%);position:absolute;right:0;bottom:0;width:55%;max-height:100%;z-index:-1}
+.booking-route {gap:14px;flex-wrap:wrap}
+.booking-route a {white-space:nowrap;font-size:14px;gap:4px}
+.booking-itinerary {display:grid;gap:15px;position:relative;padding-left:28px;margin:19px 0}
+.booking-itinerary:before {content:"";position:absolute;border-left:1px dashed var(--muted);top:15px;bottom:35px;left:8px}
+.booking-itinerary div {position:relative}
+.booking-itinerary div:before {content:"";position:absolute;left:-26px;top:4px;width:13px;height:13px;border:3px solid var(--highlight);border-radius:50%;background:var(--paper)}
+.booking-itinerary div:last-child:before {border-color:var(--chart-green)}
+.booking-itinerary dt,.booking-stub > div > span,.booking-tip,.booking-origin,.booking-cancel p {font-size:14px;color:var(--muted)}
+.booking-itinerary dd {font-size:16px;font-weight:480;margin-top:2px}
+.booking-origin {margin:-6px 0 16px 28px}
+.booking-stub {border-top:1px dashed var(--line-strong,var(--line));padding-top:17px;position:relative;gap:15px;align-items:start}
+.booking-stub:before,.booking-stub:after {
+  position:absolute;content:"";width:21px;height:21px;background:var(--bg);border:1px solid var(--line);top:-11px;border-radius:50%
+}
+.booking-stub:before {left:calc(-11px - var(--pad));clip-path:inset(0 0 0 48%)}
+.booking-stub:after {right:calc(-11px - var(--pad));clip-path:inset(0 48% 0 0)}
+.booking-stub > div:last-child {text-align:right}
+.booking-stub time {display:block;margin-top:6px;font-weight:460}
+.booking-code {flex-wrap:wrap;gap:6px;font-size:16px}
+.booking-code strong {font-weight:550;user-select:all}
+.booking-code button {width:34px;height:34px;justify-content:center;border-radius:50%;background:var(--surface-soft)}
+.booking-code button:hover {color:var(--signal)}
+.booking-code span {font-size:13px;color:var(--positive)}
+.booking-tip {margin-top:15px;background:var(--surface-soft);border-radius:15px;padding:14px 16px}
+.booking-issue,.booking-cancel {margin-top:15px}
+.booking-detail .booking-issue .custom-select-option {font-size:15px;min-height:44px}
+.booking-detail .booking-issue .btn-danger:hover {box-shadow:inset 0 0 0 2px var(--highlight)}
+.booking-issue summary {min-height:42px;cursor:pointer;font-weight:480;list-style:none}
+.booking-issue summary::-webkit-details-marker {display:none}
+.booking-issue summary svg:last-child {margin-left:auto}
+.booking-issue[open] summary svg:last-child {transform:rotate(180deg)}
+.booking-issue .divider-form {display:grid;gap:14px;border-top:1px solid var(--line);padding-top:18px;margin:8px 0}
+.booking-issue .divider-form .panel-title {font-size:18px;font-weight:500;color:var(--ink)}
+.booking-detail .booking-issue .incident-fields {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.booking-detail .incident-fields .field {display:grid;gap:6px;font-size:14px;color:var(--ink);font-weight:470}
+.booking-detail .incident-fields .field:last-child {grid-column:1/-1}
+.booking-detail .incident-fields :is(.input,.custom-select .custom-select-trigger) {
+  min-height:46px;padding:10px 13px;border:1px solid var(--line);border-radius:14px;
+  background:var(--surface-soft);font-size:15px;color:var(--ink);font-weight:400;text-transform:none
+}
+.booking-detail .incident-fields .input::placeholder {color:var(--muted)}
+.booking-detail .booking-issue .btn-danger {
+  width:100%;
+  min-height:46px;border:0;border-radius:28px;background:var(--hub-accent);color:var(--hub-reverse);font-size:15px;font-weight:470
+}
+.booking-cancel > button {color:var(--negative);justify-content:center;width:100%}
+.booking-cancel [role=group] {display:grid;gap:9px}
+.booking-cancel [role=group] > div {flex-wrap:wrap;margin-top:5px}
+.booking-cancel [role=group] button:last-child {background:#b42339;color:white;border-color:transparent}
+.booking-cancel [role=alert] {color:var(--negative)}
+.booking-back {display:none}
+@media(min-width:901px) and (min-height:810px) {
+  .booking-detail:not(:has(details[open],[role=group])) {position:sticky;top:93px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .booking-row,.booking-tabs button {transition:background-color .16s,border-color .16s}
+  .booking-refresh[aria-busy=true] svg {animation:booking-turn .8s linear infinite}
+  .booking-banner {animation:finder-enter .2s ease-out}
+}
+@keyframes booking-turn {to {transform:rotate(1turn)}}
+@media(max-width:1180px){
+  .booking-tools {grid-template-columns:minmax(0,1fr) 143px 150px auto auto;gap:7px}
+  .booking-tools .booking-find {padding-inline:12px}
+  .booking-tabs {gap:6px}
+  .booking-tabs button {padding-inline:12px}
+  .booking-row-foot {gap:10px}
+  .booking-detail .booking-issue .incident-fields {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:1035px) {
+  .booking-tools {grid-template-columns:minmax(0,1fr) minmax(0,1fr) 46px auto}
+  .booking-tools .search-field {grid-column:1/-1}
+}
+@media(max-width:900px) {
+  .booking-layout {grid-template-columns:minmax(0,1fr)}
+  .booking-back {display:block;margin:13px auto 0;min-height:40px}
+  .booking-banner .shuttle-scene {width:48%}
+}
+@media(max-width:580px) {
+  .booking-tools {grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;border-radius:20px;padding:9px}
+  .booking-tools .search-field {grid-column:1/3}
+  .booking-tools .custom-select:nth-child(2) {grid-area:2/1/3/2}
+  .booking-tools .custom-select:nth-child(3) {grid-area:2/2/3/4}
+  .booking-tools .booking-find {grid-column:1/-1;min-height:42px}
+  .booking-workspace .booking-tools .custom-select .custom-select-trigger {padding-inline:11px;gap:5px;font-size:14px}
+  .booking-workspace .booking-tools .search-field {padding-inline:10px}
+  .booking-workspace .booking-tools .search-field input,.booking-detail .incident-fields .input {font-size:16px}
+  .booking-tabs {justify-content:space-between}
+  .booking-tabs button {flex:1;white-space:nowrap;padding-inline:6px;font-size:14px}
+  .booking-banner {padding:17px 14px;margin:14px 0}
+  .booking-banner > div {font-size:13px;width:54%}
+  .booking-banner strong {font-size:25px}
+  .booking-detail-head h2 {font-size:20px}
+  .booking-row button {padding:14px}
+  .booking-row-foot {font-size:13px;gap:10px}
+  .booking-stub {flex-wrap:wrap;gap:10px}
+  .booking-row-head {gap:8px}
+  .booking-stub time {font-size:14px}
+}
+@media(max-width:370px) {
+  .booking-stub > div:last-child {text-align:left}
+  .booking-tools .search-field input::placeholder {font-size:14px}
+  .booking-tabs button span {margin-left:2px}
+  .booking-banner .shuttle-scene {width:43%}
+  .booking-banner strong {font-size:22px}
+  .booking-workspace .booking-tools .custom-select .custom-select-trigger {padding-inline:8px;font-size:13px}
+}
