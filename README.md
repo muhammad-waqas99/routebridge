@@ -1,378 +1,171 @@
-<div align="center">
-
 # RouteBridge
 
-### Verified college transport fallback
+[![Live Demo](https://img.shields.io/badge/Live-Demo-16834A?style=for-the-badge)](https://routebridge.elegantinterior.com.pk/)
+[![Demo Video](https://img.shields.io/badge/Demo-Video-B91C1C?style=for-the-badge&logo=youtube)](https://youtu.be/GDPpFSmHtS0)
 
-<p>
-When the bus is missed, the journey should not stop.
-</p>
+**College transport after a missed shuttle**
 
-<div align="center">
+Find another pickup, request a seat and follow the decision through boarding.
 
-[![Live Demo](https://img.shields.io/badge/Live-Demo-brightgreen?style=for-the-badge&logo=vercel)](https://routebridge.elegantinterior.com.pk/)
-[![Demo Video](https://img.shields.io/badge/Demo-Video-red?style=for-the-badge&logo=youtube)](https://youtu.be/GDPpFSmHtS0)
+[![HackOdisha 6.0](https://img.shields.io/badge/HackOdisha-6.0-174A57?style=for-the-badge)](https://github.com/muhammad-waqas99/routebridge)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=nextdotjs)](package.json)
+[![React](https://img.shields.io/badge/React-19-20232A?style=for-the-badge&logo=react)](package.json)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](tsconfig.json)
+[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-145B48?style=for-the-badge&logo=supabase)](supabase/README.md)
+[![Checks](https://github.com/muhammad-waqas99/routebridge/actions/workflows/checks.yml/badge.svg?branch=feature%2Froutebridge-experience)](https://github.com/muhammad-waqas99/routebridge/actions/workflows/checks.yml)
 
-</div>
+## Overview
 
+A student misses the 07:10 shuttle at Eastfield Main Gate. Another bus leaves at 07:25, but its pickup is too far away. RouteBridge checks which later shuttles serve the same destination, which stops the student could reach and who can approve a seat. The assigned driver sees approved passengers. A linked parent can check what happened.
 
+Start with the [problem and solution](docs/PROBLEM_STATEMENT_AND_SOLUTION.md), [run the demo](#getting-started) or try the [07:15 walkthrough](docs/SCENARIOS.md#1-miss-a-shuttle). The example and screenshot use the local demo. The hosted site and video may show a different revision.
 
-<p>
-A role-based college transportation coordination platform for verified students, colleges, operators, drivers and parents.
-</p>
+![Student dashboard after a local reset, showing the next trip, seat count, route map and journey duration comparison](docs/images/student-dashboard.webp)
 
-<p>
-  <img src="https://img.shields.io/badge/Next.js-16-black?logo=next.js" alt="Next.js" />
-  <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react" alt="React" />
-  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/Three.js-3D-black?logo=threedotjs" alt="Three.js" />
-  <img src="https://img.shields.io/badge/Local%20Demo%20Data-JSON-F4C542" alt="Local demo data" />
-</p>
+## Features
 
-</div>
+| Workspace | What you can do |
+| --- | --- |
+| Student | Compare routes and stops, request a regular seat, report a missed shuttle, review alternatives, cancel eligible bookings and edit contact details. |
+| Parent or guardian | Inspect the linked student's journeys, trip activity, missed-bus reports and alerts. |
+| Driver | Review assignments, start a trip, preview stops, save progress and delay, manage boarding, report incidents and complete a trip. |
+| Operator | Manage routes, stops, schedules, vehicles and driver assignments. Review booking requests and incidents. |
+| College admin | Verify students, review ordinary and emergency requests, inspect college services and manage partnerships. |
+| Partner admin | Review agreements, shared routes, capacity and incident updates. Partner incident submission is local-only. |
+| Public transport admin | Maintain service details, stops, fares and availability. Other workspaces can consult published information. |
+| Super admin | Inspect accounts and audit activity, manage incidents and change account access in the demo. Reset data in local mode. |
 
-## About RouteBridge
+The [page directory](src/app/README.md) covers the public tour, sign-in and account states as well as the eight workspaces. The home page's 17 story stops illustrate the product. They are separate from the stops on actual routes.
 
-RouteBridge is an approval-based college transportation coordination platform.
+## How it works
 
-It helps verified students when they miss their regular college shuttle. Instead of leaving students uncertain or stranded, RouteBridge provides controlled and verified fallback transport options.
+1. A student signs up with a verified college and waits for enrollment review.
+2. **Find routes** opens ordinary services at that college. **Missed my bus** starts a different flow using the original trip, pickup and reason.
+3. RouteBridge ranks eligible same-college, partner and emergency shuttles. It also lists public transport information and college help.
+4. A reviewer decides whether to grant the seat. A pending request or waitlist entry is insufficient for boarding.
+5. The driver records boarding and completion or a no-show. The student and linked parent can review the updates.
 
-The platform connects:
+The maps show scheduled routes and stops. Progress comes from driver updates. RouteBridge does not sell tickets, take payments, dispatch taxis, track GPS or predict traffic.
 
-- Students
-- Parents and guardians
-- College administrators
-- Transport operators
-- Drivers
-- Partner colleges
-- Public transport administrators
-- Super administrators
+## Technology stack
 
-RouteBridge focuses on verification, approved routes, seat availability, human approval, driver manifests, parent visibility, notifications and incident reporting.
+| Area | Implementation |
+| --- | --- |
+| Application | Next.js 16 App Router, React 19, TypeScript 5 |
+| Interface | Tailwind CSS 4, page styles, Outfit, Lucide React |
+| Maps and showcase | Leaflet, OpenStreetMap tiles, Three.js |
+| Server | Node.js 24, Next.js Route Handlers and Server Actions, Zod |
+| Data | Local JSON demo or Supabase Auth and PostgreSQL |
+| Verification | Node test runner, Playwright, axe, ESLint, TypeScript, PostgreSQL and Supabase CI jobs |
 
-## Problem Statement
+## Architecture
 
-When a student misses a college shuttle, several problems can occur:
-
-- The student does not know which alternative transport is safe.
-- The college may not know that the student is stranded.
-- Parents cannot see the student’s current transport status.
-- Operators and drivers do not share one coordinated workflow.
-- Available seats in other approved vehicles may remain unused.
-- Public transport information is disconnected from the college approval process.
-- Unapproved transport creates safety and accountability risks.
-
-RouteBridge solves this by converting a missed-bus situation into a verified, visible and approval-based workflow.
-
-## How RouteBridge Works
-
-1. The student creates an account.
-2. The college verifies the student information.
-3. The student views approved routes, stops and schedules.
-4. The student reports a missed bus.
-5. Eligible fallback options are ranked.
-6. The college administrator or operator reviews the request.
-7. Seat availability is checked.
-8. The request is approved or rejected by a responsible person.
-9. Approved passengers are added to the driver manifest.
-10. The driver records boarding, no-show or drop-off.
-11. Parents see the linked student’s transport status.
-12. Relevant notifications and incidents are shared with the correct roles.
-
-## Transport Priority
-
-RouteBridge follows a controlled fallback priority:
-
-1. Same-college transport
-2. Approved partner-college transport
-3. College emergency transport
-4. Public transport information
-5. Parent or college-admin assistance
-
-Public transport is information-only. RouteBridge does not sell tickets or process public transport payments.
-
-## Core Features
-
-### Student
-
-- Verified student account
-- Approved college routes
-- Route and stop details
-- Route map
-- Departure and arrival times
-- Seat availability
-- Missed-bus request
-- Emergency transport request
-- Booking status
-- Notifications
-
-### Parent or Guardian
-
-- Linked student profile
-- Trip status
-- Current stop and boarding status
-- Missed-bus request visibility
-- Emergency transport approval visibility
-- Incident updates
-- Relevant notifications
-
-### Driver
-
-- Assigned trips
-- Route and stop sequence
-- Approved passenger manifest
-- Boarding status
-- No-show status
-- Drop-off status
-- Incident reporting
-
-### Operator
-
-- Vehicles
-- Drivers
-- Routes
-- Stops
-- Scheduled trips
-- Booking requests
-- Seat capacity
-- Incidents
-- Operational notifications
-
-### College Administrator
-
-- Student verification
-- Booking approval and rejection
-- Emergency transport approval
-- Route visibility
-- College partnerships
-- Incident management
-- College-specific notifications
-
-### Partner Administrator
-
-- Partner transport relationships
-- Shared routes
-- Shared capacity
-- Partnership status
-- Partner notifications
-
-### Public Transport Administrator
-
-- Information-only public routes
-- Public stops
-- Schedules
-- Fare information
-- Safety notes
-- Public transport information management
-
-### Super Administrator
-
-- System oversight
-- Audit information
-- Platform-level activity
-- Role and access monitoring
-
-## 3D Product Showcase
-
-RouteBridge includes an interactive 3D product showcase inspired by the real transport journey.
-
-The showcase includes:
-
-- Realistic RouteBridge shuttle van
-- Front windshield and side windows
-- RouteBridge roof branding
-- 3D roads
-- Bus-stop shelters
-- Route markers
-- Animated route lines
-- Scroll-based van movement
-- Stop details
-- Request and approval panels
-- Driver manifest
-- Parent visibility
-- Notification timeline
-
-The 3D showcase visually explains the complete RouteBridge workflow from a missed bus to a coordinated college arrival.
-
-## Seat and Booking Lifecycle
-
-The prototype demonstrates the following seat lifecycle:
-
-```text
-Available
-   ↓
-Request submitted
-   ↓
-Pending approval
-   ↓
-Approved
-   ↓
-Seat reserved
-   ↓
-Passenger boarded
-   ↓
-Completed or released
+```mermaid
+flowchart TD
+    UI[Browser] --> Pages[Next.js pages]
+    UI --> Auth[Auth endpoints]
+    UI --> Actions[Server Actions]
+    Pages --> Access[Role and access checks]
+    Actions --> Access
+    Access --> Client[Server data client]
+    Auth --> Client
+    Client -->|local| Demo[Local adapter]
+    Demo --> JSON[(Demo JSON)]
+    Client -->|supabase| DB[Supabase Auth and PostgREST]
+    DB --> SQL[(PostgreSQL)]
 ```
 
-Seat information is shown before approval. Approval is not automatic. Cancellation, no-show and completion states can release or update capacity according to the demo workflow.
+One application serves the pages and handles requests. See [architecture](docs/architecture.md) for the data model and [server code](src/lib/README.md) for the differences between modes.
 
-## Security
+## Demo data
 
-The local prototype includes:
+These counts describe a [clean local reset](src/lib/security/localSeed.ts). The tracked JSON file can contain previous trips and activity. The SQL fixtures are separate.
 
-- Bcrypt password hashing
-- No raw passwords in the demo data
-- Signed session tokens
-- Server-side role authorization
-- Role-based data filtering
-- Input validation
-- Login attempt rate limiting
-- Demo data without real personal information
-- Environment files are excluded through `.gitignore`. Demo JSON data is intentionally included for offline hackathon judging.
+| Data | After reset |
+| --- | --- |
+| Accounts | 18 across eight roles, including five students and two parents |
+| Transport providers | Two colleges, two operators, one partnership |
+| Fleet | Two drivers and three vehicles with 20, 18 and 24 seats |
+| College transport | Seven routes, 20 stops and six scheduled trips |
+| Public information | Two services and three stops |
+| Booking history | Zero bookings, missed-bus reports and approvals |
 
-This project is a hackathon prototype and should receive additional infrastructure and security review before production use.
+At 07:15 PKT, reporting the **Eastfield Partner Connector** from **Eastfield Main Gate** produces six options after reset. Northbridge Express ranks first even though the partner shuttle leaves from the reported stop. [See the calculation](docs/OPTIMIZATION_AND_VALIDATION.md#3-worked-example).
 
-## Technology Stack
-
-### Frontend
-
-- Next.js
-- React
-- TypeScript
-- Tailwind CSS
-- Custom CSS
-- Lucide React
-
-### Backend and Application Logic
-
-- Next.js Server Actions
-- Next.js API routes
-- Local JSON demo data
-- Zod validation
-- Signed session authentication
-- Bcrypt password hashing
-
-### Maps and Visualization
-
-- Leaflet
-- React Leaflet
-- Three.js
-- GSAP
-- Custom SVG route visualizations
-
-
-### Development Tools
-
-- Node.js
-- npm
-- ESLint
-- TypeScript compiler
-- Git
-- GitHub
-
-## Project Structure
+## Repository structure
 
 ```text
-routebridge/
-├── data/
-│   └── routebridge.local.json
-├── public/
-│   ├── routebridge-logo.svg
-│   ├── routebridge-shuttle.png
-│   └── favicon.ico
-├── src/
-│   ├── app/
-│   │   ├── actions/
-│   │   ├── api/
-│   │   ├── admin/
-│   │   ├── dashboard/
-│   │   ├── driver/
-│   │   ├── login/
-│   │   ├── missed-bus/
-│   │   ├── notifications/
-│   │   ├── operator/
-│   │   ├── parent/
-│   │   ├── public-transport/
-│   │   ├── routes/
-│   │   ├── signup/
-│   │   ├── layout.tsx
-│   │   ├── page.tsx
-│   │   └── globals.css
-│   ├── components/
-│   │   ├── auth/
-│   │   ├── bookings/
-│   │   ├── layout/
-│   │   ├── maps/
-│   │   ├── showcase/
-│   │   └── ui/
-│   └── lib/
-│       ├── local/
-│       ├── security/
-│       ├── three/
-│       ├── maps/
-│       └── validation/
-├── .env.local
-├── .gitignore
-├── next.config.ts
-├── package.json
-├── package-lock.json
-└── README.md
+src/app/           Pages, auth endpoints and Server Actions
+src/components/    Shared UI, maps, forms and 3D showcase
+src/lib/           Access, clock, ranking, data adapters and local seed
+data/              Writable local demo database
+public/            Logo, preview image and fonts
+supabase/          SQL migrations, configuration and fixtures
+tests/             Unit, browser and database checks
+docs/              Architecture, contracts, ranking and demo scenarios
+.github/workflows/ GitHub Actions checks
 ```
 
-## Run the Project Locally
+## Getting started
 
-### Requirements
+Use Node.js 24 and npm. From a fresh checkout of the redesigned branch, run the following in PowerShell. Skip the first two commands if you are already in the project.
 
-- Node.js 20 or newer
-- npm
-- Git
-
-### Clone the repository
-
-```bash
-git clone https://github.com/muhammad-waqas99/routebridge.git
+```powershell
+git clone --branch feature/routebridge-experience https://github.com/muhammad-waqas99/routebridge.git
 cd routebridge
+npm.cmd ci
+$env:ROUTEBRIDGE_DATA_MODE = "local"
+$env:ROUTEBRIDGE_DEMO_TIME = "07:15"
+npx.cmd next dev -H 127.0.0.1 -p 3000
 ```
 
-### Install dependencies
+Open [RouteBridge](http://127.0.0.1:3000/login). The direct Next.js command keeps the demo on loopback. The project's `npm run dev` script binds to all interfaces. Use a private environment with the bundled credentials.
 
-```bash
-npm install
-```
+For a repeatable walkthrough, use a disposable checkout. Sign in as **Super admin** and select **Reset local demo data**, then **Confirm reset**. **This replaces all local demo records**, including newly registered accounts. Back up `data/routebridge.local.json` first if it contains work you need. Use separate browser profiles for different roles.
 
-### Configure environment variables
+### Local demo accounts
 
-Development defaults to the single-process local JSON demo. A temporary secret is generated when none is configured. For a morning walkthrough, set `ROUTEBRIDGE_DEMO_TIME=07:15` in `.env.local` and restart. Remove the override to use the current time in Karachi.
+The default reset password is `12345678`. Quick login is available in local mode when no custom demo password is set. In the [demo picker](src/components/auth/login-form.tsx), select a role to fill the credentials, then choose **Sign in**. Double-clicking a role signs in immediately. These addresses describe demo fixtures only.
 
-Production requires an explicit `ROUTEBRIDGE_DATA_MODE`. For a shared deployment use `supabase` and supply `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` at build and runtime. Apply migrations to staging and verify roles with real Supabase Auth first. Keep local demo credentials and test fixtures out of shared deployments.
+| Role | Email | Landing page |
+| --- | --- | --- |
+| Student | `student.one@routebridge.demo` | `/dashboard` |
+| Parent | `parent.one@routebridge.demo` | `/parent` |
+| Driver | `driver.one@routebridge.demo` | `/driver` |
+| Operator | `operator.one@routebridge.demo` | `/operator` |
+| College admin | `admin.northbridge@routebridge.demo` | `/admin/college` |
+| Partner admin | `admin.eastfield@routebridge.demo` | `/admin/partner` |
+| Public transport admin | `public.transport@routebridge.demo` | `/admin/public-transport` |
+| Super admin | `super.admin@routebridge.demo` | `/admin/system` |
 
-### Start development server
+## API reference
 
-```bash
-npm run dev
-```
+| Method | Route | Purpose |
+| --- | --- | --- |
+| POST | `/api/auth/register` | Register a student at a verified college |
+| POST | `/api/auth/login` | Establish a session and return a destination |
+| POST | `/api/auth/logout` | Sign out |
 
-Open:
+Bookings, approvals, transport updates and profile changes use Server Actions. See [integration](docs/INTEGRATION.md) for payloads, errors and action names.
 
-```text
-http://localhost:3000
-```
+## Configuration
 
-If port `3000` is already in use:
+| Variable | Behavior |
+| --- | --- |
+| `ROUTEBRIDGE_DATA_MODE` | `local` or `supabase`. Defaults to local outside production. Select explicitly in production. |
+| `ROUTEBRIDGE_DEMO_TIME` | Local-only `HH:mm` override. The date still follows Asia/Karachi. Remove it and restart to use the actual time. |
+| `ROUTEBRIDGE_DEMO_PASSWORD` | A nonblank value hides quick login. Use at least eight characters for a custom password on the next reset. Existing passwords stay unchanged until reset. |
+| `ROUTEBRIDGE_SESSION_SECRET` | Private local signing secret. At least 32 trimmed characters in production local mode. Development can generate an ephemeral secret. |
+| `NEXT_PUBLIC_SUPABASE_URL` | Project URL for Supabase mode. |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable client key for Supabase mode. Keep privileged keys out of public variables. |
 
-```bash
-npx next dev -p 3005 -H 0.0.0.0
-```
+See the [private standalone guide](src/lib/README.md#private-standalone-demo) and [Supabase setup and limitations](supabase/README.md) before choosing a deployment mode.
 
-Then open:
+## Development
 
-```text
-http://localhost:3005
-```
+Run these checks from the repository root after `npm ci`. Rebuild before running the browser suite after source changes.
 
-### Verify the project
-
-```bash
+```sh
 npm test
 npm run lint
 npm run build
@@ -381,100 +174,19 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-Use Node 24. The browser tests run a disposable standalone copy on loopback port 3197. Rebuild after source changes. With Chrome installed you can skip the Chromium download and set `$env:PLAYWRIGHT_CHANNEL="chrome"` in PowerShell. The database CI job creates an empty PostgreSQL instance with a minimal Auth stub. Only run `tests/postgres-auth.sql` on an empty disposable database.
+With Chrome installed, set `$env:PLAYWRIGHT_CHANNEL = "chrome"` in PowerShell to use it instead of downloading Chromium. Browser tests run in a disposable copy of the standalone build. The [workflow](.github/workflows/checks.yml) also checks PostgreSQL and a temporary Supabase stack. See [verification and outstanding work](ROUTEBRIDGE_ROADMAP.md).
 
-For PostgreSQL concurrency checks, start a fresh disposable local PostgreSQL 17 cluster, create an empty database named `routebridge_test`, then supply `PGHOST=127.0.0.1`, `PGDATABASE=routebridge_test`, `PGUSER`, `PGPORT` and `PGPASSWORD` in the test environment. Run `node tests/postgres.mjs`. It creates cluster roles and an Auth stub, applies migrations, loads fixtures, changes the test clock and exercises two independent connections. Discard the cluster afterwards. Never run this against a shared database or Supabase project.
+## Documentation
 
-The browser suite checks the eight workspaces with three viewport sizes and three theme settings. It runs axe on light and dark phone and desktop views. Automated checks cover a subset of accessibility requirements.
+| Guide | Start here to understand |
+| --- | --- |
+| [Problem and solution](docs/PROBLEM_STATEMENT_AND_SOLUTION.md) | The student journey and project boundaries |
+| [Architecture](docs/architecture.md) | Components, data model and request flow |
+| [Integration](docs/INTEGRATION.md) | Auth contracts, forms and persistence |
+| [Optimization and validation](docs/OPTIMIZATION_AND_VALIDATION.md) | Pickup estimates, sorting, capacity and approval rules |
+| [Scenarios](docs/SCENARIOS.md) | Reproducible demos, expected results and tests |
+| [Frontend](src/app/README.md) · [Backend](src/lib/README.md) · [Supabase](supabase/README.md) | Code locations, setup and known differences |
 
-### Run the standalone build as a private demo
+## Hackathon context
 
-After building, copy the static assets and start a single local process. This generates a new secret for each run. Quick login is only shown in local mode without a custom demo password. Setting `ROUTEBRIDGE_DEMO_PASSWORD` hides quick login and changes the password used for future resets. Use at least eight characters. Existing accounts retain their previous password until a reset.
-
-```powershell
-$env:PORT="3000"
-$env:HOSTNAME="127.0.0.1"
-$env:ROUTEBRIDGE_DATA_MODE="local"
-$env:ROUTEBRIDGE_SESSION_SECRET=node -p "require('node:crypto').randomBytes(32).toString('hex')"
-$env:ROUTEBRIDGE_DEMO_TIME="07:15"
-Copy-Item .next/static .next/standalone/.next/ -Recurse -Force
-Copy-Item public .next/standalone/ -Recurse -Force
-node .next/standalone/server.js
-```
-
-## Demo Data
-
-The hackathon prototype uses local JSON data for demonstration. **Reset local demo data** replaces the entire running demo database with seed data, including accounts, approvals, bookings, incidents, notifications and audit history. Back up any data you want to retain first.
-
-After a reset at 07:15, sign in as the student and report a missed Eastfield Partner Connector at Eastfield Main Gate. Try Northbridge Express Corridor, Eastfield Campus Link or the emergency shuttle. Approve through the college workspace, then check the assigned driver and linked parent. The route line and stops remain visible if street tiles fail to load.
-
-Demo data contains:
-
-- Users
-- Roles
-- Colleges
-- Operators
-- Drivers
-- Vehicles
-- Routes
-- Stops
-- Trips
-- Bookings
-- Missed-bus requests
-- Emergency transport requests
-- Notifications
-- Incidents
-
-The local demo data does not represent production persistence. A production deployment should use a persistent database and a proper server-side storage layer.
-
-## Project Scope Boundaries
-
-RouteBridge does not provide:
-
-- Payments
-- Ticket checkout
-- Public transport ticket purchasing
-- Ride-hailing
-- Live GPS tracking
-- Live traffic data
-- Automatic booking confirmation
-- Unverified transport access
-- AI chatbot
-- Voice AI
-
-## Hackathon Context
-
-RouteBridge was created as a solo project for HackOdisha 6.0.
-
-The project focuses on solving a practical college transportation problem through:
-
-- Verification
-- Human approval
-- Route visibility
-- Seat coordination
-- Driver boarding workflow
-- Parent visibility
-- Role-based access
-- Incident and notification management
-
-The project is designed as a functional hackathon prototype and product demonstration.
-
-## Creator
-
-<div align="center">
-
-### Muhammad Waqas
-
-Solo Hackathon Participant  
-HackOdisha 6.0
-
-</div>
-
-
-
-<div align="center">
-
-RouteBridge  
-Verified college transport fallback
-
-</div>
+**Muhammad Waqas** built RouteBridge as a solo project for **HackOdisha 6.0**.
