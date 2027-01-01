@@ -1,5 +1,6 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { test } from './demo'
 
 const accounts = {
   'student.one': '/dashboard',
@@ -17,7 +18,7 @@ async function login(page: Page, account: keyof typeof accounts | 'driver.demo2'
   const result = await page.request.post('/api/auth/login', {
     data: { email: account + '@routebridge.demo', password: '12345678' },
   })
-  expect(result.ok()).toBeTruthy()
+  expect(result.status(), 'Demo login for ' + account).toBe(200)
   expect((await result.json()).redirectTo).toBe(destination)
   await page.goto(destination)
   await expect(page.locator('h1')).toBeVisible()
